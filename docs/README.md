@@ -28,6 +28,12 @@ lateral desde 1024 px e inferior en pantallas menores. No autentica usuarios ni
 modifica los formatos de colecciones, avistamientos o fotos. Su arquitectura,
 inventario y validaciones están en [acceso-demo.md](acceso-demo.md).
 
+La etapa 6C añade `/configuracion`, accesible desde el sidebar y Mi Perfil, sin
+agregar botones móviles. Incluye región predeterminada, apartados informativos
+de cuenta/privacidad/notificaciones y eliminación confirmada de datos personales
+locales. [configuracion.md](configuracion.md) describe prioridades del mapa,
+almacenes afectados, resultados parciales, archivos y validaciones.
+
 `back/` conserva la arquitectura modular de NestJS: `AppModule` registra el
 controlador y el servicio. `AppController` expone `GET /api/health`, cuyo servicio
 devuelve `{"status":"ok"}`. La respuesta indica disponibilidad del proceso HTTP.

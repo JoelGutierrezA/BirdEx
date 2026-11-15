@@ -19,6 +19,7 @@ import { MapResults } from '../../components/map-results/map-results';
 import { ExplorationService } from '../../services/exploration.service';
 import { ExplorationStateService } from '../../services/exploration-state.service';
 import { GeolocationService, LocationError } from '../../services/geolocation.service';
+import { PreferencesService } from '../../../settings/services/preferences.service';
 import {
   CHILE_CAMERA,
   Coordinates,
@@ -46,8 +47,9 @@ export class MapPage {
   private readonly geolocation = inject(GeolocationService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly state = inject(ExplorationStateService);
-  protected readonly initialCamera = this.state.camera();
   protected readonly locations = toSignal(this.exploration.getLocations(), { initialValue: [] });
+  private readonly preferences = inject(PreferencesService);
+  protected readonly initialCamera = this.initializeCamera();
   protected readonly options = toSignal(this.catalog.getOptions(), {
     initialValue: { countries: [], regions: [], habitats: [], families: [] },
   });
@@ -85,6 +87,16 @@ export class MapPage {
   );
   private requestId = 0;
   private locationSubscription?: Subscription;
+
+  private initializeCamera(): MapCamera {
+    const regionId = this.preferences.defaultRegionId();
+    this.state.initializeDefault(
+      this.locations().find(
+        (location) => location.kind === 'region' && location.regionId === regionId,
+      ),
+    );
+    return this.state.camera();
+  }
 
   protected togglePanel(): void {
     this.panelExpanded.update((expanded) => !expanded);

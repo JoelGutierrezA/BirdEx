@@ -10,4 +10,5 @@ export interface CollectionLoadResult {
 export abstract class CollectionStorage {
   abstract load(): Observable<CollectionLoadResult>;
   abstract save(state: CollectionSnapshot): Observable<boolean>;
+  abstract removePersonalData(): Observable<boolean>;
 }

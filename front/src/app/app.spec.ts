@@ -56,6 +56,27 @@ describe('BirdEx public and internal layouts', () => {
     expect(
       fixture.nativeElement.querySelectorAll('nav[aria-label="Navegación inferior"] a'),
     ).toHaveLength(5);
+    const destinations = (name: string) =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll(
+          `nav[aria-label="${name}"] a`,
+        ) as NodeListOf<HTMLAnchorElement>,
+        (link) => link.getAttribute('href'),
+      );
+    expect(destinations('Navegación inferior')).toEqual([
+      '/mapa',
+      '/aves',
+      '/home',
+      '/mi-birdex',
+      '/perfil',
+    ]);
+    expect(destinations('Navegación lateral')).toEqual([
+      '/home',
+      '/mi-birdex',
+      '/perfil',
+      '/mapa',
+      '/aves',
+    ]);
     expect(fixture.nativeElement.querySelector('main#contenido')).toBeTruthy();
   });
   it('keeps active section indicators for catalog details and contextual sightings routes', async () => {
@@ -76,6 +97,10 @@ describe('BirdEx public and internal layouts', () => {
         'nav[aria-label="Navegación lateral"] a[aria-current="page"]',
       );
       expect(link?.getAttribute('href')).toBe(section);
+      const mobile = fixture.nativeElement.querySelector('nav[aria-label="Navegación inferior"]');
+      expect(mobile.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe(section);
+      expect(mobile.querySelector('a.home-action')?.getAttribute('href')).toBe('/home');
+      expect(mobile.querySelector('a.home-action span')?.textContent).toBe('Home');
     }
   });
   it('leaves through the sidebar and returns to login', async () => {
@@ -89,6 +114,36 @@ describe('BirdEx public and internal layouts', () => {
     await fixture.whenStable();
     expect(active()).toBe(false);
     expect(fixture.nativeElement.querySelector('app-internal-layout')).toBeNull();
+  });
+  it('opens settings from profile and sidebar while keeping only Profile active on the mobile bar', async () => {
+    active.set(true);
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/perfil');
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('app-profile-page .settings-option').click();
+    await vi.waitFor(() => expect(router.url).toBe('/configuracion'));
+    await fixture.whenStable();
+    expect(
+      fixture.nativeElement
+        .querySelector('app-sidebar .settings-link')
+        .getAttribute('aria-current'),
+    ).toBe('page');
+    expect(
+      fixture.nativeElement.querySelectorAll(
+        'nav[aria-label="Navegación lateral"] a[aria-current]',
+      ),
+    ).toHaveLength(0);
+    const mobile = fixture.nativeElement.querySelector('nav[aria-label="Navegación inferior"]');
+    expect(mobile.querySelectorAll('a')).toHaveLength(5);
+    expect(mobile.querySelector('a[aria-current="page"]').getAttribute('href')).toBe('/perfil');
+    expect(mobile.querySelector('a.home-action').getAttribute('href')).toBe('/home');
+    expect(
+      fixture.nativeElement.querySelector('app-internal-header .section-name').textContent,
+    ).toBe('Configuración');
+    await router.navigateByUrl('/home');
+    fixture.nativeElement.querySelector('app-sidebar .settings-link').click();
+    await vi.waitFor(() => expect(router.url).toBe('/configuracion'));
   });
   it.each([
     ['/login', 'login-content'],

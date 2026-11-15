@@ -39,6 +39,9 @@ describe('Local sighting persistence and photo consistency', () => {
         blobs.delete(id);
       }),
       listIds: vi.fn(async () => [...blobs.keys()]),
+      clearPersonalPhotos: vi.fn(async () => {
+        blobs.clear();
+      }),
     };
     TestBed.configureTestingModule({
       providers: [

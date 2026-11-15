@@ -10,6 +10,15 @@
       <span class="demo-tag">Sin cuenta real</span>
     </div>
   </section>
+  <section class="profile-options" aria-label="Opciones del perfil">
+    <a routerLink="/configuracion" class="settings-option">
+      <img src="assets/Iconos/Icono%20Configuraci%C3%B3n.png" alt="" width="1254" height="1254" />
+      <span
+        ><strong>Configuración</strong><small>Preferencias y datos de este navegador</small></span
+      >
+      <app-icon name="arrow" />
+    </a>
+  </section>
   <app-collection-storage-notice /><app-sighting-storage-notice />
   @if (!collection.ready() || sightings.loading()) {
     <p role="status">Cargando tu resumen local…</p>

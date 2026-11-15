@@ -6,6 +6,10 @@ export interface SightingLoadResult {
   readonly cleanupPending: boolean;
 }
 
+export interface SightingEraseResult extends SightingLoadResult {
+  readonly photosDeleted: boolean;
+}
+
 /** La API futura reemplaza este contrato; los componentes no conocen los almacenes locales. */
 export abstract class SightingRepository {
   abstract load(): Promise<SightingLoadResult>;
@@ -18,6 +22,7 @@ export abstract class SightingRepository {
   abstract remove(id: string, expectedRevision: number): Promise<SightingLoadResult>;
   abstract recover(): Promise<SightingLoadResult>;
   abstract getPhoto(id: string): Promise<Blob | undefined>;
+  abstract erasePersonalData(): Promise<SightingEraseResult>;
 }
 
 export interface PhotoStorage {
@@ -25,4 +30,5 @@ export interface PhotoStorage {
   get(id: string): Promise<Blob | undefined>;
   delete(id: string): Promise<void>;
   listIds(): Promise<readonly string[]>;
+  clearPersonalPhotos(): Promise<void>;
 }

@@ -25,7 +25,15 @@ export function demoReturnDestination(
     const id = (part: string | undefined) => Boolean(part && /^[A-Za-z0-9_-]{1,100}$/.test(part));
     const allowed =
       (paths.length === 1 &&
-        ['home', 'mi-birdex', 'perfil', 'mapa', 'aves', 'mis-avistamientos'].includes(paths[0])) ||
+        [
+          'home',
+          'mi-birdex',
+          'perfil',
+          'configuracion',
+          'mapa',
+          'aves',
+          'mis-avistamientos',
+        ].includes(paths[0])) ||
       (paths.length === 2 && paths[0] === 'aves' && id(paths[1])) ||
       (paths.length === 2 && paths[0] === 'avistamientos' && paths[1] === 'nuevo') ||
       (paths[0] === 'mis-avistamientos' &&

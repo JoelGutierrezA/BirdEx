@@ -2,6 +2,39 @@
   padding-top: 2rem;
   padding-bottom: 3rem;
 }
+.profile-options {
+  margin-top: 1.5rem;
+}
+.settings-option {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 1rem;
+  background: var(--color-surface);
+  text-decoration: none;
+}
+.settings-option:hover {
+  border-color: var(--color-primary);
+}
+.settings-option img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.settings-option span {
+  flex: 1;
+  min-width: 0;
+}
+.settings-option strong,
+.settings-option small {
+  display: block;
+}
+.settings-option small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+}
 .profile-hero {
   display: flex;
   align-items: center;

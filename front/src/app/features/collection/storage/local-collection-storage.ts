@@ -11,6 +11,19 @@ export const COLLECTION_STORAGE_KEY = 'birdex.collections.v1';
 export class LocalCollectionStorage extends CollectionStorage {
   private readonly document = inject(DOCUMENT);
 
+  removePersonalData() {
+    return defer(() => {
+      try {
+        const storage = this.document.defaultView?.localStorage;
+        if (!storage) return of(false);
+        storage.removeItem(COLLECTION_STORAGE_KEY);
+        return of(storage.getItem(COLLECTION_STORAGE_KEY) === null);
+      } catch {
+        return of(false);
+      }
+    });
+  }
+
   load() {
     return defer(() => {
       try {

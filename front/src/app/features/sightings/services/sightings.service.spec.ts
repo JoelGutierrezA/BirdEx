@@ -51,6 +51,10 @@ describe('Sightings and existing collection integration', () => {
       }),
       recover: vi.fn(async () => result()),
       getPhoto: vi.fn(async () => undefined),
+      erasePersonalData: vi.fn(async () => {
+        records = [];
+        return { ...result(), photosDeleted: true };
+      }),
     };
     collectionStorage = {
       load: vi.fn(() =>

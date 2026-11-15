@@ -37,6 +37,11 @@ export class IndexedDbPhotoStorage implements PhotoStorage {
     return (keys as IDBValidKey[]).filter((key): key is string => typeof key === 'string');
   }
 
+  /** Solo el store de fotos personales de BirdEx, nunca la base ni otros stores. */
+  async clearPersonalPhotos(): Promise<void> {
+    await this.transaction('readwrite', (store) => store.clear());
+  }
+
   private open(): Promise<IDBDatabase> {
     if (this.connection) return this.connection;
     this.connection = new Promise<IDBDatabase>((resolve, reject) => {

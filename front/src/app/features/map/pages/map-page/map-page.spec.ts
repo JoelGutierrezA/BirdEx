@@ -13,6 +13,12 @@ import { CHILE_CAMERA, Coordinates, RegionBoundaries } from '../../models/explor
 import { ExplorationStateService } from '../../services/exploration-state.service';
 import { GeolocationService, LocationError } from '../../services/geolocation.service';
 import { MapPage } from './map-page';
+import {
+  PREFERENCES_STORAGE,
+  PreferencesService,
+} from '../../../settings/services/preferences.service';
+import { DEFAULT_PREFERENCES } from '../../../settings/models/preferences';
+import { EXPLORATION_LOCATIONS } from '../../data/locations.mock';
 
 const boundaries: RegionBoundaries = {
   type: 'FeatureCollection',
@@ -47,10 +53,75 @@ describe('Map exploration page', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: GeolocationService, useValue: { locate } },
+        {
+          provide: PREFERENCES_STORAGE,
+          useValue: {
+            load: () => ({ preferences: DEFAULT_PREFERENCES, issue: null }),
+            save: () => true,
+          },
+        },
       ],
     });
   });
   afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  it('prioritizes a previously selected place over the default region on page creation', async () => {
+    const state = TestBed.inject(ExplorationStateService);
+    const place = EXPLORATION_LOCATIONS.find((location) => location.id === 'humedal-batuco')!;
+    state.selectLocation(place);
+    TestBed.inject(PreferencesService).setDefaultRegion('CL-LL');
+    const fixture = TestBed.createComponent(MapPage);
+    await fixture.whenStable();
+    expect(state.locationId()).toBe(place.id);
+    const canvas = fixture.debugElement.query(By.directive(MapCanvas))
+      .componentInstance as MapCanvas;
+    expect(canvas.initialCamera()).toEqual({ center: place.center, zoom: place.zoom });
+    expect(locate).not.toHaveBeenCalled();
+  });
+
+  it('uses the default region on first entry with its existing reference camera and no GPS request', async () => {
+    TestBed.inject(PreferencesService).setDefaultRegion('CL-LL');
+    const fixture = TestBed.createComponent(MapPage);
+    await fixture.whenStable();
+    const state = TestBed.inject(ExplorationStateService);
+    expect(state.locationId()).toBe('region-CL-LL');
+    const canvas = fixture.debugElement.query(By.directive(MapCanvas))
+      .componentInstance as MapCanvas;
+    expect(canvas.initialCamera()).toEqual(state.camera());
+    expect(locate).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('#location-query').value).toContain('Los Lagos');
+  });
+
+  it('retains a manually selected place and camera even if the preference later changes', async () => {
+    const harness = await RouterTestingHarness.create('/mapa');
+    const state = TestBed.inject(ExplorationStateService);
+    state.setCamera({ center: [-70.84, -33.24], zoom: 13 });
+    state.setFilters({ speciesId: 'siete-colores', habitatId: 'humedales' });
+    await harness.navigateByUrl('/perfil');
+    TestBed.inject(PreferencesService).setDefaultRegion('CL-MA');
+    await harness.navigateByUrl('/mapa');
+    await harness.fixture.whenStable();
+    const canvas = harness.fixture.debugElement.query(By.directive(MapCanvas))
+      .componentInstance as MapCanvas;
+    expect(canvas.initialCamera()).toEqual({ center: [-70.84, -33.24], zoom: 13 });
+    expect(state.filters()).toEqual({ speciesId: 'siete-colores', habitatId: 'humedales' });
+    expect(state.locationId()).toBeNull();
+    expect(locate).not.toHaveBeenCalled();
+  });
+
+  it('keeps an explicit Chile reset after returning from configuration', async () => {
+    TestBed.inject(PreferencesService).setDefaultRegion('CL-LL');
+    const harness = await RouterTestingHarness.create('/mapa');
+    const state = TestBed.inject(ExplorationStateService);
+    state.reset();
+    await harness.navigateByUrl('/perfil');
+    TestBed.inject(PreferencesService).setDefaultRegion('CL-MA');
+    await harness.navigateByUrl('/mapa');
+    const canvas = harness.fixture.debugElement.query(By.directive(MapCanvas))
+      .componentInstance as MapCanvas;
+    expect(state.locationId()).toBeNull();
+    expect(canvas.initialCamera()).toEqual(CHILE_CAMERA);
+  });
 
   it('does not request a position on entry and shows all catalog references', async () => {
     const fixture = TestBed.createComponent(MapPage);

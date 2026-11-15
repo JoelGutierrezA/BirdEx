@@ -58,6 +58,7 @@ export class NavigationContext {
   );
   readonly section = computed(() => {
     const path = this.url().split(/[?#]/)[0];
+    if (path === '/configuracion') return { id: 'settings', label: 'Configuración' } as const;
     return INTERNAL_SECTIONS.find((section) =>
       section.prefixes.some((prefix) => path === prefix || path.startsWith(prefix + '/')),
     );

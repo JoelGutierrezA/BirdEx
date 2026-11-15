@@ -105,6 +105,18 @@ export class SightingsService {
     return this.repository.getPhoto(id);
   }
 
+  async erasePersonalData(): Promise<boolean> {
+    await this.ready;
+    this.busy.set(true);
+    try {
+      const result = await this.repository.erasePersonalData();
+      this.accept(result);
+      return result.photosDeleted;
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
   private accept(result: SightingLoadResult): void {
     this.entries.set(result.sightings);
     this.issue.set(result.issue);

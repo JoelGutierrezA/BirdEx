@@ -10,7 +10,12 @@ import {
 import { validateSightingDraft } from '../models/sighting-validation';
 import { IndexedDbPhotoStorage } from './indexeddb-photo-storage';
 import { LocalSightingMetadata, MetadataReadResult } from './local-sighting-metadata';
-import { PhotoStorage, SightingLoadResult, SightingRepository } from './sighting-repository';
+import {
+  PhotoStorage,
+  SightingEraseResult,
+  SightingLoadResult,
+  SightingRepository,
+} from './sighting-repository';
 
 export const PHOTO_STORAGE = new InjectionToken<PhotoStorage>('SightingPhotoStorage', {
   providedIn: 'root',
@@ -127,6 +132,21 @@ export class LocalSightingRepository extends SightingRepository {
 
   getPhoto(id: string): Promise<Blob | undefined> {
     return this.photos.get(id);
+  }
+
+  erasePersonalData(): Promise<SightingEraseResult> {
+    return this.exclusive(async () => {
+      // Primero quitar referencias: si falla, no tocar fotos todavía asociadas.
+      this.metadata.removePersonalData();
+      let photosDeleted = false;
+      try {
+        await this.photos.clearPersonalPhotos();
+        photosDeleted = true;
+      } catch {
+        // El store sigue disponible para reintentar. load() también limpia fotos huérfanas.
+      }
+      return { sightings: [], issue: null, cleanupPending: !photosDeleted, photosDeleted };
+    });
   }
 
   private readWritable(): MetadataReadResult {

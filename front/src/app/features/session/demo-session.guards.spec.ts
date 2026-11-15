@@ -40,6 +40,7 @@ describe('Demo routing and return destinations', () => {
   it.each([
     '/home',
     '/perfil',
+    '/configuracion',
     '/mi-birdex',
     '/mapa',
     '/aves',
@@ -78,6 +79,7 @@ describe('Demo routing and return destinations', () => {
     for (const url of [
       '/home',
       '/perfil',
+      '/configuracion',
       '/aves/chucao?from=map',
       '/mi-birdex?collection=custom:one&status=pending',
       '/avistamientos/nuevo?species=chucao',

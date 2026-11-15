@@ -15,6 +15,20 @@ export interface MetadataReadResult {
 export class LocalSightingMetadata {
   private readonly document = inject(DOCUMENT);
 
+  removePersonalData(): void {
+    try {
+      const storage = this.document.defaultView?.localStorage;
+      if (!storage) throw new Error('unavailable');
+      storage.removeItem(SIGHTINGS_STORAGE_KEY);
+      if (storage.getItem(SIGHTINGS_STORAGE_KEY) !== null) throw new Error('not-removed');
+    } catch {
+      throw new SightingError(
+        'storage',
+        'No pudimos eliminar el historial. Sus fotografías se conservaron para evitar registros sin imagen.',
+      );
+    }
+  }
+
   read(): MetadataReadResult {
     let raw: string | null;
     try {

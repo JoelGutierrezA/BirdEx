@@ -22,6 +22,14 @@ export const routes: Routes = [
       import('./layouts/internal-layout/internal-layout').then((m) => m.InternalLayout),
     children: [
       {
+        path: 'configuracion',
+        title: 'Configuración · BirdEx',
+        loadComponent: () =>
+          import('./features/settings/pages/settings-page/settings-page').then(
+            (m) => m.SettingsPage,
+          ),
+      },
+      {
         path: 'home',
         title: 'Home · BirdEx',
         loadComponent: () => import('./pages/home-page/home-page').then((m) => m.HomePage),

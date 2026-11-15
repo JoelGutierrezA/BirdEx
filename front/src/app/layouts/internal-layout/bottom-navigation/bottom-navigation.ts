@@ -14,12 +14,11 @@ import { NavigationLinks } from '../navigation-links/navigation-links';
         display: block;
         position: fixed;
         z-index: 40;
-        inset: auto 0 0;
-        min-height: var(--internal-bottom-nav-height);
-        border-top: 1px solid var(--color-control-border);
-        padding: 7px max(4px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom))
-          max(4px, env(safe-area-inset-left));
-        background: var(--color-surface);
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        left: calc(16px + env(safe-area-inset-left));
+        right: calc(16px + env(safe-area-inset-right));
+        max-width: 25rem;
+        margin-inline: auto;
       }
     }
   `,

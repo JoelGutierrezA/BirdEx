@@ -1,6 +1,6 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, catchError, concatMap, forkJoin, of, tap } from 'rxjs';
+import { Subject, catchError, concatMap, firstValueFrom, forkJoin, of, tap } from 'rxjs';
 import { SightingsService } from '../../sightings/services/sightings.service';
 import { CatalogService } from '../../catalog/services/catalog.service';
 import { Bird } from '../../catalog/models/bird';
@@ -146,6 +146,22 @@ export class CollectionService {
 
   isDiscovered(id: string): boolean {
     return this.discoveredIds().has(id);
+  }
+
+  /** Invocado solo tras la confirmación de Configuración; no modifica preferencias. */
+  async erasePersonalData(): Promise<boolean> {
+    if (this.loading()) return false;
+    await this.lastWrite;
+    const removed = await firstValueFrom(
+      this.storage.removePersonalData().pipe(catchError(() => of(false))),
+    );
+    if (removed) {
+      this.state.set(EMPTY_COLLECTION_SNAPSHOT);
+      this.sourceUnavailable = false;
+      this.recovered.set(false);
+    }
+    this.storageUnavailable.set(!removed);
+    return removed;
   }
 
   isManuallyDiscovered(id: string): boolean {

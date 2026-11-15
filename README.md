@@ -10,6 +10,11 @@ y en móvil una barra inferior. Home y el perfil «Explorador BirdEx» muestran 
 datos reales de las colecciones y avistamientos locales. Se conservan las 12 aves,
 el mapa, las fotografías y la identidad WildDex con Outfit + Inter.
 
+La etapa 6C añade **Configuración**: una región predeterminada para el primer
+acceso al mapa y una acción confirmada para eliminar los datos personales locales.
+Se accede desde la parte inferior del sidebar o desde Mi Perfil en móvil, manteniendo
+los cinco accesos y el Home circular de la barra inferior.
+
 **No hay cuentas ni autenticación real:** la sesión demo solo organiza la navegación
 frontend. Las colecciones, avistamientos y fotos pertenecen al navegador; salir de
 la demo no los elimina. No hay publicaciones ni sincronización. El backend conserva
@@ -38,6 +43,7 @@ BirdEx/
 │   │   │   ├── features/map/      # Mapa, ubicaciones, filtros y geolocalización
 │   │   │   ├── features/sightings/ # Formularios, historial, fotos y persistencia local
 │   │   │   ├── features/session/  # Sesión demo y guards de navegación
+│   │   │   ├── features/settings/ # Preferencias y administración de datos locales
 │   │   │   ├── layouts/          # Layout interno, sidebar, encabezado y barra móvil
 │   │   │   ├── pages/            # Login, Home, perfil y página no encontrada
 │   │   │   └── shared/            # Geografía, imágenes e iconos reutilizables
@@ -120,6 +126,7 @@ encabezado móvil. El frontend no necesita iniciar el backend.
 | `/login` | Acceso público de demostración; con demo activa redirige a Home |
 | `/home` | Resumen personal, cuatro accesos rápidos y últimos avistamientos |
 | `/perfil` | Explorador BirdEx, contadores y colecciones personales |
+| `/configuracion` | Cuenta demo, región predeterminada e información y borrado de datos locales |
 | `/aves` | Catálogo, búsqueda y filtros |
 | `/aves/:id` | Ficha individual, por ejemplo `/aves/chucao` |
 | `/mapa` | Mapa de Chile, búsqueda de lugares, filtros y ubicación opcional |
@@ -140,6 +147,20 @@ conserva al recargar la pestaña y se elimina al salir; una pestaña nueva indep
 requiere entrar. Si el navegador bloquea ese almacén, la demo funciona en memoria
 durante la navegación actual y lo informa. No se guardan credenciales ni cookies.
 Este mecanismo no protege datos ni sustituye una autenticación de servidor.
+
+**Configuración** guarda la región elegida en una clave independiente:
+`birdex.preferences.v1`. Solo se admiten las 16 regiones de Chile. Al visitar el
+mapa por primera vez en la sesión de navegación, se usa esa referencia si no hay
+una ubicación elegida ni una vista restaurada. Cambiar la preferencia no mueve
+un mapa que ya estabas explorando; una recarga completa inicia un nuevo estado
+del mapa. Sin preferencia se muestra Chile y no se solicita GPS automáticamente.
+
+La eliminación de datos personales requiere confirmar un diálogo e informa el
+resultado por almacén. Borra únicamente descubrimientos y listas, avistamientos
+y el store de fotografías personales. Conserva preferencias, sesión demo,
+catálogo, imágenes estáticas y datos ajenos. Si falla el historial se mantienen
+sus fotos; si solo falla el borrado de fotos se informa de limpieza pendiente y
+se puede reintentar. Consulta [docs/configuracion.md](docs/configuracion.md).
 
 La búsqueda admite nombre común o científico, tildes y mayúsculas. Los filtros
 por región, hábitat y familia se combinan y se conservan en la URL al visitar una
@@ -258,3 +279,4 @@ tokens de color y tipografía, en [docs/identidad-visual.md](docs/identidad-visu
 El álbum y su persistencia provisional están en [docs/colecciones.md](docs/colecciones.md).
 El historial personal y sus archivos locales están en [docs/avistamientos.md](docs/avistamientos.md).
 La sesión y la estructura interna están en [docs/acceso-demo.md](docs/acceso-demo.md).
+Las preferencias y la eliminación confirmada están en [docs/configuracion.md](docs/configuracion.md).
