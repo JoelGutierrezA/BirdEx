@@ -35,6 +35,38 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'avistamientos/nuevo',
+    title: 'Registrar avistamiento · BirdEx',
+    loadComponent: () =>
+      import('./features/sightings/pages/sighting-editor-page/sighting-editor-page').then(
+        (m) => m.SightingEditorPage,
+      ),
+  },
+  {
+    path: 'mis-avistamientos',
+    title: 'Mis avistamientos · BirdEx',
+    loadComponent: () =>
+      import('./features/sightings/pages/sightings-history-page/sightings-history-page').then(
+        (m) => m.SightingsHistoryPage,
+      ),
+  },
+  {
+    path: 'mis-avistamientos/:id/editar',
+    title: 'Editar avistamiento · BirdEx',
+    loadComponent: () =>
+      import('./features/sightings/pages/sighting-editor-page/sighting-editor-page').then(
+        (m) => m.SightingEditorPage,
+      ),
+  },
+  {
+    path: 'mis-avistamientos/:id',
+    title: 'Avistamiento personal · BirdEx',
+    loadComponent: () =>
+      import('./features/sightings/pages/sighting-detail-page/sighting-detail-page').then(
+        (m) => m.SightingDetailPage,
+      ),
+  },
+  {
     path: '**',
     title: 'Página no encontrada · BirdEx',
     loadComponent: () =>

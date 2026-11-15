@@ -31,6 +31,13 @@ export class MapCanvas {
   readonly selectedLocation = input<ExplorationLocation | undefined>();
   readonly focusRequest = input<MapFocus | null>(null);
   readonly userPosition = input<Coordinates | null>(null);
+  readonly selectedPoint = input<Coordinates | null>(null);
+  readonly pointSelection = input(false);
+  readonly mapLabel = input('Mapa de exploración de Chile');
+  readonly fallbackMessage = input(
+    'Puedes seguir buscando ubicaciones y consultar las especies en el panel.',
+  );
+  readonly pointSelect = output<Coordinates>();
   readonly cameraChange = output<MapCamera>();
   readonly locationSelect = output<string>();
   protected readonly status = signal<'loading' | 'ready' | 'unsupported' | 'error'>('loading');
@@ -59,14 +66,19 @@ export class MapCanvas {
     effect(() => {
       const map = this.instance();
       const selected = this.selectedLocation();
+      const point = this.selectedPoint();
       this.selectedMarker?.remove();
       this.selectedMarker = undefined;
-      if (map && selected && this.library) {
-        this.selectedMarker = new this.library.Marker({ color: this.color('--color-primary') })
-          .setLngLat([...selected.center])
+      if (map && (point || selected) && this.library) {
+        this.selectedMarker = new this.library.Marker({
+          color: this.color(point ? '--color-info-text' : '--color-primary'),
+        })
+          .setLngLat([...(point ?? selected!.center)])
           .addTo(map);
         this.selectedMarker.getElement().setAttribute('role', 'img');
-        this.selectedMarker.getElement().setAttribute('aria-label', selected.name);
+        this.selectedMarker
+          .getElement()
+          .setAttribute('aria-label', point ? 'Punto seleccionado' : selected!.name);
       }
     });
     effect(() => {
@@ -184,6 +196,12 @@ export class MapCanvas {
         if (!event.originalEvent) return;
         const center = map.getCenter();
         this.cameraChange.emit({ center: [center.lng, center.lat], zoom: map.getZoom() });
+      });
+      map.on('click', (event) => {
+        if (this.pointSelection()) {
+          const longitude = ((((event.lngLat.lng + 180) % 360) + 360) % 360) - 180;
+          this.pointSelect.emit([longitude, event.lngLat.lat]);
+        }
       });
       map.on('click', MAP_LAYER_ID, (event) => {
         const id = event.features?.[0]?.properties?.['id'];

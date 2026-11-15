@@ -1,0 +1,44 @@
+@use '../../styles/sightings' as sightings;
+@include sightings.page;
+@include sightings.fields;
+.history-filters {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  gap: 1rem;
+  margin-top: 1.7rem;
+}
+.history-count {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-secondary);
+}
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.empty-state {
+  grid-column: 1 / -1;
+}
+.operation-message {
+  color: var(--color-success-text);
+  background: var(--color-success-soft);
+  padding: 0.8rem;
+  border-radius: 6px;
+}
+@media (max-width: 1050px) {
+  .history-filters,
+  .history-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .history-filters,
+  .history-grid {
+    grid-template-columns: 1fr;
+  }
+}

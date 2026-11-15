@@ -1,0 +1,51 @@
+<section aria-labelledby="photo-heading">
+  <h2 id="photo-heading">Fotografía <span>(opcional)</span></h2>
+  <p class="hint">
+    Recomendada para recordar e identificar el encuentro. JPG, PNG o WebP, hasta 8 MB.
+  </p>
+  <app-sighting-photo [photoId]="removed() ? null : photoId()" [blob]="blob()" [name]="name()" />
+  <div class="photo-actions">
+    <input
+      #file
+      id="sighting-photo-file"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      hidden
+      [disabled]="disabled() || validating()"
+      (change)="select($event)"
+    />
+    <input
+      #camera
+      id="sighting-photo-camera"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      capture="environment"
+      hidden
+      [disabled]="disabled() || validating()"
+      (change)="select($event)"
+    />
+    <button type="button" [disabled]="disabled() || validating()" (click)="file.click()">
+      <app-icon name="camera" />{{
+        blob() || (photoId() && !removed()) ? 'Reemplazar foto' : 'Elegir foto'
+      }}
+    </button>
+    <button type="button" [disabled]="disabled() || validating()" (click)="camera.click()">
+      Usar cámara
+    </button>
+    @if (blob() || (photoId() && !removed()) || error()) {
+      <button type="button" [disabled]="disabled() || validating()" (click)="remove()">
+        {{ blob() || (photoId() && !removed()) ? 'Quitar fotografía' : 'Continuar sin fotografía' }}
+      </button>
+    }
+  </div>
+  <p class="hint">
+    La cámara se abre si tu dispositivo lo permite. La foto se guarda únicamente al guardar el
+    avistamiento.
+  </p>
+  @if (validating()) {
+    <p role="status">Revisando fotografía…</p>
+  }
+  @if (error()) {
+    <p class="photo-error" role="alert">{{ error() }}</p>
+  }
+</section>

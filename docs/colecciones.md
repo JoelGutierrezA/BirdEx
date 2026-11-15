@@ -1,5 +1,14 @@
 # Mi BirdEx y colecciones personales — Etapa 4
 
+## Integración posterior — Etapa 5
+
+El álbum incluye ahora avistamientos personales y contadores. El progreso combina
+los descubrimientos manuales existentes con las especies que tienen encuentros,
+sin cambiar `birdex.collections.v1` ni duplicar registros manuales. La eliminación
+del último encuentro permite conservar su descubrimiento o dejar la especie
+pendiente; los estados manuales previos permanecen. Véase [avistamientos.md](avistamientos.md).
+El alcance y las validaciones que siguen describen la implementación original de la Etapa 4.
+
 ## Alcance y uso
 
 `/mi-birdex` es un álbum personal de las 12 especies del catálogo demostrativo.

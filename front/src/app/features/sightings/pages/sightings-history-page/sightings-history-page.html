@@ -1,0 +1,108 @@
+<div class="container sightings-page">
+  <a class="back-link" routerLink="/mi-birdex"><app-icon name="back" />Mi BirdEx</a>
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow"><app-icon name="binoculars" /> Tus encuentros con aves</p>
+      <h1>Mis avistamientos</h1>
+      <p>Un historial personal para volver a esos momentos.</p>
+    </div>
+    <a routerLink="/avistamientos/nuevo" class="button button-primary"
+      ><app-icon name="binoculars" />Registrar avistamiento</a
+    >
+  </header>
+  <p class="local-note">
+    <app-icon name="info" />Registros guardados solo en este navegador, sin sincronización entre
+    dispositivos ni respaldo en la nube.
+  </p>
+  <app-sighting-storage-notice />
+  <div class="history-filters">
+    <div class="field">
+      <label for="history-species">Especie</label
+      ><select
+        id="history-species"
+        [ngModel]="species()"
+        (ngModelChange)="filter('species', $event)"
+      >
+        <option value="">Todas las especies</option>
+        @for (bird of sightings.birds(); track bird.id) {
+          <option [value]="bird.id">{{ bird.commonName }}</option>
+        }
+        @for (id of unknownSpecies(); track id) {
+          <option [value]="id">Especie fuera del catálogo · {{ id }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="history-photo">Fotografía</label
+      ><select id="history-photo" [ngModel]="photo()" (ngModelChange)="filter('photo', $event)">
+        <option value="all">Todas</option>
+        <option value="with">Con fotografía</option>
+        <option value="without">Sin fotografía</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="history-location">Ubicación</label
+      ><select
+        id="history-location"
+        [ngModel]="location()"
+        (ngModelChange)="filter('location', $event)"
+      >
+        <option value="all">Todas</option>
+        <option value="with">Con ubicación</option>
+        <option value="without">Sin ubicación</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="history-order">Ordenar por fecha</label
+      ><select id="history-order" [ngModel]="order()" (ngModelChange)="filter('order', $event)">
+        <option value="newest">Más recientes primero</option>
+        <option value="oldest">Más antiguos primero</option>
+      </select>
+    </div>
+  </div>
+  <div class="history-count">
+    <p role="status">
+      {{ filtered().length }} {{ filtered().length === 1 ? 'avistamiento' : 'avistamientos' }} en
+      esta vista
+    </p>
+    <button type="button" class="text-button" (click)="clearFilters()">Limpiar filtros</button>
+  </div>
+  @if (message()) {
+    <p class="operation-message" role="status">{{ message() }}</p>
+  }
+  @if (sightings.loading()) {
+    <div class="empty-state" role="status"><p>Cargando avistamientos…</p></div>
+  } @else {
+    <div class="history-grid">
+      @for (record of filtered(); track record.id) {
+        <app-sighting-card [record]="record" (remove)="deleting.set($event)" />
+      } @empty {
+        <div class="empty-state">
+          <app-icon name="binoculars" />
+          <h2>
+            {{
+              sightings.records().length
+                ? 'No hay encuentros con estos filtros'
+                : 'Tu próximo encuentro empieza aquí'
+            }}
+          </h2>
+          <p>
+            {{
+              sightings.records().length
+                ? 'Prueba otra selección para consultar tu historial.'
+                : 'Registra tu primera ave con la especie y la fecha. Puedes añadir una foto o un lugar si quieres.'
+            }}
+          </p>
+          @if (!sightings.records().length) {
+            <a routerLink="/avistamientos/nuevo" class="button button-primary"
+              >Registrar avistamiento</a
+            >
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+@if (deleting(); as record) {
+  <app-delete-sighting [record]="record" (cancel)="deleting.set(null)" (deleted)="deleted()" />
+}

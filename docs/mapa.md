@@ -1,5 +1,11 @@
 # Exploración geográfica — Etapa 3
 
+La Etapa 5 reutiliza `MapCanvas` en el selector y detalle de avistamientos mediante
+opciones de punto seleccionado, selección manual y textos configurables. Estas
+opciones están desactivadas por defecto y no cambian la exploración de `/mapa`.
+Los avistamientos pueden guardar coordenadas solo al confirmar su formulario;
+la geolocalización de la exploración continúa siendo temporal. Véase [avistamientos.md](avistamientos.md).
+
 ## Biblioteca y proveedor
 
 El mapa utiliza **MapLibre GL JS 6.18.0**, instalado como única dependencia nueva.

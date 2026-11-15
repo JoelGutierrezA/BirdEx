@@ -11,15 +11,25 @@ import { CollectionService } from '../../services/collection.service';
     type="button"
     class="discovery-toggle"
     [class.discovered]="discovered()"
-    [disabled]="!collection.ready()"
+    [disabled]="!collection.ready() || observations() > 0"
     [attr.aria-pressed]="discovered()"
     [attr.aria-label]="
-      (discovered() ? 'Desmarcar especie: ' : 'Marcar como descubierta: ') + bird().commonName
+      (observations()
+        ? 'Descubierta por avistamientos: '
+        : discovered()
+          ? 'Desmarcar especie: '
+          : 'Marcar como descubierta: ') + bird().commonName
     "
     (click)="collection.toggleDiscovered(bird().id)"
   >
     <app-icon [name]="discovered() ? 'check' : 'binoculars'" />
-    {{ discovered() ? 'Desmarcar especie' : 'Marcar como descubierta' }}
+    {{
+      observations()
+        ? 'Descubierta por avistamientos'
+        : discovered()
+          ? 'Desmarcar especie'
+          : 'Marcar como descubierta'
+    }}
   </button>`,
   styles: `
     :host {
@@ -52,7 +62,7 @@ import { CollectionService } from '../../services/collection.service';
       background: var(--color-secondary-soft);
     }
     button:disabled {
-      cursor: wait;
+      cursor: default;
     }
   `,
 })
@@ -60,4 +70,5 @@ export class DiscoveryToggle {
   readonly bird = input.required<Bird>();
   protected readonly collection = inject(CollectionService);
   protected readonly discovered = computed(() => this.collection.isDiscovered(this.bird().id));
+  protected readonly observations = computed(() => this.collection.sightingCount(this.bird().id));
 }

@@ -12,6 +12,7 @@ import { CollectionProgress } from '../../components/collection-progress/collect
 import { StorageNotice } from '../../components/storage-notice/storage-notice';
 import { CollectionDraft, DiscoveryFilter, PersonalCollection } from '../../models/collection';
 import { CollectionService } from '../../services/collection.service';
+import { SightingSummary } from '../../../sightings/components/sighting-summary/sighting-summary';
 
 @Component({
   selector: 'app-collection-page',
@@ -24,6 +25,7 @@ import { CollectionService } from '../../services/collection.service';
     CollectionProgress,
     CollectionSummary,
     StorageNotice,
+    SightingSummary,
   ],
   templateUrl: './collection-page.html',
   styleUrl: './collection-page.scss',

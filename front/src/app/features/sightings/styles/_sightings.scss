@@ -1,0 +1,115 @@
+@mixin page {
+  :host {
+    display: block;
+  }
+  .sightings-page {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+  }
+  h1 {
+    margin: 0.7rem 0 0.5rem;
+  }
+  .page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .page-heading p:not(.eyebrow) {
+    max-width: 44rem;
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: var(--font-size-secondary);
+  }
+  .local-note {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-secondary);
+  }
+  .local-note app-icon {
+    color: var(--color-info-text);
+    margin-top: 0.2rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .button {
+    gap: 0.6rem;
+  }
+  .secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border: 1px solid var(--color-control-border);
+    border-radius: 6px;
+    padding: 0.65rem 0.9rem;
+    color: var(--color-primary);
+    background: var(--color-surface);
+    font-size: var(--font-size-button);
+    text-decoration: none;
+    font-weight: var(--font-weight-semibold);
+  }
+  .secondary-button:hover {
+    background: var(--color-secondary-soft);
+  }
+  .error {
+    border: 1px solid var(--color-control-border);
+    border-radius: 8px;
+    padding: 0.9rem;
+    background: var(--color-warning-soft);
+    color: var(--color-text);
+    font-size: var(--font-size-secondary);
+  }
+}
+
+@mixin fields {
+  label {
+    display: block;
+    margin: 0 0 0.4rem;
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-medium);
+  }
+  input:not([type='checkbox']):not([type='file']),
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    border: 1px solid var(--color-control-border);
+    border-radius: 6px;
+    padding: 0.65rem 0.7rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-compact);
+  }
+  textarea {
+    resize: vertical;
+  }
+  .field {
+    min-width: 0;
+  }
+  .hint {
+    margin: 0.5rem 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-secondary);
+  }
+}

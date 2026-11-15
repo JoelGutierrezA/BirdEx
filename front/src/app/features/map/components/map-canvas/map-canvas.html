@@ -1,4 +1,4 @@
-<div #mapContainer class="map-container" aria-label="Mapa de exploración de Chile"></div>
+<div #mapContainer class="map-container" [attr.aria-label]="mapLabel()"></div>
 @if (status() === 'loading') {
   <div class="map-message loading" role="status">
     <app-icon name="map" /><span>Cargando el mapa…</span>
@@ -13,7 +13,7 @@
           ? 'El mapa requiere un navegador con WebGL 2'
           : 'No pudimos cargar el fondo del mapa'
       }}</strong>
-      <p>Puedes seguir buscando ubicaciones y consultar las especies en el panel.</p>
+      <p>{{ fallbackMessage() }}</p>
       @if (status() === 'error') {
         <button type="button" class="text-button" (click)="retry()">Reintentar mapa</button>
       }

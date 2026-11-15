@@ -1,0 +1,33 @@
+<div class="container sightings-page">
+  <a class="back-link" routerLink="/mis-avistamientos"><app-icon name="back" />Mis avistamientos</a>
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow"><app-icon name="binoculars" /> Un encuentro para recordar</p>
+      <h1>{{ id() ? 'Editar avistamiento' : 'Registrar avistamiento' }}</h1>
+      <p>Documenta lo que viste, a tu manera. La fotografía y la ubicación son opcionales.</p>
+    </div>
+  </header>
+  <app-sighting-storage-notice />
+  @if (sightings.loading()) {
+    <div class="empty-state" role="status"><p>Cargando registros…</p></div>
+  } @else if (id() && !record()) {
+    <div class="empty-state">
+      <h2>No encontramos este avistamiento</h2>
+      <p>Puede haber sido eliminado o pertenecer a otro navegador.</p>
+      <a routerLink="/mis-avistamientos">Volver al historial</a>
+    </div>
+  } @else {
+    @for (key of [formKey()]; track key) {
+      <app-sighting-form
+        [birds]="sightings.birds()"
+        [initial]="record()"
+        [initialBirdId]="preselected()"
+        [busy]="saving()"
+        [writable]="sightings.writable()"
+        [saveError]="error()"
+        (save)="save($event)"
+        (cancelForm)="cancel()"
+      />
+    }
+  }
+</div>

@@ -10,6 +10,7 @@ import { Bird } from '../../models/bird';
 import { CatalogService } from '../../services/catalog.service';
 import { DiscoveryToggle } from '../../../collection/components/discovery-toggle/discovery-toggle';
 import { StorageNotice } from '../../../collection/components/storage-notice/storage-notice';
+import { SightingSummary } from '../../../sightings/components/sighting-summary/sighting-summary';
 
 interface DetailState {
   bird: Bird | undefined;
@@ -19,7 +20,15 @@ interface DetailState {
 
 @Component({
   selector: 'app-bird-detail-page',
-  imports: [RouterLink, BirdImage, PhotoCredit, Icon, DiscoveryToggle, StorageNotice],
+  imports: [
+    RouterLink,
+    BirdImage,
+    PhotoCredit,
+    Icon,
+    DiscoveryToggle,
+    StorageNotice,
+    SightingSummary,
+  ],
   templateUrl: './bird-detail-page.html',
   styleUrl: './bird-detail-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

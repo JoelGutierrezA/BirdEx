@@ -4,12 +4,12 @@ BirdEx es una plataforma web colaborativa para descubrir, registrar y colecciona
 aves, inspirada en una Pokédex. Su enfoque inicial son las aves de Chile, con
 posibilidad de expansión a otros países.
 
-La etapa 4 incorpora **Mi BirdEx**: un álbum personal para marcar especies como
-descubiertas y crear colecciones personalizadas, con progreso de Chile y sus 16
-regiones. Se reutilizan el catálogo de 12 aves, sus fichas y fotografías, y el mapa
-interactivo existente. La interfaz utiliza WildDex con Outfit e Inter. El backend
-conserva su endpoint de salud; avistamientos, perfiles y autenticación quedan para
-etapas posteriores. El progreso personal se guarda solo en el navegador actual.
+La etapa 5 incorpora **avistamientos personales** con especie y fecha obligatorias,
+fotografía, ubicación y comentarios opcionales. El historial se integra con Mi
+BirdEx, sus colecciones y las fichas del catálogo. Se reutilizan las 12 aves y el
+mapa existentes, con identidad WildDex y Outfit + Inter. Los datos se guardan solo
+en el navegador actual; no hay publicaciones ni sincronización. El backend conserva
+su endpoint de salud. Perfiles y autenticación quedan para etapas posteriores.
 
 ## Tecnologías
 
@@ -32,6 +32,7 @@ BirdEx/
 │   │   │   ├── features/catalog/  # Modelos, datos, consultas, tarjetas y páginas
 │   │   │   ├── features/collection/ # Álbum, listas, progreso y almacenamiento local
 │   │   │   ├── features/map/      # Mapa, ubicaciones, filtros y geolocalización
+│   │   │   ├── features/sightings/ # Formularios, historial, fotos y persistencia local
 │   │   │   ├── pages/             # Portada y páginas provisionales
 │   │   │   └── shared/            # Geografía, imágenes e iconos reutilizables
 │   │   ├── index.html
@@ -71,6 +72,8 @@ dependencias compartidas dentro de `front/` o `back/`.
 - Git para clonar el repositorio.
 - Navegador moderno con WebGL 2 para el mapa. La geolocalización necesita permiso
   y HTTPS o localhost. Sin soporte siguen disponibles el buscador y las fichas.
+- Almacenamiento local permitido para guardar avistamientos; las fotografías
+  requieren IndexedDB. Los registros sin fotografía no necesitan ese almacén de archivos.
 
 La versión de Node utilizada para inicializar y validar el proyecto es **24.21.0**,
 fijada en `.nvmrc`. Si utilizas nvm, ejecuta `nvm install` y `nvm use` desde la raíz.
@@ -110,6 +113,10 @@ El catálogo, el mapa y el álbum funcionan de manera independiente: no necesita
 | `/aves/:id` | Ficha individual, por ejemplo `/aves/chucao` |
 | `/mapa` | Mapa de Chile, búsqueda de lugares, filtros y ubicación opcional |
 | `/mi-birdex` | Álbum personal, progreso y colecciones geográficas/personalizadas |
+| `/avistamientos/nuevo` | Registro personal, con `?species=chucao` opcional |
+| `/mis-avistamientos` | Historial, filtros y orden por fecha |
+| `/mis-avistamientos/:id` | Detalle del encuentro |
+| `/mis-avistamientos/:id/editar` | Edición del encuentro |
 | Cualquier otra | Página no encontrada |
 
 La búsqueda admite nombre común o científico, tildes y mayúsculas. Los filtros
@@ -143,6 +150,19 @@ especies y metadatos de listas; no hay avistamientos, fotos nuevas ni coordenada
 No hay sincronización entre dispositivos y borrar los datos del sitio elimina
 el progreso. Los porcentajes se limitan al catálogo demostrativo. Consulta
 [docs/colecciones.md](docs/colecciones.md) para arquitectura y limitaciones.
+
+Los **avistamientos** se registran desde Mi BirdEx, las fichas o la página de
+registro. La fecha propone el día actual y no admite fechas futuras. La fotografía
+acepta JPG, PNG o WebP hasta 8 MiB y se guarda en IndexedDB; los metadatos usan una
+clave independiente de `localStorage`. La ubicación puede obtenerse con permiso,
+elegirse en el mapa, escribirse manualmente o dejarse vacía, en cualquier país.
+
+Cada especie con avistamientos cuenta una sola vez como descubierta. Al eliminar
+el último, se conserva su descubrimiento manual previo o se permite decidir si
+mantenerla descubierta. Las colecciones existentes conservan su formato y sus datos.
+Los registros no se publican ni se suben al backend. Consulta
+[docs/avistamientos.md](docs/avistamientos.md) para almacenamiento, recuperación,
+comportamiento de mapas y limitaciones del navegador.
 
 Para trabajar también con el backend, en otra terminal:
 
@@ -194,10 +214,12 @@ filtros del mapa y conservación del estado al navegar. Los resultados de la
 etapa 3 y las comprobaciones en navegador se detallan en [docs/mapa.md](docs/mapa.md).
 Las pruebas de colecciones verifican progreso único, listas personalizadas,
 almacenamiento válido/inválido/no disponible y sincronización visual con las fichas.
+Las pruebas de avistamientos incluyen fechas, coordenadas, fotografías, operaciones
+compensatorias entre almacenes, contadores y conservación de colecciones anteriores.
 
 ## Alcance y despliegue futuro
 
-No se incluyen bases de datos, Supabase, autenticación, Docker ni CI/CD.
+No se incluyen bases de datos de servidor, Supabase, autenticación, Docker ni CI/CD.
 Las aplicaciones se compilan y ejecutan de manera independiente. Se conserva la
 posibilidad de servir los archivos estáticos de Angular y ejecutar NestJS con
 Node.js en un hosting compatible, incluido cPanel si el proveedor admite la
@@ -208,3 +230,4 @@ y [docs/catalogo.md](docs/catalogo.md). La implementación geográfica, condicio
 del proveedor, fuentes y limitaciones están en [docs/mapa.md](docs/mapa.md); los
 tokens de color y tipografía, en [docs/identidad-visual.md](docs/identidad-visual.md).
 El álbum y su persistencia provisional están en [docs/colecciones.md](docs/colecciones.md).
+El historial personal y sus archivos locales están en [docs/avistamientos.md](docs/avistamientos.md).

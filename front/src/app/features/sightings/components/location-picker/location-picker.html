@@ -1,0 +1,81 @@
+<section aria-labelledby="location-heading">
+  <h2 id="location-heading">Ubicación <span>(opcional)</span></h2>
+  <p class="hint">
+    Recomendada para recordar el lugar. Puedes registrar encuentros en cualquier país.
+  </p>
+  <div class="location-actions">
+    <button type="button" [disabled]="disabled() || locating()" (click)="locate()">
+      <app-icon name="locate" />{{ locating() ? 'Buscando…' : 'Mi ubicación actual' }}
+    </button>
+    <button type="button" [disabled]="disabled()" (click)="edit(true)">
+      <app-icon name="map" />Elegir en el mapa
+    </button>
+    <button type="button" [disabled]="disabled()" (click)="edit()">Ingresar coordenadas</button>
+  </div>
+  @if (value(); as location) {
+    <fieldset [disabled]="disabled()">
+      <legend>Coordenadas del encuentro</legend>
+      <div class="coordinates">
+        <div class="field">
+          <label for="sighting-latitude">Latitud (−90 a 90)</label
+          ><input
+            id="sighting-latitude"
+            type="number"
+            step="any"
+            min="-90"
+            max="90"
+            inputmode="decimal"
+            [ngModel]="location.latitude"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="update('latitude', $event === null ? '' : '' + $event)"
+          />
+        </div>
+        <div class="field">
+          <label for="sighting-longitude">Longitud (−180 a 180)</label
+          ><input
+            id="sighting-longitude"
+            type="number"
+            step="any"
+            min="-180"
+            max="180"
+            inputmode="decimal"
+            [ngModel]="location.longitude"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="update('longitude', $event === null ? '' : '' + $event)"
+          />
+        </div>
+      </div>
+      <label for="sighting-place">Nombre del lugar (opcional)</label
+      ><input
+        id="sighting-place"
+        type="text"
+        [maxlength]="placeMax"
+        [ngModel]="location.name"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="update('name', $event)"
+      />
+    </fieldset>
+    <button type="button" class="text-button" [disabled]="disabled()" (click)="clear()">
+      Guardar sin ubicación
+    </button>
+  }
+  @if (mapOpen()) {
+    <p class="hint">
+      Haz clic o toca un punto. También puedes usar los campos de coordenadas con el teclado.
+    </p>
+    <div class="point-map">
+      <app-map-canvas
+        [initialCamera]="camera()"
+        [selectedPoint]="point()"
+        [focusRequest]="focus()"
+        [pointSelection]="!disabled()"
+        (pointSelect)="pick($event)"
+        mapLabel="Seleccionar ubicación del avistamiento"
+        fallbackMessage="Puedes introducir las coordenadas manualmente o guardar sin ubicación."
+      />
+    </div>
+  }
+  @if (message()) {
+    <p class="location-message" role="status">{{ message() }}</p>
+  }
+</section>

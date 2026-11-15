@@ -4,10 +4,11 @@ import { BirdCard } from '../../../catalog/components/bird-card/bird-card';
 import { Bird, Habitat } from '../../../catalog/models/bird';
 import { Region } from '../../../../shared/models/geography';
 import { DiscoveryToggle } from '../discovery-toggle/discovery-toggle';
+import { SightingCount } from '../../../sightings/components/sighting-count/sighting-count';
 
 @Component({
   selector: 'app-collection-bird-card',
-  imports: [BirdCard, DiscoveryToggle],
+  imports: [BirdCard, DiscoveryToggle, SightingCount],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-bird-card
       [bird]="bird()"
@@ -16,7 +17,7 @@ import { DiscoveryToggle } from '../discovery-toggle/discovery-toggle';
       [priority]="priority()"
       [queryParams]="queryParams()"
     />
-    <app-discovery-toggle [bird]="bird()" />`,
+    <app-discovery-toggle [bird]="bird()" /><app-sighting-count [birdId]="bird().id" />`,
   styles: `
     :host {
       display: flex;

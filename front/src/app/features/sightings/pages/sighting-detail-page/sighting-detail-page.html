@@ -1,0 +1,103 @@
+<div class="container sightings-page">
+  <a class="back-link" routerLink="/mis-avistamientos"
+    ><app-icon name="back" />Volver al historial</a
+  >
+  <app-sighting-storage-notice />
+  @if (sightings.loading()) {
+    <div class="empty-state" role="status"><p>Cargando avistamiento…</p></div>
+  } @else if (record(); as sighting) {
+    <header class="page-heading">
+      <div>
+        <p class="eyebrow">Un encuentro personal</p>
+        <h1>{{ sightings.birdName(sighting.birdId) }}</h1>
+        <p>
+          <time [attr.datetime]="sighting.observedOn">{{ dateLabel(sighting.observedOn) }}</time>
+        </p>
+      </div>
+      <div class="actions">
+        <a class="secondary-button" [routerLink]="['/mis-avistamientos', sighting.id, 'editar']"
+          >Editar avistamiento</a
+        ><button
+          type="button"
+          class="text-button"
+          [disabled]="!sightings.writable()"
+          (click)="deleting.set(true)"
+        >
+          Eliminar avistamiento
+        </button>
+      </div>
+    </header>
+    <div class="detail-grid">
+      <app-sighting-photo
+        [photoId]="sighting.photoId"
+        [name]="sightings.birdName(sighting.birdId)"
+      />
+      <section class="encounter-info">
+        <h2>Sobre este encuentro</h2>
+        <dl>
+          <div>
+            <dt>Especie</dt>
+            <dd>{{ sightings.birdName(sighting.birdId) }}</dd>
+          </div>
+          <div>
+            <dt>Fecha</dt>
+            <dd>{{ dateLabel(sighting.observedOn) }}</dd>
+          </div>
+          <div>
+            <dt>Visibilidad</dt>
+            <dd>Personal · En este navegador</dd>
+          </div>
+        </dl>
+        <a [routerLink]="['/aves', sighting.birdId]"
+          >Consultar ficha de la especie <app-icon name="arrow"
+        /></a>
+        <h3>Comentarios</h3>
+        <p class="comments">
+          {{ sighting.comments || 'No añadiste comentarios a este encuentro.' }}
+        </p>
+      </section>
+    </div>
+    <section class="location-section" aria-labelledby="sighting-location-title">
+      <h2 id="sighting-location-title">Ubicación del encuentro</h2>
+      @if (sighting.location; as location) {
+        @if (location.name) {
+          <h3>{{ location.name }}</h3>
+        }
+        <p class="coordinates">
+          Latitud: {{ location.latitude }} · Longitud: {{ location.longitude }}
+        </p>
+        <div class="detail-map">
+          <app-map-canvas
+            [initialCamera]="{ center: point()!, zoom: 10 }"
+            [selectedPoint]="point()"
+            mapLabel="Ubicación de tu avistamiento"
+            fallbackMessage="Las coordenadas del encuentro están disponibles encima del mapa."
+          />
+        </div>
+      } @else {
+        <div class="no-location">
+          <app-icon name="pin" />
+          <p>Este avistamiento se registró sin ubicación. Puedes añadirla al editarlo.</p>
+        </div>
+      }
+    </section>
+    <p class="local-note">
+      <app-icon name="info" />Este avistamiento es personal. No se publica ni se sincroniza con
+      otros dispositivos; su fotografía y sus datos permanecen en este navegador.
+    </p>
+    @if (deleting()) {
+      <app-delete-sighting
+        [record]="sighting"
+        (cancel)="deleting.set(false)"
+        (deleted)="deleted()"
+      />
+    }
+  } @else {
+    <div class="empty-state">
+      <app-icon name="binoculars" />
+      <h1>No encontramos este avistamiento</h1>
+      <p>Puede haber sido eliminado o estar guardado en otro navegador.</p>
+      <a routerLink="/mis-avistamientos">Volver al historial</a>
+    </div>
+  }
+</div>

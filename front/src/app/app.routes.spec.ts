@@ -50,8 +50,10 @@ describe('BirdEx navigation and catalog interaction', () => {
     harness.detectChanges();
     expect(TestBed.inject(Router).url).toContain('/aves/condor-andino');
     expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Cóndor andino');
-    expect(harness.routeNativeElement!.textContent).toContain('Avistamientos recientes');
-    expect(harness.routeNativeElement!.textContent).toContain('Próximamente');
+    expect(harness.routeNativeElement!.textContent).toContain('Mis avistamientos');
+    expect(
+      harness.routeNativeElement!.querySelector('a[href^="/avistamientos/nuevo"]'),
+    ).toBeTruthy();
     harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.back-link')!.click();
     await harness.fixture.whenStable();
     harness.detectChanges();

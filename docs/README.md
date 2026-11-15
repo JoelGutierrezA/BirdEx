@@ -15,7 +15,12 @@ se documentan en [identidad-visual.md](identidad-visual.md).
 La etapa 4 incorpora `/mi-birdex`, descubrimientos personales, colecciones de
 Chile y sus 16 regiones, y listas personalizadas. La arquitectura, la persistencia
 provisional en `localStorage` y sus validaciones se describen en
-[colecciones.md](colecciones.md). No se crean registros de avistamientos.
+[colecciones.md](colecciones.md).
+
+La etapa 5 añade avistamientos personales, historial y edición, con fotos en
+IndexedDB y metadatos en una clave independiente de `localStorage`. Reutiliza
+catálogo, colecciones, mapa y geolocalización. Su arquitectura, rutas, recuperación
+y límites se documentan en [avistamientos.md](avistamientos.md).
 
 `back/` conserva la arquitectura modular de NestJS: `AppModule` registra el
 controlador y el servicio. `AppController` expone `GET /api/health`, cuyo servicio
@@ -32,5 +37,5 @@ extensión `.js` para que el código compilado pueda ejecutarse con Node.js.
 Cada aplicación mantiene sus propias dependencias y lockfile. Los comandos de
 instalación, desarrollo y validación se documentan en el [README principal](../README.md).
 
-Autenticación, avistamientos, persistencia en servidor y
+Autenticación, avistamientos comunitarios, persistencia en servidor y
 configuración de hosting quedan fuera de esta etapa.

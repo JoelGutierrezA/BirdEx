@@ -76,14 +76,7 @@
           </p>
         </div>
       </section>
-      <section class="sightings" aria-labelledby="sightings-title">
-        <h2 id="sightings-title">Avistamientos recientes</h2>
-        <div class="sightings-empty">
-          <app-icon name="binoculars" /><span class="soon-tag">Próximamente</span>
-          <h3>Aún quedan historias por descubrir</h3>
-          <p>Los avistamientos estarán disponibles en próximas etapas.</p>
-        </div>
-      </section>
+      <app-sighting-summary [birdId]="bird.id" />
     </div>
   } @else {
     <div class="empty-state" data-testid="species-not-found">

@@ -1,0 +1,43 @@
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: var(--font-size-h3);
+}
+h2 span {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-secondary);
+  color: var(--color-text-secondary);
+}
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-secondary);
+}
+.photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  font-size: var(--font-size-button);
+}
+button:hover {
+  background: var(--color-secondary-soft);
+}
+.photo-error {
+  padding: 0.8rem;
+  border-radius: 6px;
+  background: var(--color-warning-soft);
+  color: var(--color-text);
+  font-size: var(--font-size-secondary);
+}

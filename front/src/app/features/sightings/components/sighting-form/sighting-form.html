@@ -1,0 +1,92 @@
+<form (submit)="submit($event)" novalidate>
+  <fieldset class="main-fields" [disabled]="busy()">
+    <legend class="visually-hidden">Datos del encuentro</legend>
+    <div class="required-fields">
+      <div class="field">
+        <label for="sighting-species">Especie observada (obligatoria)</label>
+        <select
+          id="sighting-species"
+          name="species"
+          required
+          [ngModel]="birdId()"
+          (ngModelChange)="birdId.set($event)"
+          [attr.aria-invalid]="errorField() === 'species' ? 'true' : null"
+          [attr.aria-describedby]="errorField() === 'species' ? 'sighting-form-error' : null"
+        >
+          <option value="">Selecciona una especie</option>
+          @for (bird of birds(); track bird.id) {
+            <option [value]="bird.id">{{ bird.commonName }} · {{ bird.scientificName }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="sighting-date">Fecha del avistamiento (obligatoria)</label
+        ><input
+          id="sighting-date"
+          name="date"
+          type="date"
+          required
+          [max]="today()"
+          [ngModel]="observedOn()"
+          (ngModelChange)="observedOn.set($event)"
+          [attr.aria-invalid]="errorField() === 'date' ? 'true' : null"
+          [attr.aria-describedby]="errorField() === 'date' ? 'sighting-form-error' : null"
+        />
+      </div>
+    </div>
+    <p class="hint">
+      Solo la especie y la fecha son obligatorias. Puedes registrar encuentros anteriores, sin
+      fechas futuras.
+    </p>
+  </fieldset>
+  <div class="optional-fields">
+    <app-photo-picker
+      [photoId]="initial()?.photoId ?? null"
+      [name]="speciesName()"
+      [disabled]="busy()"
+      (photoChange)="photo.set($event)"
+      (blockedChange)="photoBlocked.set($event)"
+    />
+    <app-location-picker
+      [value]="location()"
+      [disabled]="busy()"
+      (locationChange)="location.set($event)"
+    />
+  </div>
+  <div class="field comments-field">
+    <label for="sighting-comments">Comentarios (opcional, hasta 2000 caracteres)</label
+    ><textarea
+      id="sighting-comments"
+      name="comments"
+      rows="4"
+      [maxlength]="commentMax"
+      [disabled]="busy()"
+      [ngModel]="comments()"
+      (ngModelChange)="comments.set($event)"
+    ></textarea>
+  </div>
+  @if (validationError()) {
+    <p id="sighting-form-error" class="form-error" role="alert">{{ validationError() }}</p>
+  }
+  @if (saveError()) {
+    <p class="form-error" role="alert">{{ saveError() }}</p>
+  }
+  <p class="hint">
+    Este registro es personal y se guarda únicamente en el navegador actual, sin respaldo en la
+    nube.
+  </p>
+  <div class="form-actions">
+    <button type="button" class="cancel-button" [disabled]="busy()" (click)="cancelForm.emit()">
+      Cancelar
+    </button>
+    <button
+      type="submit"
+      class="button button-primary"
+      [disabled]="busy() || photoBlocked() || !writable()"
+    >
+      <app-icon name="check" />{{
+        busy() ? 'Guardando…' : initial() ? 'Guardar cambios' : 'Guardar avistamiento'
+      }}
+    </button>
+  </div>
+</form>
