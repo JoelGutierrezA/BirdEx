@@ -1,8 +1,10 @@
-# Base técnica — Etapa 1
+# Documentación técnica de BirdEx
 
-`front/` es una aplicación Angular standalone con Router configurado y una tabla
-de rutas vacía. La pantalla raíz muestra “BirdEx”; utiliza el viewport del
-dispositivo, una tipografía adaptable y estilos SCSS básicos.
+`front/` es una aplicación Angular standalone con Router y estilos SCSS. La etapa
+2 incorpora la portada, el catálogo de 12 especies, búsqueda y filtros locales,
+fichas y pantallas provisionales. La arquitectura, los datos y las limitaciones
+se describen en [catalogo.md](catalogo.md); las licencias de imágenes se conservan
+en [fotografias.md](fotografias.md).
 
 `back/` conserva la arquitectura modular de NestJS: `AppModule` registra el
 controlador y el servicio. `AppController` expone `GET /api/health`, cuyo servicio
@@ -19,5 +21,5 @@ extensión `.js` para que el código compilado pueda ejecutarse con Node.js.
 Cada aplicación mantiene sus propias dependencias y lockfile. Los comandos de
 instalación, desarrollo y validación se documentan en el [README principal](../README.md).
 
-Las funcionalidades de negocio y la configuración de hosting quedan fuera de
-esta etapa.
+Mapas interactivos, autenticación, avistamientos, colecciones persistentes y
+configuración de hosting quedan fuera de esta etapa.

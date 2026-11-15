@@ -1,0 +1,42 @@
+// WildDex: valores oficiales. Las variantes de uso no alteran esta paleta.
+// Todos los colores se resuelven en el navegador para permitir futuros temas.
+:root {
+  --color-primary: #006D77;
+  --color-secondary: #20B8B0;
+  --color-nature: #70B62B;
+  --color-exploration: #FFB703;
+  --color-map: #219EBC;
+  --color-deep-blue: #083D4B;
+
+  --color-background: #F8FAF9;
+  --color-surface: #FFFFFF;
+  --color-border: #DFE8E6;
+  --color-text: #172D33;
+  --color-text-muted: #64777B;
+
+  // Roles semánticos: los colores brillantes requieren texto oscuro encima.
+  --color-success: var(--color-nature);
+  --color-warning: var(--color-exploration);
+  --color-info: var(--color-map);
+  --color-focus: var(--color-deep-blue);
+  --color-text-on-primary: var(--color-surface);
+
+  --color-primary-hover: color-mix(in srgb, var(--color-primary) 82%, var(--color-deep-blue));
+  --color-primary-soft: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+  --color-secondary-soft: color-mix(in srgb, var(--color-secondary) 12%, var(--color-surface));
+  --color-secondary-strong: color-mix(in srgb, var(--color-secondary) 45%, var(--color-deep-blue));
+  --color-success-soft: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
+  --color-success-text: color-mix(in srgb, var(--color-success) 38%, var(--color-deep-blue));
+  --color-warning-soft: color-mix(in srgb, var(--color-warning) 18%, var(--color-surface));
+  --color-info-soft: color-mix(in srgb, var(--color-info) 8%, var(--color-surface));
+  --color-info-text: color-mix(in srgb, var(--color-info) 60%, var(--color-deep-blue));
+
+  // El gris oficial sobre el fondo oficial da 4.485:1: usar esta variante para texto.
+  --color-text-secondary: color-mix(in srgb, var(--color-text-muted) 88%, var(--color-text));
+  // Los bordes decorativos siguen suaves; los controles necesitan al menos 3:1.
+  --color-control-border: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-primary));
+
+  // Fondo opaco para que el contraste no dependa de la fotografía subyacente.
+  --color-photo-caption-background: var(--color-deep-blue);
+  --color-photo-caption-muted: color-mix(in srgb, var(--color-surface) 80%, var(--color-secondary));
+}

@@ -1,0 +1,64 @@
+<div class="filter-heading">
+  <h2>Encuentra tu próxima ave</h2>
+  @if (active()) {
+    <button class="text-button" type="button" (click)="reset.emit()">Limpiar filtros</button>
+  }
+</div>
+<label class="search-label" for="bird-search">Buscar especie</label>
+<div class="search-field">
+  <app-icon name="search" />
+  <input
+    id="bird-search"
+    name="q"
+    type="search"
+    autocomplete="off"
+    placeholder="Nombre común o científico"
+    [value]="filters().q"
+    (input)="update('q', $event)"
+  />
+</div>
+<div class="select-filters">
+  <div class="field">
+    <label for="region-filter">Región de Chile</label>
+    <select
+      id="region-filter"
+      name="region"
+      [ngModel]="filters().region"
+      (ngModelChange)="filterChange.emit({ key: 'region', value: $event })"
+    >
+      <option value="">Todas las regiones</option>
+      @for (region of options().regions; track region.id) {
+        <option [value]="region.id">{{ region.name }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="habitat-filter">Hábitat</label>
+    <select
+      id="habitat-filter"
+      name="habitat"
+      [ngModel]="filters().habitat"
+      (ngModelChange)="filterChange.emit({ key: 'habitat', value: $event })"
+    >
+      <option value="">Todos los hábitats</option>
+      @for (habitat of options().habitats; track habitat.id) {
+        <option [value]="habitat.id">{{ habitat.name }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="family-filter">Familia</label>
+    <select
+      id="family-filter"
+      name="family"
+      [ngModel]="filters().family"
+      (ngModelChange)="filterChange.emit({ key: 'family', value: $event })"
+    >
+      <option value="">Todas las familias</option>
+      @for (family of options().families; track family) {
+        <option [value]="family">{{ family }}</option>
+      }
+    </select>
+  </div>
+</div>
+<p class="filter-tip"><app-icon name="leaf" /> Cada paisaje tiene algo por descubrir.</p>

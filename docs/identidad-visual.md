@@ -1,0 +1,129 @@
+# Identidad visual WildDex
+
+## Ubicación y uso
+
+La paleta vive en `front/src/styles/_tokens.scss`. El archivo global
+`front/src/styles.scss` la incorpora una sola vez con `@use './styles/tokens'`.
+Los componentes consumen CSS Custom Properties y no repiten colores
+hexadecimales. La tipografía, los espacios, la estructura responsive y el
+comportamiento de la aplicación se conservan.
+
+```scss
+.action {
+  color: var(--color-text-on-primary);
+  background: var(--color-primary);
+}
+```
+
+Los colores base oficiales permanecen exactamente así:
+
+| Token | Valor |
+| --- | --- |
+| `--color-primary` | `#006D77` |
+| `--color-secondary` | `#20B8B0` |
+| `--color-nature` | `#70B62B` |
+| `--color-exploration` | `#FFB703` |
+| `--color-map` | `#219EBC` |
+| `--color-deep-blue` | `#083D4B` |
+| `--color-background` | `#F8FAF9` |
+| `--color-surface` | `#FFFFFF` |
+| `--color-border` | `#DFE8E6` |
+| `--color-text` | `#172D33` |
+| `--color-text-muted` | `#64777B` |
+
+## Roles y variantes
+
+| Token | Referencia o aplicación |
+| --- | --- |
+| `--color-success` | Verde naturaleza; acentos positivos acompañados por texto |
+| `--color-warning` | Amarillo exploración |
+| `--color-info` | Azul mapa |
+| `--color-focus` | Azul profundo para el indicador de teclado |
+| `--color-text-on-primary` | Superficie blanca sobre petróleo |
+| `--color-primary-hover`, `--color-primary-soft` | Hover de botones y fondos claros de secciones |
+| `--color-secondary-strong`, `--color-secondary-soft` | Interacciones secundarias y hover legible |
+| `--color-success-text`, `--color-success-soft` | Etiquetas de hábitat y acceso destacado |
+| `--color-warning-soft` | Acentos amarillos discretos con texto azul profundo |
+| `--color-info-text`, `--color-info-soft` | Regiones, iconos geográficos y notas de distribución |
+| `--color-text-secondary` | Texto secundario accesible en superficies claras |
+| `--color-control-border` | Delimitación de inputs y selects |
+| `--color-photo-caption-background`, `--color-photo-caption-muted` | Pie sobre fotografía con fondo opaco y texto claro |
+
+Las variantes se derivan mediante `color-mix(in srgb, ...)` de los valores
+oficiales. La paleta original no se altera. El gris oficial sobre el fondo
+oficial alcanza aproximadamente **4,485:1**, por lo que no basta para texto
+normal. `--color-text-secondary` mezcla 88 % de ese gris con 12 % del texto
+principal y mantiene contraste en los fondos claros utilizados.
+
+El turquesa, el verde naturaleza y el amarillo no se utilizan con texto blanco.
+Los acentos claros se combinan con texto oscuro o se derivan variantes más
+oscuras para contenido e interacciones. El blanco sobre el petróleo principal
+alcanza aproximadamente **6,08:1**.
+
+Los bordes suaves oficiales se reservan para separadores y tarjetas que ya
+identifican sus enlaces mediante texto e iconos. Los controles de entrada usan
+`--color-control-border`, con contraste superior a 3:1 por dentro y por fuera.
+
+El foco utiliza contorno azul profundo de 3 px y una segunda línea blanca. En
+las tarjetas el contorno se dibuja hacia dentro para evitar que `overflow:
+hidden` lo recorte. La navegación activa conserva subrayado y mayor peso de
+fuente; las etiquetas incluyen texto. Los estados no dependen solo del color.
+Las etiquetas sobre fotografías son opacas para que su contraste no dependa
+del contenido de la imagen.
+
+## Preparación para futuros temas
+
+Las variables base, semánticas y derivadas están agrupadas en un único `:root`.
+Las derivadas referencian otras variables en tiempo de ejecución, de modo que
+un tema futuro pueda redefinirlas sin modificar cada componente. No se incluye
+tema oscuro, selector, persistencia ni detección del sistema. Los contrastes se
+deberán volver a validar al incorporar otro tema.
+
+## Validación
+
+Se verificaron los criterios de contraste de
+[texto WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html),
+[componentes e iconos WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+y [foco visible WCAG 2.4.7](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html).
+
+Comprobaciones realizadas el 14 de noviembre de 2026:
+
+- Angular compila sin errores SCSS ni advertencias de presupuesto.
+- Las 28 pruebas existentes de frontend pasan; también pasan las 5 del backend.
+- Colores oficiales contrastados con los valores computados del navegador.
+- 2079 comprobaciones de texto, incluidas variantes hover, estados vacíos y placeholder.
+- Contraste mínimo observado: **4,73:1** en texto normal y **5,49:1** en texto grande.
+- 36 comprobaciones de controles; mínimo de bordes: **4,80:1**.
+- Iconos informativos e interactivos comprobados por encima de 3:1.
+- Foco revisado en botón principal, enlace sobre fotografía, búsqueda y tarjeta.
+- Portada, catálogo, ficha, pantallas provisionales y páginas no encontradas
+  revisadas a 1440, 1024, 768, 390 y 320 px: 35 combinaciones sin desbordamiento.
+- Búsqueda y filtros combinados, navegación y regreso a catálogo conservan su funcionamiento.
+- Sin errores de consola en el recorrido del navegador.
+
+Las comprobaciones usan luminancia relativa sRGB sobre colores computados sin
+redondear antes de comparar los umbrales. Las cifras de esta documentación se
+presentan con dos decimales. Esta validación se refiere a los contrastes y a los
+estados visuales revisados, no a una auditoría completa de todos los criterios WCAG.
+
+## Archivos de esta tarea
+
+Nuevos:
+
+- `front/src/styles/_tokens.scss`.
+- `docs/identidad-visual.md`.
+
+Modificados:
+
+- `front/src/styles.scss`.
+- `front/src/app/app.scss`.
+- `front/src/app/pages/home-page/home-page.scss`.
+- `front/src/app/features/catalog/components/bird-card/bird-card.scss`.
+- `front/src/app/features/catalog/components/catalog-filters/catalog-filters.scss`.
+- `front/src/app/features/catalog/pages/catalog-page/catalog-page.scss`.
+- `front/src/app/features/catalog/pages/bird-detail-page/bird-detail-page.scss`.
+- `front/src/app/shared/components/bird-image/bird-image.ts` (solo estilos).
+- `front/src/app/shared/components/photo-credit/photo-credit.ts` (solo estilos).
+
+No se modifican HTML, rutas, lógica TypeScript, modelos, mocks, dependencias,
+backend, logotipo ni configuración Git o de despliegue. No se realizan commit ni push.

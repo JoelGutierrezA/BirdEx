@@ -1,0 +1,95 @@
+<div class="container detail-page">
+  <a class="back-link" routerLink="/aves" [queryParams]="queryParams()"
+    ><app-icon name="back" /> Volver al catálogo</a
+  >
+
+  @if (state().loading) {
+    <div class="empty-state" role="status"><p>Cargando especie…</p></div>
+  } @else if (state().error) {
+    <div class="empty-state" role="alert">
+      <h1>No pudimos cargar esta ficha</h1>
+      <p>Intenta recargar la página o vuelve al catálogo.</p>
+    </div>
+  } @else if (state().bird; as bird) {
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a routerLink="/">Inicio</a><span aria-hidden="true">/</span
+      ><a routerLink="/aves" [queryParams]="queryParams()">Aves de Chile</a
+      ><span aria-hidden="true">/</span><span aria-current="page">{{ bird.commonName }}</span>
+    </nav>
+
+    <section class="species-hero" aria-labelledby="species-title">
+      <figure>
+        <div class="main-photo">
+          <app-bird-image [photo]="bird.photo" [name]="bird.commonName" [priority]="true" />
+        </div>
+        <figcaption><app-photo-credit [photo]="bird.photo" [full]="true" /></figcaption>
+      </figure>
+      <div class="species-intro">
+        <p class="eyebrow">Conoce la especie</p>
+        <h1 id="species-title">{{ bird.commonName }}</h1>
+        <p class="scientific">
+          <i>{{ bird.scientificName }}</i>
+        </p>
+        <dl>
+          <div>
+            <dt>Familia</dt>
+            <dd>{{ bird.family }}</dd>
+          </div>
+          <div>
+            <dt>País asociado</dt>
+            <dd>{{ countries() }}</dd>
+          </div>
+        </dl>
+        <p class="description">{{ bird.description }}</p>
+        <h2 class="small-heading">Sus hábitats</h2>
+        <div class="tags">
+          @for (habitat of habitats(); track habitat.id) {
+            <span class="tag"><app-icon name="leaf" />{{ habitat.name }}</span>
+          }
+        </div>
+      </div>
+    </section>
+
+    <div class="detail-sections">
+      <section class="distribution" aria-labelledby="distribution-title">
+        <p class="eyebrow"><app-icon name="pin" /> Territorio y hábitat</p>
+        <h2 id="distribution-title">Distribución geográfica</h2>
+        <p>Regiones de {{ countries() }} asociadas a esta especie en nuestra selección inicial.</p>
+        <div class="region-tags">
+          @for (region of regions(); track region.id) {
+            <span>{{ region.shortName }}</span>
+          }
+        </div>
+        <div class="distribution-note">
+          <app-icon name="info" />
+          <p>
+            Información demostrativa. Estas asociaciones no son un mapa de distribución exhaustivo
+            ni garantizan encontrar la especie en una ubicación. No representan avistamientos
+            registrados.
+          </p>
+        </div>
+      </section>
+      <section class="sightings" aria-labelledby="sightings-title">
+        <h2 id="sightings-title">Avistamientos recientes</h2>
+        <div class="sightings-empty">
+          <app-icon name="binoculars" /><span class="soon-tag">Próximamente</span>
+          <h3>Aún quedan historias por descubrir</h3>
+          <p>Los avistamientos estarán disponibles en próximas etapas.</p>
+        </div>
+      </section>
+    </div>
+  } @else {
+    <div class="empty-state" data-testid="species-not-found">
+      <app-icon name="feather" />
+      <p class="eyebrow">Fuera de esta guía</p>
+      <h1>No encontramos esta especie</h1>
+      <p>
+        El enlace no corresponde a una de las aves del catálogo. Puedes seguir explorando nuestra
+        selección.
+      </p>
+      <a routerLink="/aves" [queryParams]="queryParams()" class="button button-primary"
+        >Explorar el catálogo <app-icon name="arrow"
+      /></a>
+    </div>
+  }
+</div>

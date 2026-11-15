@@ -4,9 +4,10 @@ BirdEx es una plataforma web colaborativa para descubrir, registrar y colecciona
 aves, inspirada en una Pokédex. Su enfoque inicial son las aves de Chile, con
 posibilidad de expansión a otros países.
 
-Esta etapa contiene únicamente la base técnica: una pantalla inicial “BirdEx” y
-un endpoint de salud. Las funcionalidades de enciclopedia, mapas, avistamientos,
-colecciones, perfiles y autenticación quedan para etapas posteriores.
+La etapa 2 incorpora un catálogo frontend de 12 aves chilenas con fotografías,
+búsqueda local, filtros combinables y fichas individuales. El backend conserva
+su endpoint de salud. Mapas, avistamientos, colecciones, perfiles y autenticación
+quedan para etapas posteriores.
 
 ## Tecnologías
 
@@ -24,6 +25,9 @@ BirdEx/
 │   ├── public/
 │   ├── src/
 │   │   ├── app/
+│   │   │   ├── features/catalog/  # Modelos, datos, consultas, tarjetas y páginas
+│   │   │   ├── pages/             # Portada y páginas provisionales
+│   │   │   └── shared/            # Geografía, imágenes e iconos reutilizables
 │   │   ├── index.html
 │   │   ├── main.ts
 │   │   └── styles.scss
@@ -85,8 +89,30 @@ npm start --prefix front
 ```
 
 Angular estará disponible en **http://localhost:4200**.
+El catálogo funciona de manera independiente: no necesita iniciar el backend.
 
-En otra terminal:
+### Rutas del frontend
+
+| Ruta | Contenido |
+| --- | --- |
+| `/` | Portada con tres accesos |
+| `/aves` | Catálogo, búsqueda y filtros |
+| `/aves/:id` | Ficha individual, por ejemplo `/aves/chucao` |
+| `/mapa` | Pantalla “Próximamente” |
+| `/mi-birdex` | Pantalla “Próximamente” |
+| Cualquier otra | Página no encontrada |
+
+La búsqueda admite nombre común o científico, tildes y mayúsculas. Los filtros
+por región, hábitat y familia se combinan y se conservan en la URL al visitar una
+ficha y volver. Ejemplo:
+`/aves?q=colores&region=CL-RM&habitat=humedales&family=Tyrannidae`.
+
+Las regiones asociadas son **demostrativas**, no una distribución exhaustiva.
+Las fotografías son recursos locales de Wikimedia Commons, con autor y licencia
+visibles; consulta [sus atribuciones](docs/fotografias.md). No se muestran estados
+de conservación sin una fuente específica. La selección actual los omite.
+
+Para trabajar también con el backend, en otra terminal:
 
 ```bash
 npm run start:dev --prefix back
@@ -128,6 +154,9 @@ npm run test:e2e --prefix back
 La compilación genera el frontend en `front/dist/birdex/browser/` y el backend en
 `back/dist/`. Las pruebas HTTP verifican la respuesta de salud y los orígenes CORS
 permitidos. Las pruebas de Angular se ejecutan con jsdom, sin requerir un navegador.
+Cubren el servicio de catálogo, normalización y combinación de filtros, enlaces
+directos, navegación a fichas y regreso, especies inexistentes, páginas
+provisionales y recuperación ante fotografías no disponibles.
 
 ## Alcance y despliegue futuro
 
@@ -137,4 +166,5 @@ posibilidad de servir los archivos estáticos de Angular y ejecutar NestJS con
 Node.js en un hosting compatible, incluido cPanel si el proveedor admite la
 versión requerida de Node. No se configura ni publica ningún hosting en esta etapa.
 
-Los detalles técnicos de esta base están en [docs/README.md](docs/README.md).
+Los detalles de arquitectura y limitaciones están en [docs/README.md](docs/README.md)
+y [docs/catalogo.md](docs/catalogo.md).

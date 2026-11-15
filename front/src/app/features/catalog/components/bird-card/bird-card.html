@@ -1,0 +1,26 @@
+<article>
+  <a class="card-link" [routerLink]="['/aves', bird().id]" [queryParams]="queryParams()">
+    <div class="card-image">
+      <app-bird-image [photo]="bird().photo" [name]="bird().commonName" [priority]="priority()" />
+      <span class="habitat"><app-icon name="leaf" /> {{ habitat() }}</span>
+    </div>
+    <div class="card-body">
+      <p class="family">{{ bird().family }}</p>
+      <h3>{{ bird().commonName }}</h3>
+      <p class="scientific">
+        <i>{{ bird().scientificName }}</i>
+      </p>
+      <p class="regions" [title]="regionNames().join(', ')">
+        <app-icon name="pin" />
+        <span
+          >{{ regionNames().slice(0, 2).join(' · ') }}
+          @if (regionNames().length > 2) {
+            <span class="more"> +{{ regionNames().length - 2 }} regiones</span>
+          }
+        </span>
+      </p>
+      <span class="card-action">Conocer especie <app-icon name="arrow" /></span>
+    </div>
+  </a>
+  <app-photo-credit [photo]="bird().photo" />
+</article>
