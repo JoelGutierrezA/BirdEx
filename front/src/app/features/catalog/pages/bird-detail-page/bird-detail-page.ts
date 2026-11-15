@@ -44,6 +44,9 @@ export class BirdDetailPage {
   protected readonly queryParams = toSignal(this.route.queryParams, {
     initialValue: this.route.snapshot.queryParams,
   });
+  protected readonly fromMap = computed(() => this.queryParams()['from'] === 'map');
+  protected readonly backRoute = computed(() => (this.fromMap() ? '/mapa' : '/aves'));
+  protected readonly backParams = computed(() => (this.fromMap() ? {} : this.queryParams()));
   protected readonly habitats = computed(() =>
     this.options().habitats.filter((habitat) => this.state().bird?.habitatIds.includes(habitat.id)),
   );

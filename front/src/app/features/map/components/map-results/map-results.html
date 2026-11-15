@@ -1,0 +1,36 @@
+<div class="results-count" role="status" aria-live="polite">
+  <strong>{{ birds().length }}</strong>
+  {{ birds().length === 1 ? 'especie potencial' : 'especies potenciales' }}
+</div>
+@if (loading()) {
+  <p class="results-message" role="status">Consultando especies…</p>
+} @else if (unavailableZone()) {
+  <p class="results-message">
+    Esta ubicación no tiene una región de referencia disponible. Busca una ubicación de Chile para
+    explorar sus aves.
+  </p>
+} @else {
+  @for (bird of birds(); track bird.id) {
+    <article>
+      <a class="map-bird-link" [routerLink]="['/aves', bird.id]" [queryParams]="{ from: 'map' }">
+        <div class="bird-photo">
+          <app-bird-image [photo]="bird.photo" [name]="bird.commonName" [priority]="$index < 2" />
+        </div>
+        <div class="bird-copy">
+          <h3>{{ bird.commonName }}</h3>
+          <p class="scientific">
+            <i>{{ bird.scientificName }}</i>
+          </p>
+          <p><app-icon name="leaf" />{{ habitatName(bird) }}</p>
+          <p><app-icon name="pin" />{{ regionName(bird) }}</p>
+          <span class="species-link">Ver ficha <app-icon name="arrow" /></span>
+        </div>
+      </a>
+      <app-photo-credit [photo]="bird.photo" />
+    </article>
+  } @empty {
+    <p class="results-message">
+      No hay especies que coincidan con estos filtros en la región seleccionada.
+    </p>
+  }
+}

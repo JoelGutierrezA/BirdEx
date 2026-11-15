@@ -2,10 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('BirdEx navigation and catalog interaction', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), provideHttpClient()] });
   });
 
   it('offers the three requested entry points from the home page', async () => {
@@ -32,8 +33,12 @@ describe('BirdEx navigation and catalog interaction', () => {
   it('searches, navigates to a species and returns with its search preserved', async () => {
     const harness = await RouterTestingHarness.create('/aves');
     expect(harness.routeNativeElement!.querySelectorAll('app-bird-card')).toHaveLength(12);
-    expect(harness.routeNativeElement!.querySelectorAll('app-bird-card img[loading="eager"]')).toHaveLength(3);
-    expect(harness.routeNativeElement!.querySelectorAll('app-bird-card img[loading="lazy"]')).toHaveLength(9);
+    expect(
+      harness.routeNativeElement!.querySelectorAll('app-bird-card img[loading="eager"]'),
+    ).toHaveLength(3);
+    expect(
+      harness.routeNativeElement!.querySelectorAll('app-bird-card img[loading="lazy"]'),
+    ).toHaveLength(9);
     const input = harness.routeNativeElement!.querySelector<HTMLInputElement>('#bird-search')!;
     input.value = 'condor';
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -98,10 +103,18 @@ describe('BirdEx navigation and catalog interaction', () => {
     ).toBeTruthy();
   });
 
-  it.each(['/mapa', '/mi-birdex'])('keeps %s as a provisional page', async (path) => {
+  it.each(['/mi-birdex'])('keeps %s as a provisional page', async (path) => {
     const harness = await RouterTestingHarness.create(path);
     expect(harness.routeNativeElement!.textContent).toContain('Próximamente');
     expect(harness.routeNativeElement!.querySelector('a[href="/aves"]')).toBeTruthy();
+  });
+
+  it('opens geographic exploration at the existing map route', async () => {
+    const harness = await RouterTestingHarness.create('/mapa');
+    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Explorar mapa');
+    expect(harness.routeNativeElement!.querySelector('#location-query')).toBeTruthy();
+    expect(harness.routeNativeElement!.querySelectorAll('.map-bird-link')).toHaveLength(12);
+    expect(harness.routeNativeElement!.textContent).toContain('Datos demostrativos');
   });
 
   it('handles an unknown page', async () => {

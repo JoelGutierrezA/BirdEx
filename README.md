@@ -4,15 +4,18 @@ BirdEx es una plataforma web colaborativa para descubrir, registrar y colecciona
 aves, inspirada en una Pokédex. Su enfoque inicial son las aves de Chile, con
 posibilidad de expansión a otros países.
 
-La etapa 2 incorpora un catálogo frontend de 12 aves chilenas con fotografías,
-búsqueda local, filtros combinables y fichas individuales. El backend conserva
-su endpoint de salud. Mapas, avistamientos, colecciones, perfiles y autenticación
-quedan para etapas posteriores.
+La etapa 3 incorpora un mapa interactivo de Chile, búsqueda local de lugares,
+geolocalización opcional y filtros sobre el catálogo de 12 aves chilenas. Las
+fichas y fotografías existentes se reutilizan. La interfaz utiliza la identidad
+WildDex con Outfit e Inter. El backend conserva su endpoint de salud;
+avistamientos, colecciones, perfiles y autenticación quedan para etapas posteriores.
 
 ## Tecnologías
 
 - **Frontend:** Angular 22.2.6 (CLI 22.2.7), componentes standalone, TypeScript 6.0.3,
   SCSS y Angular Router.
+- **Mapa:** MapLibre GL JS 6.18.0 y mapas base OpenFreeMap Liberty.
+- **Tipografía:** Outfit e Inter mediante Google Fonts, con fuentes de respaldo.
 - **Backend:** NestJS 12.5.0 (CLI 12.0.13), TypeScript 6.0.3 y Express.
 - **Pruebas:** Vitest en ambas aplicaciones y Supertest para las pruebas HTTP del backend.
 - **Dependencias:** npm, con `package.json` y `package-lock.json` independientes.
@@ -26,6 +29,7 @@ BirdEx/
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── features/catalog/  # Modelos, datos, consultas, tarjetas y páginas
+│   │   │   ├── features/map/      # Mapa, ubicaciones, filtros y geolocalización
 │   │   │   ├── pages/             # Portada y páginas provisionales
 │   │   │   └── shared/            # Geografía, imágenes e iconos reutilizables
 │   │   ├── index.html
@@ -63,6 +67,8 @@ dependencias compartidas dentro de `front/` o `back/`.
 - Node.js **24.15.0 o posterior dentro de la rama 24.x**.
 - npm **11 o posterior**.
 - Git para clonar el repositorio.
+- Navegador moderno con WebGL 2 para el mapa. La geolocalización necesita permiso
+  y HTTPS o localhost. Sin soporte siguen disponibles el buscador y las fichas.
 
 La versión de Node utilizada para inicializar y validar el proyecto es **24.21.0**,
 fijada en `.nvmrc`. Si utilizas nvm, ejecuta `nvm install` y `nvm use` desde la raíz.
@@ -78,7 +84,9 @@ npm ci --prefix back
 ```
 
 Cada comando instala las versiones registradas en el lockfile de su aplicación.
-No se requiere ningún archivo `.env`, credencial o servicio externo en esta etapa.
+No se requiere ningún archivo `.env`, credencial ni clave API. El fondo del mapa
+necesita conexión a OpenFreeMap; las fuentes se solicitan a Google Fonts y tienen
+alternativas del sistema si no están disponibles.
 
 ## Desarrollo local
 
@@ -89,7 +97,7 @@ npm start --prefix front
 ```
 
 Angular estará disponible en **http://localhost:4200**.
-El catálogo funciona de manera independiente: no necesita iniciar el backend.
+El catálogo y el mapa funcionan de manera independiente: no necesitan iniciar el backend.
 
 ### Rutas del frontend
 
@@ -98,7 +106,7 @@ El catálogo funciona de manera independiente: no necesita iniciar el backend.
 | `/` | Portada con tres accesos |
 | `/aves` | Catálogo, búsqueda y filtros |
 | `/aves/:id` | Ficha individual, por ejemplo `/aves/chucao` |
-| `/mapa` | Pantalla “Próximamente” |
+| `/mapa` | Mapa de Chile, búsqueda de lugares, filtros y ubicación opcional |
 | `/mi-birdex` | Pantalla “Próximamente” |
 | Cualquier otra | Página no encontrada |
 
@@ -106,6 +114,15 @@ La búsqueda admite nombre común o científico, tildes y mayúsculas. Los filtr
 por región, hábitat y familia se combinan y se conservan en la URL al visitar una
 ficha y volver. Ejemplo:
 `/aves?q=colores&region=CL-RM&habitat=humedales&family=Tyrannidae`.
+
+El mapa ofrece 29 lugares de referencia: las 16 regiones y ejemplos de ciudades,
+parques, humedales y reservas. Los filtros por especie y hábitat consultan el mismo
+catálogo. Al abrir una ficha desde el mapa y volver, la selección, los filtros y
+la cámara se conservan en memoria; una recarga completa reinicia ese estado.
+**Mi ubicación** solicita permiso únicamente al pulsarlo. Las coordenadas no se
+guardan ni se envían al backend; al salir de la pantalla se descarta la posición
+precisa y puede conservarse una región de referencia. Las especies mostradas son
+potenciales según asociaciones regionales, no avistamientos confirmados.
 
 Las regiones asociadas son **demostrativas**, no una distribución exhaustiva.
 Las fotografías son recursos locales de Wikimedia Commons, con autor y licencia
@@ -156,15 +173,20 @@ La compilación genera el frontend en `front/dist/birdex/browser/` y el backend 
 permitidos. Las pruebas de Angular se ejecutan con jsdom, sin requerir un navegador.
 Cubren el servicio de catálogo, normalización y combinación de filtros, enlaces
 directos, navegación a fichas y regreso, especies inexistentes, páginas
-provisionales y recuperación ante fotografías no disponibles.
+provisionales y recuperación ante fotografías no disponibles. También cubren
+búsqueda de lugares, geometrías regionales, geolocalización y sus errores,
+filtros del mapa y conservación del estado al navegar. Los resultados de la
+etapa 3 y las comprobaciones en navegador se detallan en [docs/mapa.md](docs/mapa.md).
 
 ## Alcance y despliegue futuro
 
-No se incluyen bases de datos, Supabase, autenticación, mapas, Docker ni CI/CD.
+No se incluyen bases de datos, Supabase, autenticación, Docker ni CI/CD.
 Las aplicaciones se compilan y ejecutan de manera independiente. Se conserva la
 posibilidad de servir los archivos estáticos de Angular y ejecutar NestJS con
 Node.js en un hosting compatible, incluido cPanel si el proveedor admite la
 versión requerida de Node. No se configura ni publica ningún hosting en esta etapa.
 
 Los detalles de arquitectura y limitaciones están en [docs/README.md](docs/README.md)
-y [docs/catalogo.md](docs/catalogo.md).
+y [docs/catalogo.md](docs/catalogo.md). La implementación geográfica, condiciones
+del proveedor, fuentes y limitaciones están en [docs/mapa.md](docs/mapa.md); los
+tokens de color y tipografía, en [docs/identidad-visual.md](docs/identidad-visual.md).

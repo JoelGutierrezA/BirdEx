@@ -1,0 +1,90 @@
+:host {
+  display: block;
+}
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+}
+.location-input {
+  position: relative;
+}
+.location-input > app-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.9rem;
+  color: var(--color-text-secondary);
+  width: 1rem;
+  height: 1rem;
+}
+input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 7px;
+  padding: 0.75rem 0.6rem 0.75rem 2.2rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  font-size: var(--font-size-secondary);
+}
+input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+.hint {
+  margin: 0.5rem 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-secondary);
+}
+.location-results {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  max-height: 230px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+li + li {
+  border-top: 1px solid var(--color-border);
+}
+button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  padding: 0.7rem;
+  text-align: left;
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+button:hover,
+button:focus-visible {
+  background: var(--color-secondary-soft);
+}
+button > span {
+  flex: 1;
+  min-width: 0;
+}
+strong {
+  display: block;
+  font-size: var(--font-size-secondary);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+}
+small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+}
+.no-locations {
+  padding: 0.8rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-body);
+}

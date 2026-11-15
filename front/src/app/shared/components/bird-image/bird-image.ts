@@ -55,7 +55,7 @@ import { Icon } from '../icon/icon';
       min-height: 12rem;
       padding: 1.5rem;
       color: var(--color-text-secondary);
-      font-size: 0.8rem;
+      font-size: var(--font-size-secondary);
       text-align: center;
       background: radial-gradient(
         ellipse at 30% 20%,

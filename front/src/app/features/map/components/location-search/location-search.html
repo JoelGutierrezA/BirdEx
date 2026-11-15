@@ -1,0 +1,32 @@
+<label for="location-query">Buscar una ubicación</label>
+<div class="location-input">
+  <app-icon name="search" /><input
+    id="location-query"
+    type="search"
+    autocomplete="off"
+    placeholder="Región, ciudad, parque o humedal"
+    [value]="editing() ? query() : (selectedLocation()?.name ?? '')"
+    (input)="search($event)"
+    (focus)="editing.set(true)"
+    aria-describedby="location-search-hint"
+  />
+</div>
+<p id="location-search-hint" class="hint">Ubicaciones de referencia de Chile.</p>
+@if (editing() || !selectedLocation()) {
+  <ul class="location-results" aria-label="Ubicaciones sugeridas">
+    @for (location of results(); track location.id) {
+      <li>
+        <button type="button" (click)="select(location)">
+          <app-icon name="pin" /><span
+            ><strong>{{ location.name }}</strong
+            ><small>{{ labels[location.kind] }}</small></span
+          ><app-icon name="arrow" />
+        </button>
+      </li>
+    } @empty {
+      <li class="no-locations" role="status">
+        No encontramos esa ubicación. Prueba otra región o lugar de Chile.
+      </li>
+    }
+  </ul>
+}

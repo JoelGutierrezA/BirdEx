@@ -1,6 +1,6 @@
 <div class="container detail-page">
-  <a class="back-link" routerLink="/aves" [queryParams]="queryParams()"
-    ><app-icon name="back" /> Volver al catálogo</a
+  <a class="back-link" [routerLink]="backRoute()" [queryParams]="backParams()"
+    ><app-icon name="back" /> {{ fromMap() ? 'Volver al mapa' : 'Volver al catálogo' }}</a
   >
 
   @if (state().loading) {
@@ -13,7 +13,9 @@
   } @else if (state().bird; as bird) {
     <nav class="breadcrumb" aria-label="Ruta de navegación">
       <a routerLink="/">Inicio</a><span aria-hidden="true">/</span
-      ><a routerLink="/aves" [queryParams]="queryParams()">Aves de Chile</a
+      ><a [routerLink]="backRoute()" [queryParams]="backParams()">{{
+        fromMap() ? 'Explorar mapa' : 'Aves de Chile'
+      }}</a
       ><span aria-hidden="true">/</span><span aria-current="page">{{ bird.commonName }}</span>
     </nav>
 
@@ -87,8 +89,8 @@
         El enlace no corresponde a una de las aves del catálogo. Puedes seguir explorando nuestra
         selección.
       </p>
-      <a routerLink="/aves" [queryParams]="queryParams()" class="button button-primary"
-        >Explorar el catálogo <app-icon name="arrow"
+      <a [routerLink]="backRoute()" [queryParams]="backParams()" class="button button-primary"
+        >{{ fromMap() ? 'Volver al mapa' : 'Explorar el catálogo' }} <app-icon name="arrow"
       /></a>
     </div>
   }

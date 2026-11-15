@@ -1,22 +1,58 @@
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 <header class="site-header">
   <div class="container header-inner">
-    <a routerLink="/" class="wordmark" aria-label="BirdEx, inicio">BirdEx<span>.</span></a>
-    <nav aria-label="Navegación principal">
+    <a routerLink="/" class="wordmark" aria-label="BirdEx, inicio" (click)="closeMenu()">
+      <img
+        class="brand-logo"
+        src="assets/Logo%20BirdEx%20S.png"
+        alt="BirdEx"
+        width="2170"
+        height="725"
+      />
+    </a>
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-controls="primary-navigation"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="menuOpen() ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+      (click)="toggleMenu()"
+    >
+      <app-icon [name]="menuOpen() ? 'close' : 'menu'" />
+    </button>
+    <nav
+      id="primary-navigation"
+      class="primary-navigation"
+      [class.is-open]="menuOpen()"
+      aria-label="Navegación principal"
+    >
       <a
         routerLink="/"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
+        (click)="closeMenu(true)"
         >Inicio</a
       >
-      <a routerLink="/aves" routerLinkActive="active" ariaCurrentWhenActive="page"
+      <a
+        routerLink="/aves"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="closeMenu(true)"
         >Catálogo de aves</a
       >
-      <a routerLink="/mapa" routerLinkActive="active" ariaCurrentWhenActive="page"
-        >Explorar mapa <span class="nav-soon">Pronto</span></a
+      <a
+        routerLink="/mapa"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="closeMenu(true)"
+        >Explorar mapa</a
       >
-      <a routerLink="/mi-birdex" routerLinkActive="active" ariaCurrentWhenActive="page"
+      <a
+        routerLink="/mi-birdex"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="closeMenu(true)"
         >Mi BirdEx <span class="nav-soon">Pronto</span></a
       >
     </nav>
@@ -25,7 +61,26 @@
 <main id="contenido" tabindex="-1"><router-outlet /></main>
 <footer class="site-footer">
   <div class="container footer-inner">
-    <a routerLink="/" class="footer-name">BirdEx</a>
+    <div class="footer-brand">
+      <a routerLink="/" class="footer-name" aria-label="BirdEx, inicio">
+        <img
+          class="footer-icon"
+          src="assets/Icono%20BirdEx.png"
+          alt="BirdEx"
+          width="1312"
+          height="1199"
+          loading="lazy"
+        />
+      </a>
+      <div class="footer-socials" role="group" aria-label="Redes sociales">
+        <span class="social-icon" role="img" aria-label="Instagram" title="Instagram">
+          <app-icon name="instagram" />
+        </span>
+        <span class="social-icon" role="img" aria-label="Facebook" title="Facebook">
+          <app-icon name="facebook" />
+        </span>
+      </div>
+    </div>
     <p>Una invitación a conocer las aves de Chile.</p>
     <span>Observa con respeto. Explora con curiosidad.</span>
   </div>

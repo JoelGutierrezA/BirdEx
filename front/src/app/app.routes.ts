@@ -23,13 +23,8 @@ export const routes: Routes = [
   },
   {
     path: 'mapa',
-    title: 'Explorar mapa · Próximamente · BirdEx',
-    data: {
-      feature: 'Explorar mapa',
-      message: 'La exploración geográfica estará disponible en próximas etapas.',
-    },
-    loadComponent: () =>
-      import('./pages/coming-soon-page/coming-soon-page').then((m) => m.ComingSoonPage),
+    title: 'Explorar mapa · BirdEx',
+    loadComponent: () => import('./features/map/pages/map-page/map-page').then((m) => m.MapPage),
   },
   {
     path: 'mi-birdex',

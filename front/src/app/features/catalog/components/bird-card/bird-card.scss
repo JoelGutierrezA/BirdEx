@@ -43,8 +43,8 @@ article:has(.card-link:focus-visible) {
   border-radius: 5px;
   background: var(--color-success-soft);
   color: var(--color-success-text);
-  font-size: 0.69rem;
-  font-weight: 600;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
 }
 .card-body {
   padding: 1.25rem 1.25rem 0.9rem;
@@ -52,21 +52,17 @@ article:has(.card-link:focus-visible) {
 .family {
   margin: 0 0 0.6rem;
   color: var(--color-text-secondary);
-  font-size: 0.65rem;
+  font-size: var(--font-size-label);
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
 h3 {
   margin: 0 0 0.3rem;
-  font-family: var(--serif);
-  font-size: 1.55rem;
-  font-weight: 500;
-  line-height: 1.2;
 }
 .scientific {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--font-size-secondary);
 }
 .regions {
   display: flex;
@@ -75,8 +71,8 @@ h3 {
   min-height: 2.6rem;
   margin: 1.15rem 0 0.8rem;
   color: var(--color-text-secondary);
-  font-size: 0.71rem;
-  line-height: 1.7;
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-body);
 }
 .regions app-icon {
   margin-top: 0.15rem;
@@ -92,8 +88,8 @@ h3 {
   border-top: 1px solid var(--color-border);
   padding-top: 0.8rem;
   color: var(--color-primary);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-semibold);
 }
 app-photo-credit {
   padding: 0 1.25rem 1rem;

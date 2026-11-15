@@ -5,8 +5,8 @@
 La paleta vive en `front/src/styles/_tokens.scss`. El archivo global
 `front/src/styles.scss` la incorpora una sola vez con `@use './styles/tokens'`.
 Los componentes consumen CSS Custom Properties y no repiten colores
-hexadecimales. La tipografía, los espacios, la estructura responsive y el
-comportamiento de la aplicación se conservan.
+hexadecimales. La etapa 3 añade tokens tipográficos globales para Outfit e Inter,
+conservando la paleta, los espacios y la distribución de las pantallas existentes.
 
 ```scss
 .action {
@@ -79,6 +79,39 @@ un tema futuro pueda redefinirlas sin modificar cada componente. No se incluye
 tema oscuro, selector, persistencia ni detección del sistema. Los contrastes se
 deberán volver a validar al incorporar otro tema.
 
+## Sistema tipográfico — Etapa 3
+
+`_tokens.scss` centraliza familias, pesos, tamaños y alturas de línea. Los estilos
+globales aplican Outfit a títulos y subtítulos e Inter a lectura, navegación y
+controles. Los componentes mantienen solo los ajustes propios de su contexto.
+
+| Uso | Fuente y peso | Escritorio | Móvil |
+| --- | --- | --- | --- |
+| H1 | Outfit 700 | 40 px | 32 px |
+| H2 | Outfit 600 | 30 px | 24 px |
+| H3 | Outfit 600 | 22 px | 20 px |
+| Subtítulos | Outfit 500 | 18 px | 18 px |
+| Párrafos | Inter 400 | 16 px | 16 px |
+| Secundarios | Inter 400 | 14 px | 14 px |
+| Botones | Inter 600 | 15 px | 15 px |
+| Navegación | Inter 500 | 15 px | 15 px |
+| Etiquetas | Inter 500 | 13 px | 13 px |
+
+Se incluyen Inter 400/500/600, Inter 400 italic para nombres científicos y Outfit
+500/600/700 mediante Google Fonts con `display=swap`. Las alternativas son
+`'Segoe UI', system-ui, sans-serif`. La compilación no descarga ni incrusta esas
+fuentes: el navegador puede usar el respaldo si Google Fonts no responde.
+
+La altura de línea es 1,7 en lectura, 1,2 en encabezados y 1,5 en controles y
+contenido compacto. El panel del mapa utiliza títulos de tarjeta de 20 px y los
+encabezados de filtros conservan un tamaño adecuado a su espacio. El texto
+secundario sigue usando la variante accesible existente, sin cambiar el gris oficial.
+
+La carga real de los siete estilos de fuente, los tamaños H1 en móvil/escritorio
+y el funcionamiento al bloquear Google Fonts se comprobaron en navegador el
+15 de noviembre de 2026. El recorrido de 35 combinaciones entre 320 y 1440 px
+no presentó desbordamientos ni errores de consola. Más resultados en [mapa.md](mapa.md).
+
 ## Validación
 
 Se verificaron los criterios de contraste de
@@ -106,7 +139,7 @@ redondear antes de comparar los umbrales. Las cifras de esta documentación se
 presentan con dos decimales. Esta validación se refiere a los contrastes y a los
 estados visuales revisados, no a una auditoría completa de todos los criterios WCAG.
 
-## Archivos de esta tarea
+## Archivos de la aplicación inicial de la paleta
 
 Nuevos:
 
@@ -125,5 +158,38 @@ Modificados:
 - `front/src/app/shared/components/bird-image/bird-image.ts` (solo estilos).
 - `front/src/app/shared/components/photo-credit/photo-credit.ts` (solo estilos).
 
-No se modifican HTML, rutas, lógica TypeScript, modelos, mocks, dependencias,
-backend, logotipo ni configuración Git o de despliegue. No se realizan commit ni push.
+La aplicación inicial de la paleta no modificó HTML, rutas, lógica TypeScript,
+modelos, mocks, dependencias, backend, logotipo ni configuración Git o de despliegue.
+Los cambios posteriores de la etapa 3 se describen en [mapa.md](mapa.md).
+
+## Integración posterior del logo proporcionado
+
+Se incorporan los recursos originales de `front/src/assets/`: `Logo BirdEx S.png`
+en el encabezado, e `Icono BirdEx.png` en el pie de página y como favicon. Angular copia
+esta carpeta a `assets/` al compilar. Los PNG conservan sus archivos, colores y
+transparencia originales; el tamaño visible del logo se adapta mediante CSS,
+manteniendo su proporción y texto alternativo. La navegación a inicio se conserva.
+Si Angular ya estaba iniciado antes de modificar `angular.json`, es necesario
+reiniciar `ng serve` para que reconozca la nueva carpeta de recursos.
+
+Debajo del icono del footer se muestran Instagram y Facebook con el color
+principal y bordes de la interfaz. Se reutiliza el componente de iconos SVG.
+Las URL de los perfiles están pendientes: por ahora son elementos visuales con
+etiquetas accesibles, sin enlaces externos configurados.
+
+## Navegación responsive
+
+Hasta 768 px, el encabezado mantiene el logo a la izquierda y muestra un botón
+de menú a la derecha. El desplegable utiliza los mismos enlaces y los tokens
+WildDex, con indicador de página activa y foco visible. En escritorio los
+enlaces siguen visibles en una fila.
+
+El botón expone `aria-expanded` y `aria-controls`. El menú se cierra al elegir un
+enlace, navegar, pulsar Escape, interactuar fuera o cambiar el tamaño de ventana.
+Escape devuelve el foco al botón; el desplegable cerrado queda fuera del recorrido
+de teclado en móvil. Se conserva la semántica nativa de botón, navegación y enlaces.
+
+La compilación y las 32 pruebas frontend pasan. La navegación se comprobó en
+320, 390, 650 y 768 px para móvil, y 769, 1024 y 1440 px para escritorio, además
+de gestos táctiles y uso de Enter, Tab y Escape. No se detectaron desbordamientos
+ni errores de consola en estas comprobaciones.

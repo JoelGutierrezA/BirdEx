@@ -13,22 +13,18 @@
 }
 h1 {
   margin: 1.4rem 0 1.5rem;
-  font-family: var(--serif);
-  font-size: clamp(2.8rem, 4.8vw, 4.5rem);
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.045em;
 }
 h1 em {
-  font-weight: 400;
+  font-weight: inherit;
+  font-style: normal;
   color: var(--color-primary);
 }
 .hero-description {
   max-width: 27rem;
   margin: 0 0 1.8rem;
-  color: var(--color-text-secondary);
-  font-size: 0.93rem;
-  line-height: 1.9;
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 .hero-footnote {
   display: flex;
@@ -36,7 +32,7 @@ h1 em {
   gap: 0.5rem;
   margin-top: 1.3rem;
   color: var(--color-text-secondary);
-  font-size: 0.73rem;
+  font-size: var(--font-size-secondary);
 }
 .hero-footnote .small-dot {
   width: 5px;
@@ -76,19 +72,19 @@ h1 em {
   display: block;
   margin-bottom: 0.5rem;
   color: var(--color-photo-caption-muted);
-  font-size: 0.62rem;
+  font-size: var(--font-size-secondary);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .hero-caption strong {
   margin-bottom: 0.3rem;
-  font-family: var(--serif);
-  font-size: 1.5rem;
-  font-weight: 400;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-semibold);
 }
 .hero-caption i {
   color: var(--color-photo-caption-muted);
-  font-size: 0.73rem;
+  font-size: var(--font-size-secondary);
 }
 figcaption {
   padding: 0.6rem 0.2rem;
@@ -107,14 +103,11 @@ figcaption {
 }
 h2 {
   margin: 0.6rem 0 0;
-  font-family: var(--serif);
-  font-size: 2rem;
-  font-weight: 400;
 }
 .section-heading > p {
   margin: 0 0 0.2rem;
   color: var(--color-text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--font-size-secondary);
 }
 .explore-grid {
   display: grid;
@@ -156,21 +149,18 @@ h2 {
   padding: 0.3rem 0.5rem;
   color: var(--color-success-text);
   background: var(--color-success-soft);
-  font-size: 0.63rem;
+  font-size: var(--font-size-label);
 }
 h3 {
   margin: 1.5rem 0 0.7rem;
-  font-family: var(--serif);
-  font-size: 1.6rem;
-  font-weight: 400;
 }
 .explore-card p {
   flex: 1;
   max-width: 18rem;
   margin: 0 0 1.5rem;
-  color: var(--color-text-secondary);
-  font-size: 0.82rem;
-  line-height: 1.8;
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 .card-bottom {
   display: flex;
@@ -179,8 +169,8 @@ h3 {
   border-top: 1px solid var(--color-border);
   padding-top: 1rem;
   color: var(--color-primary);
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-semibold);
 }
 .featured-card {
   border-color: var(--color-secondary-strong);
@@ -201,9 +191,6 @@ h3 {
   .home-hero {
     grid-template-columns: 1fr;
     gap: 0.5rem;
-  }
-  h1 {
-    font-size: clamp(2.8rem, 8vw, 4rem);
   }
   .hero-photo {
     height: 390px;

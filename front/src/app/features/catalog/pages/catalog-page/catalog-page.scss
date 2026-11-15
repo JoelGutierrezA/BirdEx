@@ -14,11 +14,6 @@
 }
 h1 {
   margin: 0.7rem 0 0.8rem;
-  font-family: var(--serif);
-  font-size: clamp(2.7rem, 5vw, 4.2rem);
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
 }
 h1 span {
   color: var(--color-primary);
@@ -26,9 +21,9 @@ h1 span {
 .intro-copy {
   max-width: 38rem;
   margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 0.92rem;
-  line-height: 1.8;
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 .country-pill {
   display: flex;
@@ -39,7 +34,7 @@ h1 span {
   border-radius: 30px;
   color: var(--color-info-text);
   background: var(--color-info-soft);
-  font-size: 0.78rem;
+  font-size: var(--font-size-label);
 }
 .catalog-layout {
   display: grid;
@@ -66,15 +61,15 @@ aside {
 .results-heading p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 0.82rem;
+  font-size: var(--font-size-secondary);
 }
 .results-heading strong {
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .collection-label {
   color: var(--color-text-secondary);
-  font-size: 0.65rem;
+  font-size: var(--font-size-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -100,8 +95,8 @@ aside {
 }
 .geography-note p {
   margin: 0;
-  font-size: 0.73rem;
-  line-height: 1.8;
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-body);
 }
 @media (max-width: 1180px) {
   .bird-grid {

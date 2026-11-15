@@ -27,7 +27,7 @@ import { Photo } from '../../models/photo';
     }
   `,
   styles:
-    ':host { display: block; color: var(--color-text-secondary); font-size: .67rem; line-height: 1.6; overflow-wrap: anywhere; } a { text-decoration: underline; text-underline-offset: 2px; } .photo-title { display: block; margin-top: .3rem; }',
+    ':host { display: block; color: var(--color-text-secondary); font-size: var(--font-size-secondary); line-height: var(--line-height-body); overflow-wrap: anywhere; } a { text-decoration: underline; text-underline-offset: 2px; } .photo-title { display: block; margin-top: .3rem; }',
 })
 export class PhotoCredit {
   readonly photo = input<Photo | null>(null);

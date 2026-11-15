@@ -1,0 +1,125 @@
+<div class="container map-page">
+  <section class="map-intro">
+    <div>
+      <p class="eyebrow"><app-icon name="map" /> Explora Chile</p>
+      <h1>Explorar mapa</h1>
+      <p>Un lugar, muchas aves por conocer. Elige dónde empezar.</p>
+    </div>
+    <span class="demo-tag"><app-icon name="info" /> Datos demostrativos</span>
+  </section>
+
+  <div class="exploration-layout">
+    <aside
+      class="exploration-panel"
+      [class.is-collapsed]="!panelExpanded()"
+      aria-label="Ubicaciones y especies"
+    >
+      <button
+        type="button"
+        class="panel-toggle"
+        aria-controls="exploration-content"
+        [attr.aria-expanded]="panelExpanded()"
+        (click)="togglePanel()"
+      >
+        Ubicaciones y aves <app-icon [name]="panelExpanded() ? 'close' : 'search'" />
+      </button>
+      <div id="exploration-content" class="panel-content">
+        <app-location-search
+          [selectedLocation]="selectedLocation()"
+          (locationSelect)="selectLocation($event)"
+        />
+        <div class="filter-row">
+          <div>
+            <label for="map-species">Especie</label
+            ><select
+              id="map-species"
+              [ngModel]="state.filters().speciesId"
+              (ngModelChange)="changeFilter('speciesId', $event)"
+            >
+              <option value="">Todas las especies</option>
+              @for (bird of allBirds(); track bird.id) {
+                <option [value]="bird.id">
+                  {{ bird.commonName }}
+                </option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="map-habitat">Hábitat</label
+            ><select
+              id="map-habitat"
+              [ngModel]="state.filters().habitatId"
+              (ngModelChange)="changeFilter('habitatId', $event)"
+            >
+              <option value="">Todos los hábitats</option>
+              @for (habitat of options().habitats; track habitat.id) {
+                <option [value]="habitat.id">
+                  {{ habitat.name }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+        @if (state.filters().speciesId || state.filters().habitatId) {
+          <button type="button" class="text-button clear-filters" (click)="clearFilters()">
+            Limpiar filtros
+          </button>
+        }
+        <div class="zone-heading">
+          <app-icon name="pin" /><strong>{{
+            unavailableZone() ? 'Sin región de referencia' : (selectedLocation()?.name ?? 'Chile')
+          }}</strong>
+        </div>
+        <p class="demo-note">
+          Especies potencialmente presentes según asociaciones regionales del catálogo. No son
+          avistamientos ni presencia confirmada en este lugar.
+        </p>
+        @if (results().error) {
+          <p class="panel-error" role="alert">
+            No pudimos consultar las especies. Intenta recargar la página.
+          </p>
+        } @else {
+          <app-map-results
+            [birds]="results().birds"
+            [habitats]="options().habitats"
+            [regions]="options().regions"
+            [regionId]="selectedRegion()?.id"
+            [loading]="results().loading || locationStatus().phase === 'resolving'"
+            [unavailableZone]="unavailableZone()"
+          />
+        }
+      </div>
+    </aside>
+
+    <section class="map-stage" aria-label="Mapa interactivo y ubicación">
+      <app-map-toolbar [locating]="busyLocating()" (locate)="locate()" (reset)="showChile()" />
+      <app-map-canvas
+        [initialCamera]="initialCamera"
+        [locations]="locations()"
+        [selectedLocation]="unavailableZone() ? undefined : selectedLocation()"
+        [focusRequest]="focusRequest()"
+        [userPosition]="position()"
+        (cameraChange)="rememberCamera($event)"
+        (locationSelect)="selectMapLocation($event)"
+      />
+      @if (locationStatus().message) {
+        <div
+          class="location-status"
+          [class.location-error]="locationStatus().phase === 'error'"
+          role="status"
+          aria-live="polite"
+        >
+          <app-icon [name]="locationStatus().phase === 'error' ? 'info' : 'pin'" />
+          <p>{{ locationStatus().message }}</p>
+        </div>
+      }
+    </section>
+  </div>
+  <p class="map-footnote">
+    Tu ubicación solo se solicita al pulsar el botón. No se guarda ni se envía al backend. Los mapas
+    base se cargan desde OpenFreeMap. Límites de referencia:
+    <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer"
+      >geoBoundaries</a
+    >.
+  </p>
+</div>
