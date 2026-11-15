@@ -1,6 +1,6 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, catchError, concatMap, firstValueFrom, forkJoin, of, tap } from 'rxjs';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Subject, catchError, concatMap, firstValueFrom, forkJoin, of, take, tap } from 'rxjs';
 import { SightingsService } from '../../sightings/services/sightings.service';
 import { CatalogService } from '../../catalog/services/catalog.service';
 import { Bird } from '../../catalog/models/bird';
@@ -16,7 +16,6 @@ import {
 } from '../models/collection';
 import { CollectionStorage } from '../storage/collection-storage';
 import { LocalCollectionStorage } from '../storage/local-collection-storage';
-import { reconcileCatalogIds } from '../storage/collection-validation';
 
 export const COLLECTION_STORAGE = new InjectionToken<CollectionStorage>('CollectionStorage', {
   providedIn: 'root',
@@ -29,12 +28,16 @@ export class CollectionService {
   private readonly storage = inject(COLLECTION_STORAGE);
   private readonly sightings = inject(SightingsService);
   private readonly state = signal<CollectionSnapshot>(EMPTY_COLLECTION_SNAPSHOT);
-  private readonly catalogBirds = signal<readonly Bird[]>([]);
-  private readonly catalogOptions = signal<CatalogOptions>({
-    countries: [],
-    regions: [],
-    habitats: [],
-    families: [],
+  private readonly catalogBirds = toSignal(this.catalog.allBirds(), {
+    initialValue: [] as readonly Bird[],
+  });
+  private readonly catalogOptions = toSignal(this.catalog.getOptions(), {
+    initialValue: {
+      countries: [],
+      regions: [],
+      habitats: [],
+      families: [],
+    } as CatalogOptions,
   });
   private readonly phase = signal<'loading' | 'ready' | 'error'>('loading');
   private readonly storageUnavailable = signal(false);
@@ -45,8 +48,17 @@ export class CollectionService {
     resolve?: (saved: boolean) => void;
   }>();
   private lastWrite = Promise.resolve(true);
-  readonly birds = this.catalogBirds.asReadonly();
-  readonly options = this.catalogOptions.asReadonly();
+  readonly birds = computed(() => {
+    const referenced = new Set([
+      ...this.state().discoveredBirdIds,
+      ...this.state().collections.flatMap((list) => list.birdIds),
+      ...this.sightings.records().map((record) => record.birdId),
+    ]);
+    return this.catalogBirds().filter(
+      (bird) => this.catalog.isVisible(bird.id) || referenced.has(bird.id),
+    );
+  });
+  readonly options = this.catalogOptions;
   readonly ready = computed(() => this.phase() === 'ready');
   readonly loading = computed(() => this.phase() === 'loading');
   readonly error = computed(() => this.phase() === 'error');
@@ -99,6 +111,7 @@ export class CollectionService {
       ...geographic,
       ...this.personalCollections().map((collection) => ({
         ...collection,
+        birdIds: collection.birdIds.filter((id) => birds.some((bird) => bird.id === id)),
         id: `custom:${collection.id}`,
         kind: 'custom' as const,
       })),
@@ -118,8 +131,8 @@ export class CollectionService {
       )
       .subscribe((saved) => this.storageUnavailable.set(!saved));
     forkJoin({
-      birds: this.catalog.search(),
-      options: this.catalog.getOptions(),
+      birds: this.catalog.allBirds().pipe(take(1)),
+      options: this.catalog.getOptions().pipe(take(1)),
       stored: this.storage
         .load()
         .pipe(
@@ -128,15 +141,13 @@ export class CollectionService {
     })
       .pipe(takeUntilDestroyed())
       .subscribe({
-        next: ({ birds, options, stored }) => {
-          this.catalogBirds.set(birds);
-          this.catalogOptions.set(options);
-          const state = reconcileCatalogIds(stored.state, new Set(birds.map((bird) => bird.id)));
-          const repaired = JSON.stringify(state) !== JSON.stringify(stored.state);
+        next: ({ stored }) => {
+          // La disponibilidad del catálogo nunca elimina referencias del almacenamiento personal.
+          const state = stored.state;
           this.state.set(state);
           this.storageUnavailable.set(stored.issue === 'unavailable');
           this.sourceUnavailable = stored.issue === 'unavailable';
-          this.recovered.set(stored.issue === 'invalid' || repaired);
+          this.recovered.set(stored.issue === 'invalid');
           this.phase.set('ready');
           if (this.recovered()) void this.update(state);
         },

@@ -2,13 +2,6 @@
   padding-top: 2rem;
   padding-bottom: 3rem;
 }
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  font-size: var(--font-size-secondary);
-}
 h1 {
   margin: 0.5rem 0;
 }
@@ -34,7 +27,7 @@ h3 {
   margin: 0 0 0.6rem;
   font-size: var(--font-size-h3);
 }
-p:not(.eyebrow) {
+p {
   margin: 0.75rem 0;
   color: var(--color-text-secondary);
 }

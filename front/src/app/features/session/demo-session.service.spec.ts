@@ -54,6 +54,27 @@ describe('Demonstration navigation session', () => {
     data.set(DEMO_SESSION_KEY, 'active');
     expect(TestBed.inject(DemoSessionService).isActive()).toBe(true);
   });
+  it('starts an administrative demo, can return to observer mode, and exits without personal storage access', () => {
+    const session = TestBed.inject(DemoSessionService);
+    session.start('admin');
+    expect(session.isAdmin()).toBe(true);
+    expect(session.isActive()).toBe(true);
+    expect(data.get(DEMO_SESSION_KEY)).toBe('admin');
+    session.start('observer');
+    expect(session.isAdmin()).toBe(false);
+    expect(data.get(DEMO_SESSION_KEY)).toBe('active');
+    session.start('admin');
+    session.end();
+    expect(session.isAdmin()).toBe(false);
+    expect(data.has(DEMO_SESSION_KEY)).toBe(false);
+    expect(data.get('unrelated')).toBe('preserved');
+  });
+  it('restores an administrative mode after reloading the same tab', () => {
+    data.set(DEMO_SESSION_KEY, 'admin');
+    const session = TestBed.inject(DemoSessionService);
+    expect(session.isAdmin()).toBe(true);
+    expect(session.isActive()).toBe(true);
+  });
   it.each(['true', 'invalid', '{"token":"not-used"}'])(
     'ignores an unsupported navigation flag: %s',
     (value) => {

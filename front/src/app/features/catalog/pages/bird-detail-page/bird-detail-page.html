@@ -29,6 +29,12 @@
       <div class="species-intro">
         <p class="eyebrow">Conoce la especie</p>
         <h1 id="species-title">{{ bird.commonName }}</h1>
+        @if (!catalog.isVisible(bird.id)) {
+          <p class="distribution-note" role="status">
+            Especie fuera del catálogo visible. Conservamos esta ficha para tus colecciones y
+            avistamientos históricos.
+          </p>
+        }
         <p class="scientific">
           <i>{{ bird.scientificName }}</i>
         </p>
@@ -76,7 +82,7 @@
           </p>
         </div>
       </section>
-      <app-sighting-summary [birdId]="bird.id" />
+      <app-sighting-summary [birdId]="bird.id" [allowNew]="catalog.isVisible(bird.id)" />
     </div>
   } @else {
     <div class="empty-state" data-testid="species-not-found">

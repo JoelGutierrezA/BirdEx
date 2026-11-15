@@ -19,7 +19,7 @@
   } @else {
     @for (key of [formKey()]; track key) {
       <app-sighting-form
-        [birds]="sightings.birds()"
+        [birds]="formBirds()"
         [initial]="record()"
         [initialBirdId]="preselected()"
         [busy]="saving()"

@@ -1,18 +1,32 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { SESSION_ACCESS } from './features/session/demo-session.service';
-import { demoGuestOnly, requireDemoSession } from './features/session/demo-session.guards';
+import {
+  demoGuestOnly,
+  requireAdminDemo,
+  requireDemoSession,
+} from './features/session/demo-session.guards';
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: () => (inject(SESSION_ACCESS).isActive() ? '/home' : '/login'),
+    redirectTo: () => {
+      const session = inject(SESSION_ACCESS);
+      return session.isAdmin?.() ? '/admin/dashboard' : session.isActive() ? '/home' : '/login';
+    },
   },
   {
     path: 'login',
     title: 'Bienvenido a BirdEx · Demo',
     canActivate: [demoGuestOnly],
     loadComponent: () => import('./pages/login-page/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'admin',
+    canActivate: [requireAdminDemo],
+    canActivateChild: [requireAdminDemo],
+    loadComponent: () => import('./features/admin/layout/admin-layout').then((m) => m.AdminLayout),
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
   {
     path: '',

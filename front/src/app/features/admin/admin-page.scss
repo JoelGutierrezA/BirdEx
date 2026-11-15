@@ -1,0 +1,231 @@
+html:has(app-admin-layout) {
+  scroll-padding-top: 6rem;
+  scroll-padding-bottom: 1rem;
+}
+app-admin-layout {
+  .page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  h1 {
+    margin: 0 0 0.5rem;
+  }
+  h2 {
+    margin: 0 0 1rem;
+    font-size: var(--font-size-h2-mobile);
+  }
+  h3 {
+    margin: 0.4rem 0;
+    font-size: var(--font-size-h3);
+  }
+  p {
+    margin: 0.6rem 0;
+  }
+  .muted,
+  .hint {
+    color: var(--color-text-secondary);
+  }
+  .hint,
+  small {
+    font-size: var(--font-size-secondary);
+  }
+  small {
+    display: block;
+    color: var(--color-text-secondary);
+  }
+  .card {
+    min-width: 0;
+    padding: 1.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: 7px;
+    background: var(--color-surface);
+    color: var(--color-primary);
+    text-decoration: none;
+    font-size: var(--font-size-secondary);
+  }
+  .action:hover {
+    background: var(--color-primary-soft);
+  }
+  .action.primary {
+    background: var(--color-primary);
+    color: var(--color-surface);
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .field {
+    min-width: 0;
+  }
+  .field label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: var(--font-weight-medium);
+  }
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid var(--color-control-border);
+    border-radius: 7px;
+    padding: 0.65rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    font-size: 1rem;
+  }
+  textarea {
+    resize: vertical;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 1rem 0.65rem;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--color-border);
+  }
+  th {
+    font-size: var(--font-size-label);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+  td {
+    font-size: var(--font-size-secondary);
+  }
+  td img {
+    width: 64px;
+    height: 52px;
+    object-fit: contain;
+  }
+  td .actions {
+    gap: 0.35rem;
+  }
+  td .action {
+    padding: 0.4rem 0.55rem;
+  }
+  .badge {
+    display: inline-block;
+    border-radius: 5px;
+    padding: 0.2rem 0.55rem;
+    font-size: var(--font-size-label);
+    color: var(--color-deep-blue);
+    background: var(--color-warning-soft);
+  }
+  .error {
+    padding: 1rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: 8px;
+    background: var(--color-warning-soft);
+    color: var(--color-text);
+  }
+  .empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--color-text-secondary);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    margin-bottom: 1rem;
+  }
+  dl {
+    margin: 0;
+  }
+  dt {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-secondary);
+  }
+  dd {
+    margin: 0.2rem 0 1rem;
+    overflow-wrap: anywhere;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .table-frame {
+    min-width: 0;
+  }
+  .wrap {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 700px) {
+    .filters,
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .card {
+      padding: 1.1rem;
+    }
+    table,
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    tbody {
+      display: grid;
+      gap: 1rem;
+    }
+    tr {
+      padding: 0.7rem;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: var(--color-surface);
+    }
+    td {
+      padding: 0.45rem 0;
+      border: 0;
+    }
+    td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-label);
+    }
+    td[colspan]::before {
+      display: none;
+    }
+  }
+}

@@ -106,8 +106,12 @@ las listas, introducidos por el usuario. La serialización selecciona solo los
 campos permitidos.
 
 Al recuperar se verifican versión, estructura, tipos, nombres, longitudes e
-identificadores. Se eliminan duplicados y entradas inválidas; el servicio elimina
-referencias a especies que no existen en el catálogo. Los datos válidos recuperables
+identificadores. Se eliminan duplicados y entradas estructuralmente inválidas.
+Desde la etapa 6B se conservan los IDs válidos aunque una especie esté oculta,
+retirada o temporalmente ausente del catálogo. La vista calcula el progreso con
+las especies conocidas y añade las históricas que tengan referencias personales;
+la disponibilidad actual del catálogo no provoca una reescritura de las listas.
+Los datos válidos recuperables
 se conservan y se guarda una versión normalizada con un aviso visible. Si el JSON
 o su estructura principal no son recuperables, el álbum comienza vacío con aviso.
 Un registro ausente comienza vacío sin escribir datos innecesarios.

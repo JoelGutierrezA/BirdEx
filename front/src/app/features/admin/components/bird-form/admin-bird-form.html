@@ -1,0 +1,136 @@
+<form
+  class="card"
+  (submit)="submit($event)"
+  novalidate
+  aria-label="Formulario administrativo de especie"
+>
+  @if (error()) {
+    <p class="error form-error" role="alert" tabindex="-1">{{ error() }}</p>
+  }
+  <div class="form-grid">
+    <div class="field">
+      <label for="bird-common-name">Nombre común *</label
+      ><input
+        id="bird-common-name"
+        name="commonName"
+        [ngModel]="draft.commonName"
+        (ngModelChange)="nameChanged($event)"
+        required
+        maxlength="120"
+        [disabled]="busy()"
+        [attr.aria-invalid]="invalid() && !draft.commonName.trim()"
+      />
+    </div>
+    <div class="field">
+      <label for="bird-scientific-name">Nombre científico *</label
+      ><input
+        id="bird-scientific-name"
+        name="scientificName"
+        [(ngModel)]="draft.scientificName"
+        required
+        maxlength="160"
+        [disabled]="busy()"
+      />
+    </div>
+    <div class="field">
+      <label for="bird-identifier">Identificador estable *</label
+      ><input
+        id="bird-identifier"
+        name="id"
+        [ngModel]="draft.id"
+        (ngModelChange)="changeId($event)"
+        required
+        maxlength="100"
+        pattern="[a-z0-9]+(-[a-z0-9]+)*"
+        [readonly]="!!entry()"
+        [disabled]="busy()"
+        aria-describedby="identifier-hint"
+      />
+      <p id="identifier-hint" class="hint">
+        {{
+          entry()
+            ? 'Se conserva para proteger las referencias existentes.'
+            : 'Minúsculas, números y guiones. Se propone desde el nombre; debe ser único.'
+        }}
+      </p>
+    </div>
+    <div class="field">
+      <label for="bird-family">Familia *</label
+      ><input
+        id="bird-family"
+        name="family"
+        [(ngModel)]="draft.family"
+        required
+        maxlength="120"
+        [disabled]="busy()"
+      />
+    </div>
+    <div class="field wide">
+      <label for="bird-description">Descripción *</label
+      ><textarea
+        id="bird-description"
+        name="description"
+        [(ngModel)]="draft.description"
+        required
+        maxlength="4000"
+        rows="5"
+        [disabled]="busy()"
+      ></textarea>
+    </div>
+    <fieldset class="wide" [disabled]="busy()">
+      <legend>Hábitats asociados *</legend>
+      <div class="checks">
+        @for (habitat of habitats; track habitat.id) {
+          <label
+            ><input
+              type="checkbox"
+              [checked]="draft.habitatIds.includes(habitat.id)"
+              (change)="toggle('habitatIds', habitat.id)"
+            />{{ habitat.name }}</label
+          >
+        }
+      </div>
+      <p class="hint">Selecciona al menos un hábitat.</p>
+    </fieldset>
+    <fieldset class="wide" [disabled]="busy()">
+      <legend>Regiones de Chile *</legend>
+      <div class="checks">
+        @for (region of regions; track region.id) {
+          <label
+            ><input
+              type="checkbox"
+              [checked]="draft.regionIds.includes(region.id)"
+              (change)="toggle('regionIds', region.id)"
+            />{{ region.name }}</label
+          >
+        }
+      </div>
+      <p class="hint">Selecciona al menos una región de referencia.</p>
+    </fieldset>
+    <div class="field wide">
+      <label for="bird-reference">Fotografía de referencia</label
+      ><select
+        id="bird-reference"
+        name="photoReference"
+        [(ngModel)]="draft.photoReferenceId"
+        [disabled]="busy()"
+      >
+        <option value="">Sin fotografía · imagen de reserva</option>
+        @for (reference of references; track reference.id) {
+          <option [value]="reference.id">{{ reference.commonName }}</option>
+        }
+      </select>
+      <p class="hint">
+        Referencia visual con una foto existente y sus créditos originales. No se suben archivos ni
+        se utiliza el almacén de fotografías personales.
+      </p>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="action" type="button" [disabled]="busy()" (click)="cancelled.emit()">
+      Cancelar</button
+    ><button class="action primary" type="submit" [disabled]="busy()">
+      {{ busy() ? 'Guardando…' : 'Guardar especie' }}
+    </button>
+  </div>
+</form>

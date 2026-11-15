@@ -49,6 +49,15 @@
         Entrar a BirdEx (demo)<app-icon name="arrow" />
       </button>
     </form>
+    <button
+      class="admin-entry"
+      type="button"
+      [disabled]="entering()"
+      (click)="enter($event, 'admin')"
+    >
+      Acceder como administrador (demo)
+    </button>
+    <p class="admin-hint">Panel de demostración frontend, sin permisos ni seguridad de servidor.</p>
     <p class="register-note">¿Tu propia cuenta? <span>Registro próximamente</span></p>
     <p class="demo-note">
       <app-icon name="info" />El acceso demo solo organiza la navegación. Tus colecciones y

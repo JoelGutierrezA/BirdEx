@@ -34,6 +34,13 @@ de cuenta/privacidad/notificaciones y eliminación confirmada de datos personale
 locales. [configuracion.md](configuracion.md) describe prioridades del mapa,
 almacenes afectados, resultados parciales, archivos y validaciones.
 
+La etapa 6B añade `/admin`, con un layout independiente, dashboard y gestión local
+del catálogo. Incluye usuarios ficticios, revisión de avistamientos simulados y
+consulta de las 29 ubicaciones existentes. La capa administrativa conserva IDs,
+descubrimientos y referencias históricas, sin tocar fotografías ni el backend.
+[administracion.md](administracion.md) documenta las rutas, archivos, almacenamiento,
+integración con los servicios existentes, validaciones y límites de la demo.
+
 `back/` conserva la arquitectura modular de NestJS: `AppModule` registra el
 controlador y el servicio. `AppController` expone `GET /api/health`, cuyo servicio
 devuelve `{"status":"ok"}`. La respuesta indica disponibilidad del proceso HTTP.

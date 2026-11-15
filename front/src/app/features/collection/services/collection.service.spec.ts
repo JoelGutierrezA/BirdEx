@@ -137,7 +137,7 @@ describe('Personal collection service', () => {
     expect(service.personalCollections()).toHaveLength(1);
   });
 
-  it('restores a saved snapshot and removes stale catalog references', () => {
+  it('restores a saved snapshot without deleting references missing from the available catalog', () => {
     storage.load.mockReturnValue(
       of({
         issue: null,
@@ -152,13 +152,13 @@ describe('Personal collection service', () => {
     );
     const service = TestBed.inject(CollectionService);
     expect([...service.discoveredIds()]).toEqual(['chucao']);
-    expect(service.personalCollections()[0].birdIds).toEqual(['chucao']);
-    expect(service.storageNotice()).toContain('Recuperamos');
-    expect(storage.save).toHaveBeenCalledWith({
-      version: 1,
-      discoveredBirdIds: ['chucao'],
-      collections: [{ id: 'one', name: 'Bosque', description: '', birdIds: ['chucao'] }],
-    });
+    expect(service.personalCollections()[0].birdIds).toEqual(['chucao', 'removed']);
+    expect(service.isManuallyDiscovered('removed')).toBe(true);
+    expect(service.collections().find((view) => view.id === 'custom:one')?.birdIds).toEqual([
+      'chucao',
+    ]);
+    expect(service.storageNotice()).toBe('');
+    expect(storage.save).not.toHaveBeenCalled();
   });
 
   it('restores progress in a new service instance after saving', () => {

@@ -1,0 +1,55 @@
+<a class="skip-link" href="#admin-content" appSkipToContent="admin-content">Saltar al contenido</a>
+<aside class="admin-sidebar">
+  <a routerLink="/admin/dashboard" class="brand" aria-label="BirdEx, dashboard administrativo"
+    ><img src="assets/Logo%20BirdEx%20S.png" alt="BirdEx" width="2170" height="725"
+  /></a>
+  <p class="sidebar-label">Administración · Demo</p>
+  <app-admin-navigation (observerRequested)="observer()" (exitRequested)="exit()" />
+</aside>
+<div class="admin-main">
+  <header class="admin-header">
+    <button
+      #menuButton
+      type="button"
+      class="menu-button"
+      aria-controls="admin-mobile-menu"
+      [attr.aria-expanded]="menuOpen()"
+      aria-label="Abrir menú administrativo"
+      (click)="openMenu()"
+    >
+      <app-icon name="menu" /></button
+    ><strong>Panel de administración</strong><span>Demo local</span>
+  </header>
+  <main id="admin-content" tabindex="-1">
+    <p class="demo-note">
+      Demostración frontend. Los usuarios y avistamientos son ejemplos; las ediciones del catálogo
+      solo afectan este navegador.
+    </p>
+    <app-catalog-notice /><router-outlet />
+  </main>
+</div>
+<dialog
+  #menu
+  id="admin-mobile-menu"
+  aria-labelledby="admin-menu-title"
+  (cancel)="closeMenu($event)"
+  (keydown)="trapFocus($event)"
+>
+  <div class="drawer-heading">
+    <strong id="admin-menu-title">Administración BirdEx</strong
+    ><button
+      type="button"
+      class="menu-button"
+      aria-label="Cerrar menú administrativo"
+      (click)="closeMenu()"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+  <app-admin-navigation
+    label="Navegación administrativa móvil"
+    (navigate)="closeMenu()"
+    (observerRequested)="observer()"
+    (exitRequested)="exit()"
+  />
+</dialog>

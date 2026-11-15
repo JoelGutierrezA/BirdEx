@@ -1,0 +1,84 @@
+@if (id()) {
+  <a class="back" routerLink="/admin/usuarios">Volver a usuarios demo</a>
+  @if (user(); as user) {
+    <header class="page-heading">
+      <div>
+        <h1>{{ user.name }}</h1>
+        <p class="muted">Usuario ficticio · {{ user.id }}</p>
+      </div>
+      <span class="badge">Perfil de ejemplo</span>
+    </header>
+    <div class="grid">
+      <section class="card">
+        <h2>Datos de demostración</h2>
+        <dl>
+          <dt>Estado simulado</dt>
+          <dd>{{ user.status === 'active' ? 'Activo' : 'Inactivo' }}</dd>
+          <dt>Rol de ejemplo</dt>
+          <dd>{{ user.role === 'admin' ? 'Administrador' : 'Observador' }}</dd>
+          <dt>Especies descubiertas simuladas</dt>
+          <dd>{{ user.discoveredBirdIds.length }}</dd>
+          <dt>Avistamientos de ejemplo</dt>
+          <dd>{{ demo.sightingCount(user.id) }}</dd>
+        </dl>
+      </section>
+      <section class="card">
+        <h2>Descubrimientos de ejemplo</h2>
+        <p>{{ discoveredNames() }}</p>
+        <p class="hint">Estos datos no pertenecen a tus colecciones ni a una cuenta real.</p>
+      </section>
+    </div>
+  } @else {
+    <section class="card">
+      <h1>Usuario demo no encontrado</h1>
+      <p>No existe un perfil de ejemplo con ese identificador.</p>
+    </section>
+  }
+} @else {
+  <header class="page-heading">
+    <div>
+      <h1>Usuarios de demostración</h1>
+      <p class="muted">Perfiles ficticios para preparar la futura administración.</p>
+    </div>
+    <span class="badge">Datos mock</span>
+  </header>
+  <section class="card">
+    <table role="table" aria-label="Usuarios ficticios de BirdEx">
+      <thead>
+        <tr>
+          <th scope="col">Nombre e identificador</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Rol</th>
+          <th scope="col">Descubrimientos</th>
+          <th scope="col">Avistamientos</th>
+          <th scope="col">Detalle</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of demo.users; track user.id) {
+          <tr>
+            <td data-label="Usuario">
+              {{ user.name }}<small>{{ user.id }}</small>
+            </td>
+            <td data-label="Estado">{{ user.status === 'active' ? 'Activo' : 'Inactivo' }}</td>
+            <td data-label="Rol">{{ user.role === 'admin' ? 'Administrador' : 'Observador' }}</td>
+            <td data-label="Especies descubiertas">{{ user.discoveredBirdIds.length }}</td>
+            <td data-label="Avistamientos">{{ demo.sightingCount(user.id) }}</td>
+            <td data-label="Detalle">
+              <a
+                class="action"
+                [routerLink]="['/admin/usuarios', user.id]"
+                [attr.aria-label]="'Ver ' + user.name"
+                >Ver usuario demo</a
+              >
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
+<p class="hint">
+  Editar cuentas, cambiar contraseñas y asignar permisos de producción no están disponibles.
+  Requieren autenticación y validación en el servidor.
+</p>

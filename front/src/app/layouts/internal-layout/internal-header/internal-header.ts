@@ -1,13 +1,24 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Icon } from '../../../shared/components/icon/icon';
 import { NavigationContext } from '../navigation-context';
+import { Icon } from '../../../shared/components/icon/icon';
 @Component({
   selector: 'app-internal-header',
   imports: [RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header>
     <div class="header-inner">
+      <button
+        type="button"
+        class="sidebar-toggle"
+        aria-controls="desktop-sidebar"
+        [attr.aria-expanded]="!sidebarHidden()"
+        [attr.aria-label]="sidebarHidden() ? 'Mostrar menú lateral' : 'Ocultar menú lateral'"
+        [title]="sidebarHidden() ? 'Mostrar menú lateral' : 'Ocultar menú lateral'"
+        (click)="sidebarToggle.emit()"
+      >
+        <app-icon name="menu" />
+      </button>
       <a routerLink="/home" class="mobile-brand" aria-label="BirdEx, Home"
         ><img src="assets/Logo%20BirdEx%20S.png" alt="BirdEx" width="2170" height="725"
       /></a>
@@ -17,10 +28,15 @@ import { NavigationContext } from '../navigation-context';
         type="button"
         class="mobile-logout"
         [disabled]="busy()"
-        aria-label="Salir de la demo"
         (click)="exitRequested.emit()"
       >
-        <app-icon name="logout" />Salir
+        <img
+          class="logout-icon"
+          src="assets/Iconos/Icono%20Salir.png"
+          alt=""
+          width="1254"
+          height="1254"
+        />Salir
       </button>
     </div>
   </header>`,
@@ -47,6 +63,22 @@ import { NavigationContext } from '../navigation-context';
       color: var(--color-deep-blue);
       font-weight: var(--font-weight-medium);
     }
+    .sidebar-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      padding: 0.5rem;
+      border: 1px solid var(--color-control-border);
+      border-radius: 7px;
+      color: var(--color-primary);
+      background: var(--color-surface);
+    }
+    .sidebar-toggle:hover {
+      background: var(--color-secondary-soft);
+    }
     .demo-chip {
       margin-left: auto;
       border-radius: 5px;
@@ -65,12 +97,19 @@ import { NavigationContext } from '../navigation-context';
       max-width: 100%;
       height: auto;
     }
+    .logout-icon {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
     @media (max-width: 1023px) {
       .header-inner {
         padding: env(safe-area-inset-top) 1.1rem 0;
       }
       .section-name,
-      .demo-chip {
+      .demo-chip,
+      .sidebar-toggle {
         display: none;
       }
       .mobile-brand {
@@ -95,6 +134,8 @@ import { NavigationContext } from '../navigation-context';
 })
 export class InternalHeader {
   readonly busy = input(false);
+  readonly sidebarHidden = input(false);
+  readonly sidebarToggle = output<void>();
   readonly exitRequested = output<void>();
   protected readonly context = inject(NavigationContext);
 }

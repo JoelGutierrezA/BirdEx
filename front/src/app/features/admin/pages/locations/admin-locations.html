@@ -1,0 +1,110 @@
+<header class="page-heading">
+  <div>
+    <h1>Ubicaciones</h1>
+    <p class="muted">Los 29 lugares de referencia del mapa existente, sin edición persistente.</p>
+  </div>
+  <span class="badge">Datos geográficos de demostración</span>
+</header>
+<section class="card">
+  <div class="filters">
+    <div class="field">
+      <label for="admin-location-query">Buscar ubicación</label
+      ><input
+        id="admin-location-query"
+        type="search"
+        [(ngModel)]="query"
+        placeholder="Nombre del lugar"
+      />
+    </div>
+    <div class="field">
+      <label for="admin-location-region">Región</label
+      ><select id="admin-location-region" [(ngModel)]="region">
+        <option value="">Todas las regiones</option>
+        @for (region of regions; track region.id) {
+          <option [value]="region.id">{{ region.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="admin-location-kind">Tipo de lugar</label
+      ><select id="admin-location-kind" [(ngModel)]="kind">
+        <option value="">Todos los tipos</option>
+        @for (kind of kinds; track kind[0]) {
+          <option [value]="kind[0]">{{ kind[1] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <p class="hint" role="status">{{ filtered().length }} ubicaciones de referencia.</p>
+</section>
+<p class="hint" id="location-future-actions">
+  Agregar, editar o desactivar ubicaciones estará disponible con la futura API. Este panel no
+  modifica las ubicaciones ni solicita tu posición.
+</p>
+<div class="actions future-actions" role="group" aria-label="Acciones futuras de ubicaciones">
+  <button class="action" type="button" disabled aria-describedby="location-future-actions">
+    Agregar ubicación
+  </button>
+  <button class="action" type="button" disabled aria-describedby="location-future-actions">
+    Editar ubicación
+  </button>
+  <button class="action" type="button" disabled aria-describedby="location-future-actions">
+    Desactivar ubicación
+  </button>
+</div>
+@if (selected(); as selected) {
+  <p class="selected" role="status">
+    <strong>{{ selected.name }}</strong> · Latitud {{ selected.center[1] }} · Longitud
+    {{ selected.center[0] }}
+  </p>
+}
+<div #mapView class="map-view">
+  <app-map-canvas
+    mapLabel="Mapa administrativo de ubicaciones de referencia"
+    [initialCamera]="initialCamera"
+    [locations]="filtered()"
+    [selectedLocation]="selected() ?? undefined"
+    [focusRequest]="focusRequest()"
+    (locationSelect)="selectById($event)"
+  />
+</div>
+<section class="card">
+  <table role="table" aria-label="Ubicaciones disponibles">
+    <thead>
+      <tr>
+        <th scope="col">Lugar</th>
+        <th scope="col">Región</th>
+        <th scope="col">Tipo</th>
+        <th scope="col">Coordenadas</th>
+        <th scope="col">Mapa</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (location of filtered(); track location.id) {
+        <tr>
+          <td data-label="Lugar">{{ location.name }}</td>
+          <td data-label="Región">{{ regionName(location.regionId) }}</td>
+          <td data-label="Tipo">{{ kindLabels[location.kind] }}</td>
+          <td data-label="Coordenadas">
+            <small>Latitud {{ location.center[1] }}</small
+            ><small>Longitud {{ location.center[0] }}</small>
+          </td>
+          <td data-label="Mapa">
+            <button
+              class="action"
+              type="button"
+              (click)="select(location)"
+              [attr.aria-label]="'Ver ' + location.name + ' en el mapa'"
+            >
+              Ver en mapa
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="empty">No hay ubicaciones con estos filtros.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

@@ -15,6 +15,11 @@ acceso al mapa y una acción confirmada para eliminar los datos personales local
 Se accede desde la parte inferior del sidebar o desde Mi Perfil en móvil, manteniendo
 los cinco accesos y el Home circular de la barra inferior.
 
+La etapa 6B incorpora un **panel administrativo demo independiente**: dashboard,
+gestión local del catálogo, usuarios ficticios, revisión simulada de avistamientos
+y consulta de las 29 ubicaciones. Los cambios del catálogo se reflejan también
+en BirdEx y conservan las referencias históricas personales.
+
 **No hay cuentas ni autenticación real:** la sesión demo solo organiza la navegación
 frontend. Las colecciones, avistamientos y fotos pertenecen al navegador; salir de
 la demo no los elimina. No hay publicaciones ni sincronización. El backend conserva
@@ -38,6 +43,7 @@ BirdEx/
 │   ├── public/
 │   ├── src/
 │   │   ├── app/
+│   │   │   ├── features/admin/    # Panel demo, gestión de especies y datos simulados
 │   │   │   ├── features/catalog/  # Modelos, datos, consultas, tarjetas y páginas
 │   │   │   ├── features/collection/ # Álbum, listas, progreso y almacenamiento local
 │   │   │   ├── features/map/      # Mapa, ubicaciones, filtros y geolocalización
@@ -118,12 +124,16 @@ Angular estará disponible en **http://localhost:4200**. Abre `/login` y pulsa
 visuales deshabilitadas. Para salir utiliza la acción del menú lateral o del
 encabezado móvil. El frontend no necesita iniciar el backend.
 
+Para administrar, pulsa **Acceder como administrador (demo)** en `/login`.
+Abre `/admin/dashboard` con un layout independiente. **Volver a BirdEx** cambia
+al modo observador; **Cerrar sesión demo** regresa al login sin borrar datos.
+
 ### Rutas del frontend
 
 | Ruta | Contenido |
 | --- | --- |
-| `/` | Redirige a `/login` sin sesión o a `/home` con demo activa |
-| `/login` | Acceso público de demostración; con demo activa redirige a Home |
+| `/` | Redirige a `/login`, `/home` o `/admin/dashboard` según el modo demo |
+| `/login` | Acceso de observador o administrador; una sesión activa lleva a su inicio |
 | `/home` | Resumen personal, cuatro accesos rápidos y últimos avistamientos |
 | `/perfil` | Explorador BirdEx, contadores y colecciones personales |
 | `/configuracion` | Cuenta demo, región predeterminada e información y borrado de datos locales |
@@ -137,16 +147,53 @@ encabezado móvil. El frontend no necesita iniciar el backend.
 | `/mis-avistamientos/:id/editar` | Edición del encuentro |
 | Cualquier otra | Página no encontrada |
 
-Todas las rutas de contenido utilizan el layout interno y redirigen a `/login`
+Las rutas de observador utilizan el layout interno y redirigen a `/login`
 si la demo no está activa. Al entrar se recupera el destino interno solicitado,
 incluidos filtros y parámetros. Los avistamientos mantienen accesos contextuales
 desde Home, Mi colección y las fichas; no añaden opciones al menú principal.
+
+Las rutas administrativas usan un layout propio con sidebar y menú lateral móvil,
+sin la barra inferior de cinco botones:
+
+| Ruta | Contenido |
+| --- | --- |
+| `/admin` | Redirige al dashboard |
+| `/admin/dashboard` | Indicadores derivados de los servicios y accesos rápidos |
+| `/admin/aves` | Listado, búsqueda, filtros y visibilidad |
+| `/admin/aves/nueva` | Crear especie local |
+| `/admin/aves/:id` | Detalle administrativo |
+| `/admin/aves/:id/editar` | Editar manteniendo el identificador |
+| `/admin/usuarios` | Usuarios ficticios |
+| `/admin/usuarios/:id` | Detalle del usuario ficticio |
+| `/admin/avistamientos` | Revisión simulada de registros administrativos |
+| `/admin/ubicaciones` | Lugares, coordenadas, filtros y mapa |
+
+Los guards separan modos de navegación: un observador que visita `/admin` vuelve
+a Home y un administrador que visita contenido personal vuelve al dashboard.
+Sin sesión, se conserva el destino interno para entrar en el modo correspondiente.
 
 El estado demo usa únicamente `sessionStorage` (`birdex.demo-session.v1`). Se
 conserva al recargar la pestaña y se elimina al salir; una pestaña nueva independiente
 requiere entrar. Si el navegador bloquea ese almacén, la demo funciona en memoria
 durante la navegación actual y lo informa. No se guardan credenciales ni cookies.
 Este mecanismo no protege datos ni sustituye una autenticación de servidor.
+La misma clave distingue `active` (observador, compatible con sesiones anteriores)
+y `admin`. Los permisos reales deberán validarse en un futuro backend.
+
+El catálogo administrativo guarda una capa independiente en
+`localStorage` (`birdex.admin-catalog.v1`). Permite crear, editar y ocultar especies;
+solo permite dar de baja especies creadas en la demo. Las 12 originales permanecen
+en sus archivos intactos. Las bajas conservan una ficha histórica y reservan su ID
+para mantener descubrimientos, listas, avistamientos y fotografías. El catálogo
+público muestra las especies visibles; Mi BirdEx conserva también las retiradas
+que ya tengan referencias personales. Si falla el guardado, el cambio no se aplica.
+Los datos corruptos o bloqueados producen un aviso y permiten reintentar la lectura.
+
+Los tres usuarios y cuatro avistamientos administrativos son ficticios. Cambiar
+una revisión solo afecta a esos registros en memoria y se reinicia al recargar.
+No se publican avistamientos personales ni se crean cuentas. Consulta
+[docs/administracion.md](docs/administracion.md) para el inventario, persistencia,
+integración, pruebas y limitaciones.
 
 **Configuración** guarda la región elegida en una clave independiente:
 `birdex.preferences.v1`. Solo se admiten las 16 regiones de Chile. Al visitar el
@@ -263,6 +310,10 @@ Las pruebas de la etapa 6 verifican sesión, redirecciones, destinos internos,
 cinco secciones activas, resúmenes reales y navegación accesible sin recargas.
 Consulta [docs/acceso-demo.md](docs/acceso-demo.md) para arquitectura, inventario
 de archivos y resultados de las verificaciones en navegador.
+Las pruebas administrativas cubren CRUD, identificadores estables, visibilidad,
+bajas históricas, persistencia, fallos de almacenamiento, conflictos de edición,
+revisión simulada, separación de modos y redirecciones. Sus comprobaciones de
+integridad y responsive se describen en [docs/administracion.md](docs/administracion.md).
 
 ## Alcance y despliegue futuro
 
@@ -280,3 +331,4 @@ El álbum y su persistencia provisional están en [docs/colecciones.md](docs/col
 El historial personal y sus archivos locales están en [docs/avistamientos.md](docs/avistamientos.md).
 La sesión y la estructura interna están en [docs/acceso-demo.md](docs/acceso-demo.md).
 Las preferencias y la eliminación confirmada están en [docs/configuracion.md](docs/configuracion.md).
+El panel administrativo demo está en [docs/administracion.md](docs/administracion.md).

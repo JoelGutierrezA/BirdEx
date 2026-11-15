@@ -16,7 +16,10 @@ export const SIGHTING_REPOSITORY = new InjectionToken<SightingRepository>('Sight
 export class SightingsService {
   private readonly repository = inject(SIGHTING_REPOSITORY);
   private readonly catalog = inject(CatalogService);
-  readonly birds = toSignal(this.catalog.search(), { initialValue: [] });
+  readonly birds = toSignal(this.catalog.allBirds(), { initialValue: [] });
+  readonly selectableBirds = computed(() =>
+    this.birds().filter((bird) => this.catalog.isVisible(bird.id)),
+  );
   private readonly entries = signal<readonly PersonalSighting[]>([]);
   readonly records = this.entries.asReadonly();
   readonly loading = signal(true);

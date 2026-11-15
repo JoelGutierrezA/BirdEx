@@ -7,18 +7,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DEMO_OBSERVER_NAME } from '../../../session/demo-session.service';
 import { CollectionService } from '../../../collection/services/collection.service';
 import { SightingsService } from '../../../sightings/services/sightings.service';
-import { Icon } from '../../../../shared/components/icon/icon';
 import { PersonalDataEraseResult, PersonalDataService } from '../../services/personal-data.service';
 import { PreferencesService } from '../../services/preferences.service';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [RouterLink, FormsModule, Icon],
+  imports: [FormsModule],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

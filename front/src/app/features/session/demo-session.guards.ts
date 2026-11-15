@@ -23,6 +23,13 @@ export function demoReturnDestination(
     if (segments.some((segment) => Object.keys(segment.parameters).length > 0)) return undefined;
     const paths = segments.map((segment) => segment.path);
     const id = (part: string | undefined) => Boolean(part && /^[A-Za-z0-9_-]{1,100}$/.test(part));
+    const adminAllowed =
+      paths[0] === 'admin' &&
+      (paths.length === 1 ||
+        (paths.length === 2 &&
+          ['dashboard', 'aves', 'usuarios', 'avistamientos', 'ubicaciones'].includes(paths[1])) ||
+        (paths.length === 3 && ['aves', 'usuarios'].includes(paths[1]) && id(paths[2])) ||
+        (paths.length === 4 && paths[1] === 'aves' && id(paths[2]) && paths[3] === 'editar'));
     const allowed =
       (paths.length === 1 &&
         [
@@ -39,19 +46,38 @@ export function demoReturnDestination(
       (paths[0] === 'mis-avistamientos' &&
         id(paths[1]) &&
         (paths.length === 2 || (paths.length === 3 && paths[2] === 'editar')));
-    return allowed ? router.serializeUrl(tree) : undefined;
+    return allowed || adminAllowed ? router.serializeUrl(tree) : undefined;
   } catch {
     return undefined;
   }
 }
 
 export const requireDemoSession: CanActivateFn = (_route, state) => {
-  if (inject(SESSION_ACCESS).isActive()) return true;
+  const session = inject(SESSION_ACCESS);
   const router = inject(Router);
+  if (session.isAdmin?.()) return router.parseUrl('/admin/dashboard');
+  if (session.isActive()) return true;
   return router.createUrlTree(['/login'], {
     queryParams: { returnTo: demoReturnDestination(state.url, router) },
   });
 };
 
-export const demoGuestOnly: CanActivateFn = () =>
-  inject(SESSION_ACCESS).isActive() ? inject(Router).parseUrl('/home') : true;
+export const demoGuestOnly: CanActivateFn = () => {
+  const session = inject(SESSION_ACCESS);
+  return session.isAdmin?.()
+    ? inject(Router).parseUrl('/admin/dashboard')
+    : session.isActive()
+      ? inject(Router).parseUrl('/home')
+      : true;
+};
+
+/** Orienta la demo frontend; nunca sustituye permisos de servidor. */
+export const requireAdminDemo: CanActivateFn = (_route, state) => {
+  const session = inject(SESSION_ACCESS),
+    router = inject(Router);
+  if (session.isAdmin?.()) return true;
+  if (session.isActive()) return router.parseUrl('/home');
+  return router.createUrlTree(['/login'], {
+    queryParams: { returnTo: demoReturnDestination(state.url, router) },
+  });
+};

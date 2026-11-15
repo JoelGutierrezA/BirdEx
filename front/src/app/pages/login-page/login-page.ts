@@ -25,14 +25,22 @@ export class LoginPage {
     this.birds().find((bird) => bird.id === 'condor-andino'),
   );
   protected readonly entering = signal(false);
-  protected async enter(event: Event): Promise<void> {
+  protected async enter(event: Event, mode: 'observer' | 'admin' = 'observer'): Promise<void> {
     event.preventDefault();
     if (this.entering()) return;
     this.entering.set(true);
-    this.session.start();
+    this.session.start(mode);
+    const requested = demoReturnDestination(
+      this.route.snapshot.queryParamMap.get('returnTo'),
+      this.router,
+    );
+    const adminDestination = requested === '/admin' || requested?.startsWith('/admin/');
     const destination =
-      demoReturnDestination(this.route.snapshot.queryParamMap.get('returnTo'), this.router) ??
-      '/home';
+      requested && (mode === 'admin' ? adminDestination : !adminDestination)
+        ? requested
+        : mode === 'admin'
+          ? '/admin/dashboard'
+          : '/home';
     try {
       await this.router.navigateByUrl(destination, { replaceUrl: true });
     } finally {

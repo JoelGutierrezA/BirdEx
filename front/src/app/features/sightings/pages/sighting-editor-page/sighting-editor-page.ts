@@ -36,10 +36,17 @@ export class SightingEditorPage {
     () => this.sightings.records().find((record) => record.id === this.id()) ?? null,
   );
   protected readonly preselected = computed(() =>
-    this.sightings.birds().some((bird) => bird.id === this.query().get('species'))
+    this.sightings.selectableBirds().some((bird) => bird.id === this.query().get('species'))
       ? this.query().get('species')!
       : '',
   );
+  protected readonly formBirds = computed(() => {
+    const active = this.sightings.selectableBirds();
+    const historical = this.sightings.birds().find((bird) => bird.id === this.record()?.birdId);
+    return historical && !active.some((bird) => bird.id === historical.id)
+      ? [...active, historical]
+      : active;
+  });
   protected readonly formKey = computed(() => this.id() ?? `new-${this.preselected()}`);
   protected readonly saving = signal(false);
   protected readonly error = signal('');

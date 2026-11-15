@@ -25,6 +25,14 @@ Las rutas se cargan de forma diferida. Las señales de Angular presentan el esta
 y RxJS procesa los parámetros de las rutas. No hay una biblioteca adicional de
 estado ni persistencia de usuarios.
 
+La etapa 6B mantiene este catálogo base y añade una capa local validada de cambios
+administrativos mediante `CatalogStore`. `CatalogService` centraliza las consultas
+reactivas: búsqueda y filtros usan especies visibles, mientras `allBirds()` y las
+fichas por ID conservan las especies históricas. Las listas y avistamientos no
+pierden referencias al ocultar o retirar una especie. La persistencia, los fallos
+de almacenamiento y la integración se detallan en
+[administracion.md](administracion.md).
+
 ## Datos y geografía
 
 `data/birds.mock.ts` contiene las 12 especies solicitadas. Cada registro incluye:

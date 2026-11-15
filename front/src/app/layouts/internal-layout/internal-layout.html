@@ -1,8 +1,21 @@
 <a class="skip-link" href="#contenido" appSkipToContent="contenido">Saltar al contenido</a>
-<app-sidebar [busy]="ending()" (exitRequested)="exit()" />
-<div class="shell-main">
-  <app-internal-header [busy]="ending()" (exitRequested)="exit()" />
-  <main id="contenido" class="route-content" tabindex="-1"><router-outlet /></main>
+<app-sidebar
+  id="desktop-sidebar"
+  [hidden]="sidebarHidden()"
+  [busy]="ending()"
+  (exitRequested)="exit()"
+/>
+<div class="shell-main" [class.sidebar-hidden]="sidebarHidden()">
+  <app-internal-header
+    [busy]="ending()"
+    [sidebarHidden]="sidebarHidden()"
+    (sidebarToggle)="toggleSidebar()"
+    (exitRequested)="exit()"
+  />
+  <main id="contenido" class="route-content" tabindex="-1">
+    <div class="container"><app-catalog-notice /></div>
+    <router-outlet />
+  </main>
   <app-brand-footer />
 </div>
 <app-bottom-navigation />

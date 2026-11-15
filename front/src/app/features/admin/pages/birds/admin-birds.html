@@ -1,0 +1,125 @@
+<header class="page-heading">
+  <div>
+    <h1>Catálogo de aves</h1>
+    <p class="muted">12 especies base, con modificaciones locales de demostración.</p>
+  </div>
+  <a #createLink class="action primary" routerLink="/admin/aves/nueva">Crear especie</a>
+</header>
+<section class="card">
+  <div class="filters">
+    <div class="field">
+      <label for="admin-bird-query">Buscar especie</label
+      ><input
+        id="admin-bird-query"
+        type="search"
+        [(ngModel)]="query"
+        placeholder="Nombre común o científico"
+      />
+    </div>
+    <div class="field">
+      <label for="admin-bird-family">Familia</label
+      ><select id="admin-bird-family" [(ngModel)]="family">
+        <option value="">Todas las familias</option>
+        @for (family of catalog.families(); track family) {
+          <option [value]="family">{{ family }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="admin-bird-region">Región</label
+      ><select id="admin-bird-region" [(ngModel)]="region">
+        <option value="">Todas las regiones</option>
+        @for (region of regions; track region.id) {
+          <option [value]="region.id">{{ region.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <p role="status" class="hint">{{ filtered().length }} especies en la administración local.</p>
+  <div class="table-frame">
+    <table role="table" aria-label="Especies del catálogo administrativo">
+      <thead>
+        <tr>
+          <th scope="col">Especie</th>
+          <th scope="col">Familia</th>
+          <th scope="col">Regiones</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of filtered(); track entry.bird.id) {
+          <tr>
+            <td data-label="Especie">
+              <a [routerLink]="['/admin/aves', entry.bird.id]">{{ entry.bird.commonName }}</a><small
+                ><i>{{ entry.bird.scientificName }}</i></small
+              ><small>{{ entry.original ? 'Especie base' : 'Creada en demo' }}</small>
+            </td>
+            <td data-label="Familia">{{ entry.bird.family }}</td>
+            <td data-label="Regiones">{{ regionNames(entry) }}</td>
+            <td data-label="Estado">
+              <span class="badge">{{ entry.visible ? 'Visible' : 'No visible' }}</span>
+            </td>
+            <td data-label="Acciones">
+              <div class="actions">
+                <a
+                  class="action"
+                  [routerLink]="['/admin/aves', entry.bird.id]"
+                  [attr.aria-label]="'Ver ' + entry.bird.commonName"
+                  >Ver</a
+                ><a
+                  class="action"
+                  [routerLink]="['/admin/aves', entry.bird.id, 'editar']"
+                  [attr.aria-label]="'Editar ' + entry.bird.commonName"
+                  >Editar</a
+                ><button
+                  type="button"
+                  class="action"
+                  [disabled]="busy()"
+                  (click)="toggle(entry)"
+                  [attr.aria-label]="
+                    (entry.visible ? 'Ocultar ' : 'Mostrar ') + entry.bird.commonName
+                  "
+                >
+                  {{ entry.visible ? 'Ocultar' : 'Mostrar' }}
+                </button>
+                @if (!entry.original) {
+                  <button
+                    type="button"
+                    class="action"
+                    [disabled]="busy()"
+                    (click)="askDelete(entry)"
+                    [attr.aria-label]="'Eliminar ' + entry.bird.commonName"
+                  >
+                    Eliminar
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">No hay especies con estos filtros.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+<p class="hint">
+  Las especies originales no se eliminan. Ocultar o retirar una especie conserva sus fichas y
+  referencias históricas.
+</p>
+@if (deleting(); as entry) {
+  <app-admin-confirm
+    [title]="'¿Eliminar ' + entry.bird.commonName + '?'"
+    description="Se retirará del catálogo de demostración. Su identificador y ficha se conservarán para no romper colecciones ni avistamientos históricos. No se eliminarán datos personales ni fotografías."
+    [busy]="busy()"
+    [error]="confirmationError()"
+    (cancelled)="deleting.set(null)"
+    (confirmed)="remove()"
+  />
+}

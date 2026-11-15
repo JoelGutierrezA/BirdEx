@@ -20,12 +20,14 @@ import { SightingStorageNotice } from '../storage-notice/sighting-storage-notice
       }}
     </p>
     <div class="actions">
-      <a
-        routerLink="/avistamientos/nuevo"
-        [queryParams]="birdId() ? { species: birdId() } : {}"
-        class="button button-primary"
-        ><app-icon name="binoculars" />Registrar avistamiento</a
-      >
+      @if (allowNew()) {
+        <a
+          routerLink="/avistamientos/nuevo"
+          [queryParams]="birdId() ? { species: birdId() } : {}"
+          class="button button-primary"
+          ><app-icon name="binoculars" />Registrar avistamiento</a
+        >
+      }
       <a routerLink="/mis-avistamientos" [queryParams]="birdId() ? { species: birdId() } : {}"
         >Ver historial</a
       >
@@ -80,6 +82,7 @@ import { SightingStorageNotice } from '../storage-notice/sighting-storage-notice
 })
 export class SightingSummary {
   readonly birdId = input<string>();
+  readonly allowNew = input(true);
   protected readonly sightings = inject(SightingsService);
   protected readonly total = computed(() =>
     this.birdId() ? this.sightings.count(this.birdId()!) : this.sightings.records().length,

@@ -34,7 +34,7 @@ interface DetailState {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BirdDetailPage {
-  private readonly catalog = inject(CatalogService);
+  protected readonly catalog = inject(CatalogService);
   private readonly route = inject(ActivatedRoute);
   private readonly title = inject(Title);
   protected readonly state = toSignal(

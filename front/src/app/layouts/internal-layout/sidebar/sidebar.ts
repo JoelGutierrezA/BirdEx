@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { Icon } from '../../../shared/components/icon/icon';
 import { NavigationLinks } from '../navigation-links/navigation-links';
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, Icon, NavigationLinks],
+  imports: [RouterLink, RouterLinkActive, NavigationLinks],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<aside class="sidebar">
     <div class="sidebar-inner">
@@ -23,7 +22,7 @@ import { NavigationLinks } from '../navigation-links/navigation-links';
           >
             <img
               class="settings-icon"
-              src="assets/Iconos/Icono%20Configuraci%C3%B3n.png"
+              src="assets/Iconos/Icono%20Configuracion.png"
               alt=""
               width="1254"
               height="1254"
@@ -31,15 +30,19 @@ import { NavigationLinks } from '../navigation-links/navigation-links';
             Configuración
           </a>
         </nav>
-        <span class="demo-tag">Demostración</span>
-        <p>Sin cuentas reales. Tus datos siguen en este navegador.</p>
         <button
           type="button"
           class="logout-button"
           [disabled]="busy()"
           (click)="exitRequested.emit()"
         >
-          <app-icon name="logout" />Salir de la demo
+          <img
+            class="logout-icon"
+            src="assets/Iconos/Icono%20Salir.png"
+            alt=""
+            width="1254"
+            height="1254"
+          />Salir
         </button>
       </div>
     </div>
@@ -85,11 +88,6 @@ import { NavigationLinks } from '../navigation-links/navigation-links';
       margin-top: auto;
       padding-top: 2rem;
     }
-    .sidebar-bottom p {
-      margin: 0.65rem 0.3rem;
-      color: var(--color-text-secondary);
-      font-size: var(--font-size-label);
-    }
     .settings-link {
       display: flex;
       align-items: center;
@@ -116,13 +114,11 @@ import { NavigationLinks } from '../navigation-links/navigation-links';
       height: 36px;
       object-fit: contain;
     }
-    .demo-tag {
-      display: inline-block;
-      border-radius: 5px;
-      padding: 0.25rem 0.55rem;
-      background: var(--color-warning-soft);
-      color: var(--color-deep-blue);
-      font-size: var(--font-size-label);
+    .logout-icon {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      flex-shrink: 0;
     }
     button {
       display: flex;
