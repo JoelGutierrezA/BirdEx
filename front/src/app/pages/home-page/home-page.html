@@ -1,97 +1,104 @@
 <div class="container home-page">
-  <section class="home-hero" aria-labelledby="home-title">
-    <div class="hero-copy">
-      <p class="eyebrow">
-        <span class="small-dot"></span> La naturaleza está más cerca de lo que crees
-      </p>
-      <h1 id="home-title">
-        Mira hacia arriba.<br /><em>Hay un mundo<br />por descubrir.</em>
-      </h1>
-      <p class="hero-description">
-        Un canto en tu ventana. Una silueta en la cordillera. Empieza a conocer las aves que
-        comparten nuestro territorio.
-      </p>
-      <a routerLink="/aves" class="button button-primary"
-        >Descubrir aves de Chile <app-icon name="arrow"
-      /></a>
-      <p class="hero-footnote">
-        <span class="small-dot"></span> {{ birds().length }} especies para empezar a explorar
-      </p>
-    </div>
-    @if (featured(); as bird) {
-      <figure class="hero-figure">
-        <div class="hero-photo">
-          <app-bird-image [photo]="bird.photo" [name]="bird.commonName" [priority]="true" />
-          <a class="hero-caption" [routerLink]="['/aves', bird.id]"
-            ><span
-              ><span class="hero-caption-label">Una mirada a los Andes</span
-              ><strong>{{ bird.commonName }}</strong
-              ><i>{{ bird.scientificName }}</i></span
-            ><app-icon name="arrow"
-          /></a>
-        </div>
-        <figcaption><app-photo-credit [photo]="bird.photo" /></figcaption>
-      </figure>
-    }
-  </section>
-
-  <section class="explore-section" aria-labelledby="explore-title">
+  <header class="home-heading">
+    <p class="eyebrow"><app-icon name="leaf" /> La naturaleza está más cerca de lo que crees</p>
+    <h1>Hola, explorador.</h1>
+    <p>
+      Bienvenido a BirdEx. Descubre las aves de Chile y guarda los encuentros que hacen único tu
+      recorrido.
+    </p>
+  </header>
+  <app-collection-storage-notice /><app-sighting-storage-notice />
+  @if (!collection.ready() || sightings.loading()) {
+    <p role="status">Cargando tu progreso local…</p>
+  } @else {
+    <app-collection-summary
+      [progress]="collection.progress()"
+      [sightingsCount]="sightings.records().length"
+    />
+  }
+  <section class="quick-access" aria-labelledby="quick-access-title">
     <div class="section-heading">
       <div>
         <p class="eyebrow">Tu punto de partida</p>
-        <h2 id="explore-title">Elige cómo explorar</h2>
+        <h2 id="quick-access-title">Sigue tu curiosidad</h2>
       </div>
-      <p>La curiosidad es el primer paso.</p>
     </div>
-    <div class="explore-grid">
-      <a routerLink="/mapa" class="explore-card"
-        ><span class="card-top"
-          ><img
-            class="section-icon"
-            src="assets/Iconos/Icono%20Mapa.png"
-            alt=""
-            width="1387"
-            height="1134"
-            loading="lazy"
-            decoding="async"
-          /><span class="available-tag">Explora Chile</span></span
-        >
+    <div class="quick-grid">
+      <a routerLink="/mapa" class="quick-card"
+        ><img
+          src="assets/Iconos/Icono%20Mapa.png"
+          alt=""
+          width="1387"
+          height="1134"
+          decoding="async" />
         <h3>Explorar mapa</h3>
-        <p>Descubre regiones, parques y humedales y conoce sus aves.</p>
-        <span class="card-bottom">Conocer más <app-icon name="arrow" /></span
-      ></a>
-      <a routerLink="/aves" class="explore-card featured-card"
-        ><span class="card-top"
-          ><img
-            class="section-icon"
-            src="assets/Iconos/Icono%20Catalogo.png"
-            alt=""
-            width="1387"
-            height="1134"
-            loading="lazy"
-            decoding="async"
-          /><span class="available-tag">Empieza aquí</span></span
-        >
-        <h3>Catálogo de aves</h3>
-        <p>Nombres, colores y hábitats. Conoce nuestra selección de aves de Chile.</p>
-        <span class="card-bottom">Explorar especies <app-icon name="arrow" /></span
-      ></a>
-      <a routerLink="/mi-birdex" class="explore-card"
-        ><span class="card-top"
-          ><img
-            class="section-icon"
-            src="assets/Iconos/Icono%20Mi%20BirdEx.png"
-            alt=""
-            width="1254"
-            height="1254"
-            loading="lazy"
-            decoding="async"
-          /><span class="available-tag">Tu álbum</span></span
-        >
-        <h3>Mi BirdEx</h3>
-        <p>Marca tus descubrimientos y reúne tus aves favoritas en colecciones.</p>
-        <span class="card-bottom">Conocer más <app-icon name="arrow" /></span
-      ></a>
+        <p>Elige un lugar y conoce sus aves.</p>
+        <app-icon name="arrow"
+      /></a>
+      <a routerLink="/aves" class="quick-card"
+        ><img
+          src="assets/Iconos/Icono%20Catalogo.png"
+          alt=""
+          width="1387"
+          height="1134"
+          decoding="async" />
+        <h3>Buscar aves</h3>
+        <p>Nombres, colores y hábitats.</p>
+        <app-icon name="arrow"
+      /></a>
+      <a routerLink="/avistamientos/nuevo" class="quick-card"
+        ><span class="record-icon"><app-icon name="camera" /></span>
+        <h3>Registrar avistamiento</h3>
+        <p>Documenta tu próximo encuentro.</p>
+        <app-icon name="arrow"
+      /></a>
+      <a routerLink="/mi-birdex" class="quick-card"
+        ><img
+          src="assets/Iconos/Icono%20Mi%20BirdEx.png"
+          alt=""
+          width="1254"
+          height="1254"
+          decoding="async" />
+        <h3>Ver Mi BirdEx</h3>
+        <p>Tu álbum y tus listas personales.</p>
+        <app-icon name="arrow"
+      /></a>
     </div>
   </section>
+  <section class="recent-activity" aria-labelledby="recent-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Un encuentro, una historia</p>
+        <h2 id="recent-title">Tu actividad reciente</h2>
+      </div>
+      <a routerLink="/mis-avistamientos">Ver historial <app-icon name="arrow" /></a>
+    </div>
+    @if (sightings.loading()) {
+      <p role="status">Cargando avistamientos…</p>
+    } @else {
+      <div class="recent-grid">
+        @for (record of recent(); track record.id) {
+          <app-sighting-card [record]="record" (remove)="deleting.set($event)" />
+        } @empty {
+          <div class="empty-state">
+            <app-icon name="binoculars" />
+            <h3>Tu próxima historia está por empezar</h3>
+            <p>
+              Aún no tienes avistamientos. Solo necesitas una especie y una fecha para comenzar.
+            </p>
+            <a routerLink="/avistamientos/nuevo" class="button button-primary"
+              >Registrar avistamiento <app-icon name="arrow"
+            /></a>
+          </div>
+        }
+      </div>
+    }
+  </section>
 </div>
+@if (deleting(); as record) {
+  <app-delete-sighting
+    [record]="record"
+    (cancel)="deleting.set(null)"
+    (deleted)="deleting.set(null)"
+  />
+}

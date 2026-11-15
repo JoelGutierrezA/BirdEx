@@ -1,4 +1,8 @@
-<section class="summary" aria-labelledby="summary-title">
+<section
+  class="summary"
+  [class.with-sightings]="sightingsCount() !== null"
+  aria-labelledby="summary-title"
+>
   <div class="summary-copy">
     <p class="eyebrow">Un descubrimiento a la vez</p>
     <h2 id="summary-title">Tu progreso en Chile</h2>
@@ -8,7 +12,12 @@
     </p>
   </div>
   <div class="summary-progress">
-    <dl class="stats" aria-live="polite" aria-atomic="true">
+    <dl
+      class="stats"
+      [class.four-stats]="sightingsCount() !== null"
+      aria-live="polite"
+      aria-atomic="true"
+    >
       <div class="discovered-stat">
         <dt>Descubiertas</dt>
         <dd data-testid="discovered-total">{{ progress().discovered }}</dd>
@@ -21,6 +30,12 @@
         <dt>Progreso</dt>
         <dd data-testid="overall-percentage">{{ progress().percentage }}<span> %</span></dd>
       </div>
+      @if (sightingsCount() !== null) {
+        <div>
+          <dt>Avistamientos</dt>
+          <dd data-testid="sightings-total">{{ sightingsCount() }}</dd>
+        </div>
+      }
     </dl>
     <app-collection-progress [progress]="progress()" label="Progreso general de Chile" />
   </div>

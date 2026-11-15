@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { SESSION_ACCESS } from './features/session/demo-session.service';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -6,15 +8,22 @@ import { provideHttpClient } from '@angular/common/http';
 
 describe('BirdEx navigation and catalog interaction', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes), provideHttpClient()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        { provide: SESSION_ACCESS, useValue: { isActive: signal(true), end: () => undefined } },
+        provideHttpClient(),
+      ],
+    });
   });
 
-  it('offers the three requested entry points from the home page', async () => {
-    const harness = await RouterTestingHarness.create('/');
+  it('offers the four contextual entry points from the internal Home', async () => {
+    const harness = await RouterTestingHarness.create('/home');
     const element = harness.routeNativeElement!;
-    expect(element.querySelector('a.explore-card[href="/mapa"]')).toBeTruthy();
-    expect(element.querySelector('a.explore-card[href="/aves"]')).toBeTruthy();
-    expect(element.querySelector('a.explore-card[href="/mi-birdex"]')).toBeTruthy();
+    expect(element.querySelector('a.quick-card[href="/mapa"]')).toBeTruthy();
+    expect(element.querySelector('a.quick-card[href="/aves"]')).toBeTruthy();
+    expect(element.querySelector('a.quick-card[href="/mi-birdex"]')).toBeTruthy();
+    expect(element.querySelector('a.quick-card[href="/avistamientos/nuevo"]')).toBeTruthy();
   });
 
   it('loads combined filters from a direct link', async () => {

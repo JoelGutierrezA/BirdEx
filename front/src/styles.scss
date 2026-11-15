@@ -19,6 +19,25 @@ body {
   margin: 0;
   min-width: 280px;
 }
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  border-radius: 5px;
+  padding: 1rem;
+  color: var(--color-surface);
+  background: var(--color-primary);
+}
+.skip-link:focus {
+  top: max(1rem, env(safe-area-inset-top));
+}
+@media (max-width: 1023px) {
+  html:has(app-internal-layout) {
+    scroll-padding-top: calc(5.5rem + env(safe-area-inset-top));
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
 a {
   color: var(--color-primary);
 }

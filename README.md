@@ -4,12 +4,16 @@ BirdEx es una plataforma web colaborativa para descubrir, registrar y colecciona
 aves, inspirada en una Pokédex. Su enfoque inicial son las aves de Chile, con
 posibilidad de expansión a otros países.
 
-La etapa 5 incorpora **avistamientos personales** con especie y fecha obligatorias,
-fotografía, ubicación y comentarios opcionales. El historial se integra con Mi
-BirdEx, sus colecciones y las fichas del catálogo. Se reutilizan las 12 aves y el
-mapa existentes, con identidad WildDex y Outfit + Inter. Los datos se guardan solo
-en el navegador actual; no hay publicaciones ni sincronización. El backend conserva
-su endpoint de salud. Perfiles y autenticación quedan para etapas posteriores.
+La etapa 6 organiza la aplicación con **acceso de demostración** y cinco secciones:
+Home, Mi colección, Perfil, Mapas y Catálogo. En escritorio incluye un menú lateral
+y en móvil una barra inferior. Home y el perfil «Explorador BirdEx» muestran los
+datos reales de las colecciones y avistamientos locales. Se conservan las 12 aves,
+el mapa, las fotografías y la identidad WildDex con Outfit + Inter.
+
+**No hay cuentas ni autenticación real:** la sesión demo solo organiza la navegación
+frontend. Las colecciones, avistamientos y fotos pertenecen al navegador; salir de
+la demo no los elimina. No hay publicaciones ni sincronización. El backend conserva
+su endpoint de salud sin cambios.
 
 ## Tecnologías
 
@@ -33,7 +37,9 @@ BirdEx/
 │   │   │   ├── features/collection/ # Álbum, listas, progreso y almacenamiento local
 │   │   │   ├── features/map/      # Mapa, ubicaciones, filtros y geolocalización
 │   │   │   ├── features/sightings/ # Formularios, historial, fotos y persistencia local
-│   │   │   ├── pages/             # Portada y páginas provisionales
+│   │   │   ├── features/session/  # Sesión demo y guards de navegación
+│   │   │   ├── layouts/          # Layout interno, sidebar, encabezado y barra móvil
+│   │   │   ├── pages/            # Login, Home, perfil y página no encontrada
 │   │   │   └── shared/            # Geografía, imágenes e iconos reutilizables
 │   │   ├── index.html
 │   │   ├── main.ts
@@ -101,14 +107,19 @@ En una terminal, desde la raíz:
 npm start --prefix front
 ```
 
-Angular estará disponible en **http://localhost:4200**.
-El catálogo, el mapa y el álbum funcionan de manera independiente: no necesitan iniciar el backend.
+Angular estará disponible en **http://localhost:4200**. Abre `/login` y pulsa
+**Entrar a BirdEx (demo)**; los campos de correo y contraseña son referencias
+visuales deshabilitadas. Para salir utiliza la acción del menú lateral o del
+encabezado móvil. El frontend no necesita iniciar el backend.
 
 ### Rutas del frontend
 
 | Ruta | Contenido |
 | --- | --- |
-| `/` | Portada con tres accesos |
+| `/` | Redirige a `/login` sin sesión o a `/home` con demo activa |
+| `/login` | Acceso público de demostración; con demo activa redirige a Home |
+| `/home` | Resumen personal, cuatro accesos rápidos y últimos avistamientos |
+| `/perfil` | Explorador BirdEx, contadores y colecciones personales |
 | `/aves` | Catálogo, búsqueda y filtros |
 | `/aves/:id` | Ficha individual, por ejemplo `/aves/chucao` |
 | `/mapa` | Mapa de Chile, búsqueda de lugares, filtros y ubicación opcional |
@@ -118,6 +129,17 @@ El catálogo, el mapa y el álbum funcionan de manera independiente: no necesita
 | `/mis-avistamientos/:id` | Detalle del encuentro |
 | `/mis-avistamientos/:id/editar` | Edición del encuentro |
 | Cualquier otra | Página no encontrada |
+
+Todas las rutas de contenido utilizan el layout interno y redirigen a `/login`
+si la demo no está activa. Al entrar se recupera el destino interno solicitado,
+incluidos filtros y parámetros. Los avistamientos mantienen accesos contextuales
+desde Home, Mi colección y las fichas; no añaden opciones al menú principal.
+
+El estado demo usa únicamente `sessionStorage` (`birdex.demo-session.v1`). Se
+conserva al recargar la pestaña y se elimina al salir; una pestaña nueva independiente
+requiere entrar. Si el navegador bloquea ese almacén, la demo funciona en memoria
+durante la navegación actual y lo informa. No se guardan credenciales ni cookies.
+Este mecanismo no protege datos ni sustituye una autenticación de servidor.
 
 La búsqueda admite nombre común o científico, tildes y mayúsculas. Los filtros
 por región, hábitat y familia se combinan y se conservan en la URL al visitar una
@@ -216,6 +238,10 @@ Las pruebas de colecciones verifican progreso único, listas personalizadas,
 almacenamiento válido/inválido/no disponible y sincronización visual con las fichas.
 Las pruebas de avistamientos incluyen fechas, coordenadas, fotografías, operaciones
 compensatorias entre almacenes, contadores y conservación de colecciones anteriores.
+Las pruebas de la etapa 6 verifican sesión, redirecciones, destinos internos,
+cinco secciones activas, resúmenes reales y navegación accesible sin recargas.
+Consulta [docs/acceso-demo.md](docs/acceso-demo.md) para arquitectura, inventario
+de archivos y resultados de las verificaciones en navegador.
 
 ## Alcance y despliegue futuro
 
@@ -231,3 +257,4 @@ del proveedor, fuentes y limitaciones están en [docs/mapa.md](docs/mapa.md); lo
 tokens de color y tipografía, en [docs/identidad-visual.md](docs/identidad-visual.md).
 El álbum y su persistencia provisional están en [docs/colecciones.md](docs/colecciones.md).
 El historial personal y sus archivos locales están en [docs/avistamientos.md](docs/avistamientos.md).
+La sesión y la estructura interna están en [docs/acceso-demo.md](docs/acceso-demo.md).

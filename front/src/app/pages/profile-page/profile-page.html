@@ -1,0 +1,73 @@
+<div class="container profile-page">
+  <section class="profile-hero" aria-labelledby="profile-name">
+    <span class="avatar" role="img" aria-label="Avatar provisional de Explorador BirdEx"
+      ><img src="assets/Iconos/Icono%20Mi%20Perfil.png" alt="" width="1387" height="1134"
+    /></span>
+    <div>
+      <p class="eyebrow">Perfil local de demostración</p>
+      <h1 id="profile-name">{{ name }}</h1>
+      <p>Un espacio para tus descubrimientos y tus encuentros con aves.</p>
+      <span class="demo-tag">Sin cuenta real</span>
+    </div>
+  </section>
+  <app-collection-storage-notice /><app-sighting-storage-notice />
+  @if (!collection.ready() || sightings.loading()) {
+    <p role="status">Cargando tu resumen local…</p>
+  } @else {
+    <dl class="profile-stats">
+      <div>
+        <dt>Especies descubiertas</dt>
+        <dd data-testid="profile-discovered">{{ collection.progress().discovered }}</dd>
+      </div>
+      <div>
+        <dt>Avistamientos</dt>
+        <dd data-testid="profile-sightings">{{ sightings.records().length }}</dd>
+      </div>
+      <div>
+        <dt>Colecciones personales</dt>
+        <dd data-testid="profile-collections">{{ lists().length }}</dd>
+      </div>
+    </dl>
+    <section class="personal-lists" aria-labelledby="profile-lists-title">
+      <div class="section-heading">
+        <h2 id="profile-lists-title">Tus colecciones</h2>
+        <a routerLink="/mi-birdex">Ir a Mi colección <app-icon name="arrow" /></a>
+      </div>
+      <div class="list-grid">
+        @for (list of lists(); track list.id) {
+          <a class="profile-list" routerLink="/mi-birdex" [queryParams]="{ collection: list.id }"
+            ><h3>{{ list.name }}</h3>
+            @if (list.description) {
+              <p>{{ list.description }}</p>
+            }
+            <app-collection-progress [progress]="list.progress" [label]="list.name"
+          /></a>
+        } @empty {
+          <div class="profile-empty">
+            <app-icon name="collection" />
+            <p>
+              Todavía no has creado listas personales. En Mi colección puedes reunir las aves que
+              quieras encontrar.
+            </p>
+            <a routerLink="/mi-birdex">Explorar mi colección</a>
+          </div>
+        }
+      </div>
+    </section>
+  }
+  <section class="future-album" aria-labelledby="public-album-title">
+    <app-icon name="camera" />
+    <div>
+      <span class="soon-tag">Próximamente</span>
+      <h2 id="public-album-title">Tu futuro álbum público</h2>
+      <p>
+        Por ahora, tus registros y fotografías permanecen en este navegador. Los perfiles y álbumes
+        públicos estarán disponibles en otra etapa.
+      </p>
+    </div>
+  </section>
+  <p class="profile-note">
+    <app-icon name="info" />Este nombre y avatar son de demostración. No se solicita ni se guarda
+    información personal; no hay perfiles de otros usuarios.
+  </p>
+</div>

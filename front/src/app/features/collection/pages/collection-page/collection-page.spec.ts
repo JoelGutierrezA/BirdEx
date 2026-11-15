@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { SESSION_ACCESS } from '../../../session/demo-session.service';
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -21,6 +23,7 @@ describe('Mi BirdEx interaction', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
+        { provide: SESSION_ACCESS, useValue: { isActive: signal(true), end: () => undefined } },
         provideHttpClient(),
         { provide: COLLECTION_STORAGE, useValue: storage },
       ],

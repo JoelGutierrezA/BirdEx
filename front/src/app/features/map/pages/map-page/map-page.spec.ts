@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { SESSION_ACCESS } from '../../../session/demo-session.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -41,6 +43,7 @@ describe('Map exploration page', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
+        { provide: SESSION_ACCESS, useValue: { isActive: signal(true), end: () => undefined } },
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: GeolocationService, useValue: { locate } },

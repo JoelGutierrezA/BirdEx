@@ -1,7 +1,7 @@
 # Documentación técnica de BirdEx
 
 `front/` es una aplicación Angular standalone con Router y estilos SCSS. Incluye
-portada, catálogo de 12 especies, búsqueda y filtros locales, fichas y exploración
+acceso demo, Home, perfil local, catálogo de 12 especies, búsqueda y filtros, fichas y exploración
 geográfica con MapLibre. La arquitectura y los datos del catálogo se describen
 en [catalogo.md](catalogo.md); las licencias de imágenes se conservan en
 [fotografias.md](fotografias.md).
@@ -21,6 +21,12 @@ La etapa 5 añade avistamientos personales, historial y edición, con fotos en
 IndexedDB y metadatos en una clave independiente de `localStorage`. Reutiliza
 catálogo, colecciones, mapa y geolocalización. Su arquitectura, rutas, recuperación
 y límites se documentan en [avistamientos.md](avistamientos.md).
+
+La etapa 6 incorpora `/login`, `/home` y `/perfil`, una sesión demo independiente
+de los datos personales y un layout compartido con cinco secciones. El menú es
+lateral desde 1024 px e inferior en pantallas menores. No autentica usuarios ni
+modifica los formatos de colecciones, avistamientos o fotos. Su arquitectura,
+inventario y validaciones están en [acceso-demo.md](acceso-demo.md).
 
 `back/` conserva la arquitectura modular de NestJS: `AppModule` registra el
 controlador y el servicio. `AppController` expone `GET /api/health`, cuyo servicio

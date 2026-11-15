@@ -1,22 +1,36 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CatalogService } from '../../features/catalog/services/catalog.service';
-import { BirdImage } from '../../shared/components/bird-image/bird-image';
-import { PhotoCredit } from '../../shared/components/photo-credit/photo-credit';
+import { CollectionService } from '../../features/collection/services/collection.service';
+import { CollectionSummary } from '../../features/collection/components/collection-summary/collection-summary';
+import { StorageNotice } from '../../features/collection/components/storage-notice/storage-notice';
+import { SightingsService } from '../../features/sightings/services/sightings.service';
+import { SightingCard } from '../../features/sightings/components/sighting-card/sighting-card';
+import { SightingStorageNotice } from '../../features/sightings/components/storage-notice/sighting-storage-notice';
+import { DeleteSighting } from '../../features/sightings/components/delete-sighting/delete-sighting';
+import { PersonalSighting } from '../../features/sightings/models/sighting';
 import { Icon } from '../../shared/components/icon/icon';
-
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, BirdImage, PhotoCredit, Icon],
+  imports: [
+    RouterLink,
+    CollectionSummary,
+    StorageNotice,
+    SightingCard,
+    SightingStorageNotice,
+    DeleteSighting,
+    Icon,
+  ],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePage {
-  private readonly catalog = inject(CatalogService);
-  protected readonly birds = toSignal(this.catalog.search(), { initialValue: [] });
-  protected readonly featured = computed(() =>
-    this.birds().find((bird) => bird.id === 'condor-andino'),
+  protected readonly collection = inject(CollectionService);
+  protected readonly sightings = inject(SightingsService);
+  protected readonly recent = computed(() =>
+    [...this.sightings.records()]
+      .sort((a, b) => b.observedOn.localeCompare(a.observedOn) || a.id.localeCompare(b.id))
+      .slice(0, 3),
   );
+  protected readonly deleting = signal<PersonalSighting | null>(null);
 }

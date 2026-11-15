@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { SESSION_ACCESS } from '../../session/demo-session.service';
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -40,6 +42,7 @@ describe('Personal sighting pages and forms', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
+        { provide: SESSION_ACCESS, useValue: { isActive: signal(true), end: () => undefined } },
         provideHttpClient(),
         {
           provide: SIGHTING_REPOSITORY,

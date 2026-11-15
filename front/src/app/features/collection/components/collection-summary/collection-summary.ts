@@ -10,4 +10,5 @@ import { CollectionProgress } from '../collection-progress/collection-progress';
 })
 export class CollectionSummary {
   readonly progress = input.required<Progress>();
+  readonly sightingsCount = input<number | null>(null);
 }
