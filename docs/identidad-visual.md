@@ -150,11 +150,11 @@ Modificados:
 
 - `front/src/styles.scss`.
 - `front/src/app/app.scss`.
-- `front/src/app/pages/home-page/home-page.scss`.
-- `front/src/app/features/catalog/components/bird-card/bird-card.scss`.
-- `front/src/app/features/catalog/components/catalog-filters/catalog-filters.scss`.
-- `front/src/app/features/catalog/pages/catalog-page/catalog-page.scss`.
-- `front/src/app/features/catalog/pages/bird-detail-page/bird-detail-page.scss`.
+- `front/src/app/features/private/home/home-page.scss`.
+- `front/src/app/features/private/catalog/components/bird-card/bird-card.scss`.
+- `front/src/app/features/private/catalog/components/catalog-filters/catalog-filters.scss`.
+- `front/src/app/features/private/catalog/pages/catalog-page/catalog-page.scss`.
+- `front/src/app/features/private/catalog/pages/bird-detail-page/bird-detail-page.scss`.
 - `front/src/app/shared/components/bird-image/bird-image.ts` (solo estilos).
 - `front/src/app/shared/components/photo-credit/photo-credit.ts` (solo estilos).
 

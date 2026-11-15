@@ -117,7 +117,7 @@ mitad de la operación ya confirmada; al terminar se muestran los resultados.
 
 ## Archivos creados y modificados
 
-Nuevos dentro de `front/src/app/features/settings/`:
+Nuevos dentro de `front/src/app/features/private/settings/`:
 
 ```text
 models/preferences.ts
@@ -135,26 +135,26 @@ pages/settings-page/settings-page.spec.ts
 
 Integraciones, relativas a `front/src/app/`:
 
-- `app.routes.ts` y `features/session/demo-session.guards.ts`: ruta y destino de retorno.
+- `app.routes.ts` y `shared/session/demo-session.guards.ts`: ruta y destino de retorno.
 - `layouts/internal-layout/sidebar/sidebar.ts`: acceso inferior con icono existente.
 - `layouts/internal-layout/navigation-context.ts` y
   `layouts/internal-layout/navigation-links/navigation-links.ts`: estado Configuración
   en escritorio y Perfil en móvil, sin alterar los cinco destinos ni sus estilos.
-- `pages/profile-page/profile-page.html` y `.scss`: fila de opciones del perfil.
-- `features/map/pages/map-page/map-page.ts` y
-  `features/map/services/exploration-state.service.ts`: referencia inicial respetando
+- `features/private/profile/profile-page.html` y `.scss`: fila de opciones del perfil.
+- `features/private/map/pages/map-page/map-page.ts` y
+  `features/private/map/services/exploration-state.service.ts`: referencia inicial respetando
   las vistas anteriores.
-- `features/collection/storage/collection-storage.ts`,
-  `local-collection-storage.ts` y `features/collection/services/collection.service.ts`:
+- `features/private/collection/storage/collection-storage.ts`,
+  `local-collection-storage.ts` y `features/private/collection/services/collection.service.ts`:
   operación acotada para borrar colecciones y actualizar su estado.
-- `features/sightings/storage/sighting-repository.ts`, `local-sighting-repository.ts`,
+- `features/private/sightings/storage/sighting-repository.ts`, `local-sighting-repository.ts`,
   `local-sighting-metadata.ts`, `indexeddb-photo-storage.ts` y
-  `features/sightings/services/sightings.service.ts`: operación exclusiva de borrado,
+  `features/private/sightings/services/sightings.service.ts`: operación exclusiva de borrado,
   limpieza del store de fotos y actualización del historial.
-- `app.spec.ts`, `features/session/demo-session.guards.spec.ts`,
-  `features/map/pages/map-page/map-page.spec.ts`: acceso, navegación y prioridades.
-- Fixtures en `features/sightings/services/sightings.service.spec.ts` y
-  `features/sightings/storage/local-sighting-repository.spec.ts`: nuevos métodos del
+- `app.spec.ts`, `shared/session/demo-session.guards.spec.ts`,
+  `features/private/map/pages/map-page/map-page.spec.ts`: acceso, navegación y prioridades.
+- Fixtures en `features/private/sightings/services/sightings.service.spec.ts` y
+  `features/private/sightings/storage/local-sighting-repository.spec.ts`: nuevos métodos del
   contrato, conservando los recorridos anteriores.
 - `README.md`, `docs/README.md` y este documento: alcance y uso actualizado.
 

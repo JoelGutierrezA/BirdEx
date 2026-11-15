@@ -44,7 +44,7 @@ porcentaje se redondea al entero más cercano; una lista vacía muestra 0 %.
 ## Arquitectura
 
 ```text
-front/src/app/features/collection/
+front/src/app/features/private/collection/
 ├── models/collection.ts
 ├── services/
 │   ├── collection.service.ts
@@ -136,7 +136,7 @@ Chile y el filtro Todas como respaldo.
 
 Las tarjetas del catálogo reutilizan `DiscoveryStatus`; la ficha y el álbum
 comparten `DiscoveryToggle`. Se conservan la búsqueda, los filtros y los regresos
-al catálogo y al mapa. No se modifica el código de `features/map/`.
+al catálogo y al mapa. No se modifica el código de `features/private/map/`.
 
 Se mantienen los tokens WildDex, Outfit e Inter. Los estados descubiertos usan
 verde y texto identificable; las acciones principales, petróleo; los porcentajes,
@@ -194,14 +194,14 @@ de navegador y sus capturas permanecen fuera del repositorio.
 - `front/src/app/app.routes.ts`: sustituye la pantalla provisional de `/mi-birdex`.
 - `front/src/app/app.routes.spec.ts`: verifica el álbum en la ruta existente.
 - `front/src/app/app.html`: retira la etiqueta provisional de Mi BirdEx.
-- `front/src/app/pages/home-page/home-page.html`: actualiza el acceso al álbum.
-- `front/src/app/features/catalog/components/bird-card/bird-card.ts` y `.html`:
+- `front/src/app/features/private/home/home-page.html`: actualiza el acceso al álbum.
+- `front/src/app/features/private/catalog/components/bird-card/bird-card.ts` y `.html`:
   indicador de descubrimiento.
-- `front/src/app/features/catalog/pages/bird-detail-page/bird-detail-page.ts`,
+- `front/src/app/features/private/catalog/pages/bird-detail-page/bird-detail-page.ts`,
   `.html` y `.scss`: acción personal, aviso de almacenamiento y regreso al álbum.
 - `front/src/app/shared/components/icon/icon.ts`: icono de confirmación.
 - `README.md` y `docs/README.md`: documentación de esta etapa.
 
-Nuevos: `features/collection/` y esta guía. Backend, mocks originales, mapa,
+Nuevos: `features/private/collection/` y esta guía. Backend, mocks originales, mapa,
 tipografía, paleta, logos, manifiestos de dependencias y configuración de hosting
 se conservan. No se realizan commit, push ni funcionalidades de la Etapa 5.

@@ -4,14 +4,12 @@
 
 ```text
 front/src/app/
-├── features/catalog/
-│   ├── models/       # Bird, Habitat, CatalogFilters, CatalogOptions, CatalogState
-│   ├── data/         # Especies, hábitats, geografía y créditos fotográficos locales
-│   ├── services/     # CatalogService y función pura filterBirds
-│   ├── components/   # BirdCard y CatalogFilters
+├── features/private/catalog/
+│   ├── components/   # BirdCard, CatalogFilters y aviso de almacenamiento
 │   └── pages/        # CatalogPage y BirdDetailPage
-├── pages/            # HomePage, ComingSoonPage y NotFoundPage
 └── shared/
+    ├── catalog/      # Modelos, datos, servicios y almacenamiento centrales
+    ├── pages/        # Páginas de estado reutilizables
     ├── models/       # Country, Region, Municipality, Place, GeographicAssociation, Photo
     └── components/   # BirdImage, PhotoCredit e Icon
 ```
@@ -24,6 +22,10 @@ reorganizar las vistas. La aplicación no hace peticiones a APIs ni al backend.
 Las rutas se cargan de forma diferida. Las señales de Angular presentan el estado
 y RxJS procesa los parámetros de las rutas. No hay una biblioteca adicional de
 estado ni persistencia de usuarios.
+
+La etapa 6D sitúa los servicios y datos del catálogo en `shared/catalog/` porque
+también los utiliza la imagen destacada del login. Las vistas permanecen privadas;
+se trasladan los archivos y sus imports, conservando su comportamiento.
 
 La etapa 6B mantiene este catálogo base y añade una capa local validada de cambios
 administrativos mediante `CatalogStore`. `CatalogService` centraliza las consultas
@@ -123,11 +125,11 @@ Validación realizada el 14 de noviembre de 2026:
 
 | Estado | Archivos o carpetas |
 | --- | --- |
-| Nuevos | `features/catalog/models/`: `bird.ts`, `catalog.ts` |
-| Nuevos | `features/catalog/data/`: `birds.mock.ts`, `geography.mock.ts`, `habitats.mock.ts`, `photos.mock.ts` |
-| Nuevos | `features/catalog/services/`: servicio, función de filtrado y sus dos archivos de pruebas |
-| Nuevos | `features/catalog/components/`: `bird-card/` y `catalog-filters/`, cada uno con TypeScript, HTML y SCSS |
-| Nuevos | `features/catalog/pages/`: `catalog-page/` y `bird-detail-page/`, cada uno con TypeScript, HTML y SCSS |
+| Nuevos | `shared/catalog/models/`: `bird.ts`, `catalog.ts` |
+| Nuevos | `shared/catalog/data/`: `birds.mock.ts`, `geography.mock.ts`, `habitats.mock.ts`, `photos.mock.ts` |
+| Nuevos | `shared/catalog/services/`: servicio, función de filtrado y sus dos archivos de pruebas |
+| Nuevos | `features/private/catalog/components/`: `bird-card/` y `catalog-filters/`, cada uno con TypeScript, HTML y SCSS |
+| Nuevos | `features/private/catalog/pages/`: `catalog-page/` y `bird-detail-page/`, cada uno con TypeScript, HTML y SCSS |
 | Nuevos | `pages/`: portada (TypeScript, HTML, SCSS), página provisional y página no encontrada |
 | Nuevos | `shared/models/`: `geography.ts`, `photo.ts` |
 | Nuevos | `shared/components/`: imagen con fallback y pruebas, créditos fotográficos e iconos |

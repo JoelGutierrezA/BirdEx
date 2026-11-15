@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
-import { DemoSessionService } from './features/session/demo-session.service';
+import { DemoSessionService } from './shared/session/demo-session.service';
 
 describe('BirdEx public and internal layouts', () => {
   let active: ReturnType<typeof signal<boolean>>;

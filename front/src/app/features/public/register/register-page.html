@@ -1,0 +1,159 @@
+<a class="skip-link" href="#register-content" appSkipToContent="register-content"
+  >Saltar al contenido</a
+>
+<main id="register-content" class="register-page" tabindex="-1">
+  <section class="register-card" aria-labelledby="register-title">
+    <div class="brand-row">
+      <img
+        class="brand-logo"
+        src="assets/Logo%20BirdEx%20S.png"
+        alt="BirdEx"
+        width="2170"
+        height="725"
+      />
+      <span class="demo-badge">Próximamente</span>
+    </div>
+    <p class="eyebrow">Tu próxima aventura</p>
+    <h1 id="register-title">Crea tu cuenta</h1>
+    <p class="intro">Prepárate para descubrir y coleccionar las aves de Chile con BirdEx.</p>
+    <p id="registration-availability" class="availability">
+      Las cuentas reales todavía no están disponibles. Puedes probar la validación de este
+      formulario; no se enviarán ni guardarán tus datos y no se iniciará una sesión.
+    </p>
+    <form
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      aria-labelledby="register-title"
+      aria-describedby="registration-availability"
+      novalidate
+    >
+      <p class="form-hint">Todos los campos son obligatorios.</p>
+      <div class="field">
+        <label for="register-username">Nombre de usuario</label>
+        <input
+          id="register-username"
+          name="username"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          required
+          maxlength="80"
+          [attr.aria-invalid]="errorFor('username') ? 'true' : null"
+          [attr.aria-describedby]="errorFor('username') ? 'register-username-error' : null"
+        />
+        @if (errorFor('username'); as error) {
+          <p id="register-username-error" class="field-error">{{ error }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="register-email">Correo electrónico</label>
+        <input
+          id="register-email"
+          name="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          inputmode="email"
+          required
+          maxlength="254"
+          [attr.aria-invalid]="errorFor('email') ? 'true' : null"
+          [attr.aria-describedby]="errorFor('email') ? 'register-email-error' : null"
+        />
+        @if (errorFor('email'); as error) {
+          <p id="register-email-error" class="field-error">{{ error }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="register-password">Contraseña</label>
+        <div class="password-field">
+          <input
+            id="register-password"
+            name="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="new-password"
+            required
+            minlength="8"
+            [attr.aria-invalid]="errorFor('password') ? 'true' : null"
+            [attr.aria-describedby]="
+              errorFor('password')
+                ? 'register-password-hint register-password-error'
+                : 'register-password-hint'
+            "
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            aria-controls="register-password"
+            [attr.aria-pressed]="showPassword()"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            (click)="showPassword.set(!showPassword())"
+          >
+            {{ showPassword() ? 'Ocultar' : 'Mostrar' }}
+          </button>
+        </div>
+        <p id="register-password-hint" class="form-hint">
+          Usa al menos 8 caracteres. La contraseña no se guarda.
+        </p>
+        @if (errorFor('password'); as error) {
+          <p id="register-password-error" class="field-error">{{ error }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="register-confirmation">Confirmar contraseña</label>
+        <div class="password-field">
+          <input
+            id="register-confirmation"
+            name="confirmation"
+            [type]="showConfirmation() ? 'text' : 'password'"
+            formControlName="confirmation"
+            autocomplete="new-password"
+            required
+            [attr.aria-invalid]="errorFor('confirmation') ? 'true' : null"
+            [attr.aria-describedby]="
+              errorFor('confirmation') ? 'register-confirmation-error' : null
+            "
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            aria-controls="register-confirmation"
+            [attr.aria-pressed]="showConfirmation()"
+            [attr.aria-label]="
+              showConfirmation()
+                ? 'Ocultar confirmación de contraseña'
+                : 'Mostrar confirmación de contraseña'
+            "
+            (click)="showConfirmation.set(!showConfirmation())"
+          >
+            {{ showConfirmation() ? 'Ocultar' : 'Mostrar' }}
+          </button>
+        </div>
+        @if (errorFor('confirmation'); as error) {
+          <p id="register-confirmation-error" class="field-error">{{ error }}</p>
+        }
+      </div>
+      <button type="submit" class="button button-primary create-account">Crear cuenta</button>
+    </form>
+    @if (notice()) {
+      <div
+        id="registration-notice"
+        class="availability registration-notice"
+        role="status"
+        aria-live="polite"
+        tabindex="-1"
+      >
+        Los campos son válidos. El registro estará disponible cuando habilitemos las cuentas reales.
+        No se creó una cuenta ni se inició sesión. Las contraseñas se vaciaron del formulario.
+      </div>
+    }
+    <p class="login-note">
+      <a routerLink="/login" [queryParams]="{ returnTo: returnDestination() }"
+        >¿Ya tienes cuenta? Inicia sesión</a
+      >
+    </p>
+    <a class="demo-link" routerLink="/login" [queryParams]="{ returnTo: returnDestination() }"
+      >Explorar BirdEx en modo demo</a
+    >
+  </section>
+</main>

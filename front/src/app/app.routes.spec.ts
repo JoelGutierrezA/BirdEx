@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { SESSION_ACCESS } from './features/session/demo-session.service';
+import { SESSION_ACCESS } from './shared/session/demo-session.service';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';

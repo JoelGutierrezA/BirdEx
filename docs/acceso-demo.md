@@ -1,5 +1,11 @@
 # Etapa 6: acceso demo y estructura interna
 
+Esta guía describe la incorporación inicial del acceso demo. Los paths se han
+actualizado tras la etapa 6D; para el registro provisional y la separación actual
+de layouts consulta [paginas-publicas-privadas.md](paginas-publicas-privadas.md).
+El modo administrador añadido posteriormente se documenta en
+[administracion.md](administracion.md).
+
 ## Alcance
 
 BirdEx tiene una pantalla pública de bienvenida y cinco secciones internas:
@@ -106,15 +112,15 @@ Todos los paths siguientes son relativos a `front/src/`, salvo la documentación
 
 Nuevos:
 
-- `app/features/session/demo-session.service.ts`, `demo-session.service.spec.ts`,
+- `app/shared/session/demo-session.service.ts`, `demo-session.service.spec.ts`,
   `demo-session.guards.ts` y `demo-session.guards.spec.ts`.
 - `app/layouts/internal-layout/internal-layout.ts`, `.html` y `.scss`;
   `navigation-context.ts`; y los componentes `sidebar/sidebar.ts`,
   `internal-header/internal-header.ts`, `bottom-navigation/bottom-navigation.ts`
   y `navigation-links/navigation-links.ts` dentro del mismo directorio.
-- `app/pages/login-page/login-page.ts`, `.html` y `.scss`.
-- `app/pages/profile-page/profile-page.ts`, `.html` y `.scss`.
-- `app/pages/home-page/home-page.spec.ts`.
+- `app/features/public/login/login-page.ts`, `.html` y `.scss`.
+- `app/features/private/profile/profile-page.ts`, `.html` y `.scss`.
+- `app/features/private/home/home-page.spec.ts`.
 - `app/shared/components/brand-footer/brand-footer.ts`, `.html` y `.scss`.
 - `app/shared/directives/skip-to-content.ts`.
 - `docs/acceso-demo.md` en la raíz del repositorio.
@@ -124,12 +130,12 @@ Modificados:
 - `app/app.ts`, `.html` y `.scss`: raíz reducida al outlet de rutas.
 - `app/app.routes.ts`, `app/app.routes.spec.ts` y `app/app.spec.ts`:
   estructura pública/interna y pruebas de acceso, menús y salto de teclado.
-- `app/pages/home-page/home-page.ts`, `.html` y `.scss`: nuevo Home personal.
-- `app/features/collection/components/collection-summary/collection-summary.ts`,
+- `app/features/private/home/home-page.ts`, `.html` y `.scss`: nuevo Home personal.
+- `app/features/private/collection/components/collection-summary/collection-summary.ts`,
   `.html` y `.scss`: contador opcional para Home, sin cambios de cálculo.
-- `app/features/collection/pages/collection-page/collection-page.spec.ts`,
-  `app/features/map/pages/map-page/map-page.spec.ts` y
-  `app/features/sightings/pages/sightings-interaction.spec.ts`: fixtures con demo
+- `app/features/private/collection/pages/collection-page/collection-page.spec.ts`,
+  `app/features/private/map/pages/map-page/map-page.spec.ts` y
+  `app/features/private/sightings/pages/sightings-interaction.spec.ts`: fixtures con demo
   activa para conservar los recorridos de negocio existentes.
 - `app/shared/components/icon/icon.ts`: icono de salida.
 - `index.html`: viewport con áreas seguras; `styles.scss`: salto al contenido y

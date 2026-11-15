@@ -41,6 +41,12 @@ descubrimientos y referencias históricas, sin tocar fotografías ni el backend.
 [administracion.md](administracion.md) documenta las rutas, archivos, almacenamiento,
 integración con los servicios existentes, validaciones y límites de la demo.
 
+La etapa 6D organiza las páginas en `features/public/` y `features/private/`, con
+layouts independientes y servicios globales en `shared/`. Añade `/registro` con
+validación local y navegación al login, sin crear cuentas ni guardar o enviar
+contraseñas. [paginas-publicas-privadas.md](paginas-publicas-privadas.md) detalla la
+estructura actual, los traslados, las rutas conservadas y sus verificaciones.
+
 `back/` conserva la arquitectura modular de NestJS: `AppModule` registra el
 controlador y el servicio. `AppController` expone `GET /api/health`, cuyo servicio
 devuelve `{"status":"ok"}`. La respuesta indica disponibilidad del proceso HTTP.

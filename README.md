@@ -20,6 +20,11 @@ gestión local del catálogo, usuarios ficticios, revisión simulada de avistami
 y consulta de las 29 ubicaciones. Los cambios del catálogo se reflejan también
 en BirdEx y conservan las referencias históricas personales.
 
+La etapa 6D separa páginas **públicas** (`/login`, `/registro`) e **internas**,
+con layouts independientes para acceso, observador y administración. Registro
+valida los campos localmente y explica que las cuentas reales aún no están
+disponibles: no crea usuarios, no envía ni persiste datos y no inicia una sesión.
+
 **No hay cuentas ni autenticación real:** la sesión demo solo organiza la navegación
 frontend. Las colecciones, avistamientos y fotos pertenecen al navegador; salir de
 la demo no los elimina. No hay publicaciones ni sincronización. El backend conserva
@@ -43,16 +48,21 @@ BirdEx/
 │   ├── public/
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── features/admin/    # Panel demo, gestión de especies y datos simulados
-│   │   │   ├── features/catalog/  # Modelos, datos, consultas, tarjetas y páginas
-│   │   │   ├── features/collection/ # Álbum, listas, progreso y almacenamiento local
-│   │   │   ├── features/map/      # Mapa, ubicaciones, filtros y geolocalización
-│   │   │   ├── features/sightings/ # Formularios, historial, fotos y persistencia local
-│   │   │   ├── features/session/  # Sesión demo y guards de navegación
-│   │   │   ├── features/settings/ # Preferencias y administración de datos locales
-│   │   │   ├── layouts/          # Layout interno, sidebar, encabezado y barra móvil
-│   │   │   ├── pages/            # Login, Home, perfil y página no encontrada
-│   │   │   └── shared/            # Geografía, imágenes e iconos reutilizables
+│   │   │   ├── features/
+│   │   │   │   ├── public/
+│   │   │   │   │   ├── login/
+│   │   │   │   │   └── register/
+│   │   │   │   └── private/
+│   │   │   │       ├── home/
+│   │   │   │       ├── profile/
+│   │   │   │       ├── catalog/   # Páginas y componentes del catálogo
+│   │   │   │       ├── collection/
+│   │   │   │       ├── map/
+│   │   │   │       ├── sightings/
+│   │   │   │       ├── settings/
+│   │   │   │       └── admin/
+│   │   │   ├── layouts/          # public-layout, internal-layout, admin-layout
+│   │   │   └── shared/           # Catálogo central, sesión, modelos, componentes y estilos
 │   │   ├── index.html
 │   │   ├── main.ts
 │   │   └── styles.scss
@@ -128,12 +138,20 @@ Para administrar, pulsa **Acceder como administrador (demo)** en `/login`.
 Abre `/admin/dashboard` con un layout independiente. **Volver a BirdEx** cambia
 al modo observador; **Cerrar sesión demo** regresa al login sin borrar datos.
 
+El enlace **¿No tienes cuenta? Regístrate** abre `/registro`. Allí puedes validar
+nombre de usuario, correo y dos campos de contraseña; se requieren al menos ocho
+caracteres y coincidencia entre las contraseñas. Al validar se informa que el
+registro real sigue pendiente y se vacían ambas contraseñas. No se crea una cuenta
+ni se entra automáticamente. **¿Ya tienes cuenta? Inicia sesión** regresa al login;
+el acceso demo sigue disponible desde esa pantalla.
+
 ### Rutas del frontend
 
 | Ruta | Contenido |
 | --- | --- |
 | `/` | Redirige a `/login`, `/home` o `/admin/dashboard` según el modo demo |
 | `/login` | Acceso de observador o administrador; una sesión activa lleva a su inicio |
+| `/registro` | Formulario público de registro provisional; una sesión activa lleva a su inicio |
 | `/home` | Resumen personal, cuatro accesos rápidos y últimos avistamientos |
 | `/perfil` | Explorador BirdEx, contadores y colecciones personales |
 | `/configuracion` | Cuenta demo, región predeterminada e información y borrado de datos locales |
@@ -171,6 +189,9 @@ sin la barra inferior de cinco botones:
 Los guards separan modos de navegación: un observador que visita `/admin` vuelve
 a Home y un administrador que visita contenido personal vuelve al dashboard.
 Sin sesión, se conserva el destino interno para entrar en el modo correspondiente.
+Login y Registro comparten `PublicLayout`, sin sidebar ni barra inferior. Pasar
+entre ambas páginas conserva un `returnTo` interno válido. Los nombres público
+y privado describen la organización del frontend; no representan permisos reales.
 
 El estado demo usa únicamente `sessionStorage` (`birdex.demo-session.v1`). Se
 conserva al recargar la pestaña y se elimina al salir; una pestaña nueva independiente
@@ -194,6 +215,8 @@ una revisión solo afecta a esos registros en memoria y se reinicia al recargar.
 No se publican avistamientos personales ni se crean cuentas. Consulta
 [docs/administracion.md](docs/administracion.md) para el inventario, persistencia,
 integración, pruebas y limitaciones.
+La separación de carpetas, los traslados y el registro provisional se detallan en
+[docs/paginas-publicas-privadas.md](docs/paginas-publicas-privadas.md).
 
 **Configuración** guarda la región elegida en una clave independiente:
 `birdex.preferences.v1`. Solo se admiten las 16 regiones de Chile. Al visitar el
@@ -332,3 +355,4 @@ El historial personal y sus archivos locales están en [docs/avistamientos.md](d
 La sesión y la estructura interna están en [docs/acceso-demo.md](docs/acceso-demo.md).
 Las preferencias y la eliminación confirmada están en [docs/configuracion.md](docs/configuracion.md).
 El panel administrativo demo está en [docs/administracion.md](docs/administracion.md).
+La organización pública/privada y Registro están en [docs/paginas-publicas-privadas.md](docs/paginas-publicas-privadas.md).

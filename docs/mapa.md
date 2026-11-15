@@ -15,7 +15,7 @@ evitar reutilizar un worker de otra versión. Los estilos de sus controles se
 incluyen localmente. No se utiliza una biblioteca Angular adicional.
 
 El estilo base es [OpenFreeMap Liberty](https://openfreemap.org/quick_start/),
-configurado en `features/map/map.config.ts`. Se comprobó su funcionamiento real
+configurado en `features/private/map/map.config.ts`. Se comprobó su funcionamiento real
 desde el navegador, incluido el worker local y las fuentes del mapa.
 
 Condiciones revisadas el **15 de noviembre de 2026**:
@@ -41,7 +41,7 @@ de nuevo antes de publicar en producción. No se configura hosting en esta etapa
 ## Organización
 
 ```text
-front/src/app/features/map/
+front/src/app/features/private/map/
 ├── components/
 │   ├── location-search/   # Buscador local accesible y sugerencias
 │   ├── map-canvas/        # Ciclo de vida de MapLibre y marcadores
@@ -209,7 +209,7 @@ el mapa por el proveedor.
 
 ## Archivos principales de esta etapa
 
-Nuevos: `features/map/`, `public/data/chile-regions.geojson`, su licencia y esta guía.
+Nuevos: `features/private/map/`, `public/data/chile-regions.geojson`, su licencia y esta guía.
 
 Modificados: dependencias y lockfile del frontend; `angular.json` para CSS/worker e
 inlining de fuentes; `app.config.ts` para HttpClient; configuración de `/mapa`;
@@ -225,10 +225,10 @@ Detalle de archivos existentes modificados en esta etapa:
 - `front/src/index.html`, `front/src/styles.scss`, `front/src/styles/_tokens.scss`.
 - `front/src/app/app.config.ts`, `app.routes.ts`, `app.routes.spec.ts`,
   `app.html`, `app.scss` y `app.spec.ts`.
-- `front/src/app/pages/home-page/home-page.html` y `home-page.scss`.
-- `front/src/app/features/catalog/components/bird-card/bird-card.scss` y
+- `front/src/app/features/private/home/home-page.html` y `home-page.scss`.
+- `front/src/app/features/private/catalog/components/bird-card/bird-card.scss` y
   `catalog-filters/catalog-filters.scss`.
-- `front/src/app/features/catalog/pages/catalog-page/catalog-page.scss` y
+- `front/src/app/features/private/catalog/pages/catalog-page/catalog-page.scss` y
   `bird-detail-page/bird-detail-page.ts`, `.html` y `.scss`.
 - `front/src/app/shared/components/icon/icon.ts`, `bird-image/bird-image.ts` y
   `photo-credit/photo-credit.ts`.

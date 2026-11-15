@@ -141,13 +141,10 @@ automático ni una recuperación garantizada del contenido dañado.
 Los nuevos archivos administrativos se agrupan en:
 
 ```text
-front/src/app/features/admin/
+front/src/app/features/private/admin/
 ├── admin.routes.ts                 # Rutas diferidas
 ├── admin.routes.spec.ts            # Acceso, modos y navegación
 ├── admin-page.scss                 # Estilos comunes limitados al layout admin
-├── layout/
-│   ├── admin-layout.ts/html/scss    # Sidebar y diálogo móvil
-│   └── admin-navigation.ts          # Enlaces y acciones compartidas
 ├── models/admin-demo.ts
 ├── data/admin-demo.mock.ts
 ├── services/
@@ -166,9 +163,11 @@ front/src/app/features/admin/
     └── locations/admin-locations.ts/html
 ```
 
-También se crean en `features/catalog/`: `models/catalog-overlay.ts`,
-`storage/catalog-storage.ts`, `storage/local-catalog-storage.ts`,
-`services/catalog-store.ts` y `components/catalog-notice/catalog-notice.ts`.
+Desde la etapa 6D, `admin-layout.ts/html/scss` y `admin-navigation.ts` están en
+`layouts/admin-layout/`. En `shared/catalog/` se encuentran `models/catalog-overlay.ts`,
+`storage/catalog-storage.ts`, `storage/local-catalog-storage.ts` y
+`services/catalog-store.ts`. El aviso permanece en
+`features/private/catalog/components/catalog-notice/catalog-notice.ts`.
 
 Los archivos existentes modificados para integrar esta etapa son:
 

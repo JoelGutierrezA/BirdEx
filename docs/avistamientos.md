@@ -104,7 +104,7 @@ manuales previos. Eliminar listas personalizadas mantiene su comportamiento.
 ## Arquitectura
 
 ```text
-front/src/app/features/sightings/
+front/src/app/features/private/sightings/
 ├── models/
 │   ├── sighting.ts                   # Registro personal, ubicación y cambios de foto
 │   └── sighting-validation.ts        # Fechas, coordenadas y recuperación
@@ -242,19 +242,19 @@ con `capture="environment"`; la cámara física queda pendiente de un teléfono 
 ## Archivos existentes modificados
 
 - `front/src/app/app.routes.ts` y `app.routes.spec.ts`: rutas y pruebas de integración.
-- `front/src/app/features/catalog/pages/bird-detail-page/bird-detail-page.ts`,
+- `front/src/app/features/private/catalog/pages/bird-detail-page/bird-detail-page.ts`,
   `.html` y `.scss`: reemplazo del estado provisional por registros personales.
-- `front/src/app/features/collection/services/collection.service.ts`: unión de
+- `front/src/app/features/private/collection/services/collection.service.ts`: unión de
   descubrimientos manuales y avistamientos, sin cambiar el formato persistido.
-- `front/src/app/features/collection/components/discovery-toggle/discovery-toggle.ts`.
-- `front/src/app/features/collection/components/collection-bird-card/collection-bird-card.ts`.
-- `front/src/app/features/collection/pages/collection-page/collection-page.ts` y `.html`.
-- `front/src/app/features/map/components/map-canvas/map-canvas.ts` y `.html`:
+- `front/src/app/features/private/collection/components/discovery-toggle/discovery-toggle.ts`.
+- `front/src/app/features/private/collection/components/collection-bird-card/collection-bird-card.ts`.
+- `front/src/app/features/private/collection/pages/collection-page/collection-page.ts` y `.html`.
+- `front/src/app/features/private/map/components/map-canvas/map-canvas.ts` y `.html`:
   opciones reutilizables de punto seleccionado y mensajes.
 - `front/src/app/shared/components/icon/icon.ts`: icono de cámara.
 - `README.md`, `docs/README.md`, `docs/colecciones.md` y `docs/mapa.md`.
 
-Nuevos: 40 archivos en `features/sightings/` y esta guía. Esta implementación no modifica backend, dependencias,
+Nuevos: 40 archivos en `features/private/sightings/` y esta guía. Esta implementación no modifica backend, dependencias,
 especies mock, paleta, tipografía, logos ni iconos proporcionados. No se hacen
 commit, push ni despliegues y no se comienza la Etapa 6.
 

@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
-import { SESSION_ACCESS } from '../../features/session/demo-session.service';
+import { SESSION_ACCESS } from '../../shared/session/demo-session.service';
 import { BrandFooter } from '../../shared/components/brand-footer/brand-footer';
 import { Sidebar } from './sidebar/sidebar';
 import { BottomNavigation } from './bottom-navigation/bottom-navigation';
 import { InternalHeader } from './internal-header/internal-header';
 import { SkipToContent } from '../../shared/directives/skip-to-content';
-import { CatalogNotice } from '../../features/catalog/components/catalog-notice/catalog-notice';
+import { CatalogNotice } from '../../features/private/catalog/components/catalog-notice/catalog-notice';
 @Component({
   selector: 'app-internal-layout',
   imports: [

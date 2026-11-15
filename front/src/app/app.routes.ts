@@ -1,11 +1,11 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { SESSION_ACCESS } from './features/session/demo-session.service';
+import { SESSION_ACCESS } from './shared/session/demo-session.service';
 import {
   demoGuestOnly,
   requireAdminDemo,
   requireDemoSession,
-} from './features/session/demo-session.guards';
+} from './shared/session/demo-session.guards';
 export const routes: Routes = [
   {
     path: '',
@@ -16,17 +16,30 @@ export const routes: Routes = [
     },
   },
   {
-    path: 'login',
-    title: 'Bienvenido a BirdEx · Demo',
-    canActivate: [demoGuestOnly],
-    loadComponent: () => import('./pages/login-page/login-page').then((m) => m.LoginPage),
+    path: '',
+    canActivateChild: [demoGuestOnly],
+    loadComponent: () =>
+      import('./layouts/public-layout/public-layout').then((m) => m.PublicLayout),
+    children: [
+      {
+        path: 'login',
+        title: 'Bienvenido a BirdEx · Demo',
+        loadComponent: () => import('./features/public/login/login-page').then((m) => m.LoginPage),
+      },
+      {
+        path: 'registro',
+        title: 'Crea tu cuenta · BirdEx',
+        loadComponent: () =>
+          import('./features/public/register/register-page').then((m) => m.RegisterPage),
+      },
+    ],
   },
   {
     path: 'admin',
     canActivate: [requireAdminDemo],
     canActivateChild: [requireAdminDemo],
-    loadComponent: () => import('./features/admin/layout/admin-layout').then((m) => m.AdminLayout),
-    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+    loadComponent: () => import('./layouts/admin-layout/admin-layout').then((m) => m.AdminLayout),
+    loadChildren: () => import('./features/private/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
   {
     path: '',
@@ -39,31 +52,34 @@ export const routes: Routes = [
         path: 'configuracion',
         title: 'Configuración · BirdEx',
         loadComponent: () =>
-          import('./features/settings/pages/settings-page/settings-page').then(
+          import('./features/private/settings/pages/settings-page/settings-page').then(
             (m) => m.SettingsPage,
           ),
       },
       {
         path: 'home',
         title: 'Home · BirdEx',
-        loadComponent: () => import('./pages/home-page/home-page').then((m) => m.HomePage),
+        loadComponent: () => import('./features/private/home/home-page').then((m) => m.HomePage),
       },
       {
         path: 'perfil',
         title: 'Perfil · BirdEx',
-        loadComponent: () => import('./pages/profile-page/profile-page').then((m) => m.ProfilePage),
+        loadComponent: () =>
+          import('./features/private/profile/profile-page').then((m) => m.ProfilePage),
       },
       {
         path: 'aves',
         title: 'Aves de Chile · BirdEx',
         loadComponent: () =>
-          import('./features/catalog/pages/catalog-page/catalog-page').then((m) => m.CatalogPage),
+          import('./features/private/catalog/pages/catalog-page/catalog-page').then(
+            (m) => m.CatalogPage,
+          ),
       },
       {
         path: 'aves/:id',
         title: 'Ficha de especie · BirdEx',
         loadComponent: () =>
-          import('./features/catalog/pages/bird-detail-page/bird-detail-page').then(
+          import('./features/private/catalog/pages/bird-detail-page/bird-detail-page').then(
             (m) => m.BirdDetailPage,
           ),
       },
@@ -71,13 +87,13 @@ export const routes: Routes = [
         path: 'mapa',
         title: 'Explorar mapa · BirdEx',
         loadComponent: () =>
-          import('./features/map/pages/map-page/map-page').then((m) => m.MapPage),
+          import('./features/private/map/pages/map-page/map-page').then((m) => m.MapPage),
       },
       {
         path: 'mi-birdex',
         title: 'Mi BirdEx · BirdEx',
         loadComponent: () =>
-          import('./features/collection/pages/collection-page/collection-page').then(
+          import('./features/private/collection/pages/collection-page/collection-page').then(
             (m) => m.CollectionPage,
           ),
       },
@@ -85,7 +101,7 @@ export const routes: Routes = [
         path: 'avistamientos/nuevo',
         title: 'Registrar avistamiento · BirdEx',
         loadComponent: () =>
-          import('./features/sightings/pages/sighting-editor-page/sighting-editor-page').then(
+          import('./features/private/sightings/pages/sighting-editor-page/sighting-editor-page').then(
             (m) => m.SightingEditorPage,
           ),
       },
@@ -93,7 +109,7 @@ export const routes: Routes = [
         path: 'mis-avistamientos',
         title: 'Mis avistamientos · BirdEx',
         loadComponent: () =>
-          import('./features/sightings/pages/sightings-history-page/sightings-history-page').then(
+          import('./features/private/sightings/pages/sightings-history-page/sightings-history-page').then(
             (m) => m.SightingsHistoryPage,
           ),
       },
@@ -101,7 +117,7 @@ export const routes: Routes = [
         path: 'mis-avistamientos/:id/editar',
         title: 'Editar avistamiento · BirdEx',
         loadComponent: () =>
-          import('./features/sightings/pages/sighting-editor-page/sighting-editor-page').then(
+          import('./features/private/sightings/pages/sighting-editor-page/sighting-editor-page').then(
             (m) => m.SightingEditorPage,
           ),
       },
@@ -109,7 +125,7 @@ export const routes: Routes = [
         path: 'mis-avistamientos/:id',
         title: 'Avistamiento personal · BirdEx',
         loadComponent: () =>
-          import('./features/sightings/pages/sighting-detail-page/sighting-detail-page').then(
+          import('./features/private/sightings/pages/sighting-detail-page/sighting-detail-page').then(
             (m) => m.SightingDetailPage,
           ),
       },
@@ -117,7 +133,7 @@ export const routes: Routes = [
         path: '**',
         title: 'Página no encontrada · BirdEx',
         loadComponent: () =>
-          import('./pages/not-found-page/not-found-page').then((m) => m.NotFoundPage),
+          import('./shared/pages/not-found-page/not-found-page').then((m) => m.NotFoundPage),
       },
     ],
   },
