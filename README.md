@@ -4,11 +4,12 @@ BirdEx es una plataforma web colaborativa para descubrir, registrar y colecciona
 aves, inspirada en una Pokédex. Su enfoque inicial son las aves de Chile, con
 posibilidad de expansión a otros países.
 
-La etapa 3 incorpora un mapa interactivo de Chile, búsqueda local de lugares,
-geolocalización opcional y filtros sobre el catálogo de 12 aves chilenas. Las
-fichas y fotografías existentes se reutilizan. La interfaz utiliza la identidad
-WildDex con Outfit e Inter. El backend conserva su endpoint de salud;
-avistamientos, colecciones, perfiles y autenticación quedan para etapas posteriores.
+La etapa 4 incorpora **Mi BirdEx**: un álbum personal para marcar especies como
+descubiertas y crear colecciones personalizadas, con progreso de Chile y sus 16
+regiones. Se reutilizan el catálogo de 12 aves, sus fichas y fotografías, y el mapa
+interactivo existente. La interfaz utiliza WildDex con Outfit e Inter. El backend
+conserva su endpoint de salud; avistamientos, perfiles y autenticación quedan para
+etapas posteriores. El progreso personal se guarda solo en el navegador actual.
 
 ## Tecnologías
 
@@ -29,6 +30,7 @@ BirdEx/
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── features/catalog/  # Modelos, datos, consultas, tarjetas y páginas
+│   │   │   ├── features/collection/ # Álbum, listas, progreso y almacenamiento local
 │   │   │   ├── features/map/      # Mapa, ubicaciones, filtros y geolocalización
 │   │   │   ├── pages/             # Portada y páginas provisionales
 │   │   │   └── shared/            # Geografía, imágenes e iconos reutilizables
@@ -97,7 +99,7 @@ npm start --prefix front
 ```
 
 Angular estará disponible en **http://localhost:4200**.
-El catálogo y el mapa funcionan de manera independiente: no necesitan iniciar el backend.
+El catálogo, el mapa y el álbum funcionan de manera independiente: no necesitan iniciar el backend.
 
 ### Rutas del frontend
 
@@ -107,7 +109,7 @@ El catálogo y el mapa funcionan de manera independiente: no necesitan iniciar e
 | `/aves` | Catálogo, búsqueda y filtros |
 | `/aves/:id` | Ficha individual, por ejemplo `/aves/chucao` |
 | `/mapa` | Mapa de Chile, búsqueda de lugares, filtros y ubicación opcional |
-| `/mi-birdex` | Pantalla “Próximamente” |
+| `/mi-birdex` | Álbum personal, progreso y colecciones geográficas/personalizadas |
 | Cualquier otra | Página no encontrada |
 
 La búsqueda admite nombre común o científico, tildes y mayúsculas. Los filtros
@@ -128,6 +130,19 @@ Las regiones asociadas son **demostrativas**, no una distribución exhaustiva.
 Las fotografías son recursos locales de Wikimedia Commons, con autor y licencia
 visibles; consulta [sus atribuciones](docs/fotografias.md). No se muestran estados
 de conservación sin una fuente específica. La selección actual los omite.
+
+En **Mi BirdEx** puedes marcar y desmarcar especies sin fotografía ni ubicación,
+filtrar por estado y crear, editar o eliminar listas. Una especie descubierta
+actualiza todas las colecciones que la incluyen, sin duplicar el descubrimiento.
+Eliminar una lista requiere confirmación y conserva el progreso general. Las
+fichas permiten la misma acción y el catálogo refleja el estado.
+
+La persistencia usa `localStorage` (`birdex.collections.v1`), validando los datos
+recuperados y mostrando un aviso si no se puede guardar. Solo se almacenan IDs de
+especies y metadatos de listas; no hay avistamientos, fotos nuevas ni coordenadas.
+No hay sincronización entre dispositivos y borrar los datos del sitio elimina
+el progreso. Los porcentajes se limitan al catálogo demostrativo. Consulta
+[docs/colecciones.md](docs/colecciones.md) para arquitectura y limitaciones.
 
 Para trabajar también con el backend, en otra terminal:
 
@@ -177,6 +192,8 @@ provisionales y recuperación ante fotografías no disponibles. También cubren
 búsqueda de lugares, geometrías regionales, geolocalización y sus errores,
 filtros del mapa y conservación del estado al navegar. Los resultados de la
 etapa 3 y las comprobaciones en navegador se detallan en [docs/mapa.md](docs/mapa.md).
+Las pruebas de colecciones verifican progreso único, listas personalizadas,
+almacenamiento válido/inválido/no disponible y sincronización visual con las fichas.
 
 ## Alcance y despliegue futuro
 
@@ -190,3 +207,4 @@ Los detalles de arquitectura y limitaciones están en [docs/README.md](docs/READ
 y [docs/catalogo.md](docs/catalogo.md). La implementación geográfica, condiciones
 del proveedor, fuentes y limitaciones están en [docs/mapa.md](docs/mapa.md); los
 tokens de color y tipografía, en [docs/identidad-visual.md](docs/identidad-visual.md).
+El álbum y su persistencia provisional están en [docs/colecciones.md](docs/colecciones.md).

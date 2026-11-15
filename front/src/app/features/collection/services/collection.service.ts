@@ -1,0 +1,224 @@
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, catchError, concatMap, forkJoin, of } from 'rxjs';
+import { CatalogService } from '../../catalog/services/catalog.service';
+import { Bird } from '../../catalog/models/bird';
+import { CatalogOptions } from '../../catalog/models/catalog';
+import {
+  COLLECTION_DESCRIPTION_MAX,
+  COLLECTION_NAME_MAX,
+  CollectionDraft,
+  CollectionProgress,
+  CollectionSnapshot,
+  CollectionView,
+  EMPTY_COLLECTION_SNAPSHOT,
+} from '../models/collection';
+import { CollectionStorage } from '../storage/collection-storage';
+import { LocalCollectionStorage } from '../storage/local-collection-storage';
+import { reconcileCatalogIds } from '../storage/collection-validation';
+
+export const COLLECTION_STORAGE = new InjectionToken<CollectionStorage>('CollectionStorage', {
+  providedIn: 'root',
+  factory: () => inject(LocalCollectionStorage),
+});
+
+@Injectable({ providedIn: 'root' })
+export class CollectionService {
+  private readonly catalog = inject(CatalogService);
+  private readonly storage = inject(COLLECTION_STORAGE);
+  private readonly state = signal<CollectionSnapshot>(EMPTY_COLLECTION_SNAPSHOT);
+  private readonly catalogBirds = signal<readonly Bird[]>([]);
+  private readonly catalogOptions = signal<CatalogOptions>({
+    countries: [],
+    regions: [],
+    habitats: [],
+    families: [],
+  });
+  private readonly phase = signal<'loading' | 'ready' | 'error'>('loading');
+  private readonly storageUnavailable = signal(false);
+  private readonly recovered = signal(false);
+  private readonly writes = new Subject<CollectionSnapshot>();
+  readonly birds = this.catalogBirds.asReadonly();
+  readonly options = this.catalogOptions.asReadonly();
+  readonly ready = computed(() => this.phase() === 'ready');
+  readonly loading = computed(() => this.phase() === 'loading');
+  readonly error = computed(() => this.phase() === 'error');
+  readonly personalCollections = computed(() => this.state().collections);
+  readonly discoveredIds = computed<ReadonlySet<string>>(
+    () => new Set(this.state().discoveredBirdIds),
+  );
+  readonly progress = computed(() => this.progressFor(this.birds().map((bird) => bird.id)));
+  readonly storageNotice = computed(() =>
+    this.storageUnavailable()
+      ? 'No pudimos guardar en este navegador. Puedes continuar, pero los cambios pueden perderse al cerrar o recargar.'
+      : this.recovered()
+        ? 'Encontramos datos guardados inválidos. Recuperamos las entradas válidas; revisa tu progreso y tus colecciones.'
+        : '',
+  );
+  readonly collections = computed<readonly CollectionView[]>(() => {
+    const birds = this.birds();
+    const geographic = [
+      {
+        id: 'country:CL',
+        name: 'Chile',
+        kind: 'country' as const,
+        description: 'Todas las especies de Chile disponibles en este catálogo demostrativo.',
+        birdIds: birds
+          .filter((bird) => bird.locations.some((place) => place.countryId === 'CL'))
+          .map((bird) => bird.id),
+      },
+      ...this.options()
+        .regions.filter((region) => region.countryId === 'CL')
+        .map((region) => ({
+          id: `region:${region.id}`,
+          name: region.name,
+          kind: 'region' as const,
+          description: 'Especies asociadas a la región en el catálogo demostrativo.',
+          birdIds: birds
+            .filter((bird) =>
+              bird.locations.some(
+                (place) => place.countryId === region.countryId && place.regionId === region.id,
+              ),
+            )
+            .map((bird) => bird.id),
+        })),
+    ];
+    return [
+      ...geographic,
+      ...this.personalCollections().map((collection) => ({
+        ...collection,
+        id: `custom:${collection.id}`,
+        kind: 'custom' as const,
+      })),
+    ].map((collection) => ({ ...collection, progress: this.progressFor(collection.birdIds) }));
+  });
+
+  constructor() {
+    this.writes
+      .pipe(
+        concatMap((state) => this.storage.save(state).pipe(catchError(() => of(false)))),
+        takeUntilDestroyed(),
+      )
+      .subscribe((saved) => this.storageUnavailable.set(!saved));
+    forkJoin({
+      birds: this.catalog.search(),
+      options: this.catalog.getOptions(),
+      stored: this.storage
+        .load()
+        .pipe(
+          catchError(() => of({ state: EMPTY_COLLECTION_SNAPSHOT, issue: 'unavailable' as const })),
+        ),
+    })
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: ({ birds, options, stored }) => {
+          this.catalogBirds.set(birds);
+          this.catalogOptions.set(options);
+          const state = reconcileCatalogIds(stored.state, new Set(birds.map((bird) => bird.id)));
+          const repaired = JSON.stringify(state) !== JSON.stringify(stored.state);
+          this.state.set(state);
+          this.storageUnavailable.set(stored.issue === 'unavailable');
+          this.recovered.set(stored.issue === 'invalid' || repaired);
+          this.phase.set('ready');
+          if (this.recovered()) this.writes.next(state);
+        },
+        error: () => this.phase.set('error'),
+      });
+  }
+
+  isDiscovered(id: string): boolean {
+    return this.discoveredIds().has(id);
+  }
+
+  setDiscovered(id: string, discovered: boolean): void {
+    if (
+      !this.ready() ||
+      !this.birds().some((bird) => bird.id === id) ||
+      this.isDiscovered(id) === discovered
+    )
+      return;
+    const ids = new Set(this.state().discoveredBirdIds);
+    if (discovered) ids.add(id);
+    else ids.delete(id);
+    this.update({ ...this.state(), discoveredBirdIds: [...ids] });
+  }
+
+  toggleDiscovered(id: string): void {
+    this.setDiscovered(id, !this.isDiscovered(id));
+  }
+
+  createCollection(draft: CollectionDraft): string | null {
+    const clean = this.cleanDraft(draft);
+    if (!clean || !this.ready()) return null;
+    let id: string;
+    do {
+      id =
+        globalThis.crypto?.randomUUID?.() ??
+        `collection-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+    } while (this.personalCollections().some((collection) => collection.id === id));
+    this.update({
+      ...this.state(),
+      collections: [...this.personalCollections(), { id, ...clean }],
+    });
+    return id;
+  }
+
+  updateCollection(id: string, draft: CollectionDraft): boolean {
+    const clean = this.cleanDraft(draft);
+    if (
+      !clean ||
+      !this.ready() ||
+      !this.personalCollections().some((collection) => collection.id === id)
+    )
+      return false;
+    this.update({
+      ...this.state(),
+      collections: this.personalCollections().map((collection) =>
+        collection.id === id ? { id, ...clean } : collection,
+      ),
+    });
+    return true;
+  }
+
+  deleteCollection(id: string): void {
+    if (!this.ready() || !this.personalCollections().some((collection) => collection.id === id))
+      return;
+    this.update({
+      ...this.state(),
+      collections: this.personalCollections().filter((collection) => collection.id !== id),
+    });
+  }
+
+  private progressFor(birdIds: readonly string[]): CollectionProgress {
+    const total = birdIds.length;
+    const discovered = birdIds.filter((id) => this.isDiscovered(id)).length;
+    return {
+      total,
+      discovered,
+      pending: total - discovered,
+      percentage: total ? Math.round((discovered * 100) / total) : 0,
+    };
+  }
+
+  private cleanDraft(draft: CollectionDraft): CollectionDraft | null {
+    const name = draft.name.trim();
+    const description = draft.description.trim();
+    if (
+      !name ||
+      name.length > COLLECTION_NAME_MAX ||
+      description.length > COLLECTION_DESCRIPTION_MAX
+    )
+      return null;
+    const known = new Set(this.birds().map((bird) => bird.id));
+    return {
+      name,
+      description,
+      birdIds: [...new Set(draft.birdIds)].filter((id) => known.has(id)),
+    };
+  }
+
+  private update(state: CollectionSnapshot): void {
+    this.state.set(state);
+    this.writes.next(state);
+  }
+}

@@ -103,10 +103,18 @@ describe('BirdEx navigation and catalog interaction', () => {
     ).toBeTruthy();
   });
 
-  it.each(['/mi-birdex'])('keeps %s as a provisional page', async (path) => {
-    const harness = await RouterTestingHarness.create(path);
-    expect(harness.routeNativeElement!.textContent).toContain('Próximamente');
-    expect(harness.routeNativeElement!.querySelector('a[href="/aves"]')).toBeTruthy();
+  it('opens the personal album at the existing Mi BirdEx route', async () => {
+    const harness = await RouterTestingHarness.create('/mi-birdex');
+    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Mi BirdEx');
+    expect(harness.routeNativeElement!.querySelectorAll('app-collection-bird-card')).toHaveLength(
+      12,
+    );
+    expect(
+      harness.routeNativeElement!.querySelectorAll(
+        '#collection-select optgroup[label="Regiones de Chile"] option',
+      ),
+    ).toHaveLength(16);
+    expect(harness.routeNativeElement!.textContent).toContain('catálogo demostrativo');
   });
 
   it('opens geographic exploration at the existing map route', async () => {

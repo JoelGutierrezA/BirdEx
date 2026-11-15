@@ -1,0 +1,75 @@
+:host {
+  display: block;
+}
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 3rem;
+  margin-top: 2rem;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+.summary h2 {
+  margin: 0.6rem 0;
+}
+.summary-copy > p:last-child {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-secondary);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+.stats div {
+  min-width: 0;
+  text-align: center;
+  border-radius: 9px;
+  padding: 0.6rem 0.25rem;
+  background: var(--color-background);
+}
+dt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+}
+dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-deep-blue);
+  line-height: 1.2;
+}
+dd span {
+  font-size: var(--font-size-subtitle);
+}
+.stats .discovered-stat {
+  background: var(--color-success-soft);
+}
+.discovered-stat dd {
+  color: var(--color-success-text);
+}
+.stats .percentage-stat {
+  background: var(--color-warning-soft);
+}
+@media (max-width: 1050px) {
+  .summary {
+    gap: 1.5rem;
+  }
+}
+@media (max-width: 700px) {
+  .summary {
+    grid-template-columns: 1fr;
+    padding: 1.25rem;
+  }
+  .stats {
+    gap: 0.4rem;
+  }
+  dd {
+    font-size: var(--font-size-h1-mobile);
+  }
+}

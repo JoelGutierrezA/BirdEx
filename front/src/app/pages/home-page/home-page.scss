@@ -133,16 +133,12 @@ h2 {
   align-items: center;
   gap: 0.5rem;
 }
-.card-top > app-icon {
-  width: 1.8rem;
-  height: 1.8rem;
-  color: var(--color-primary);
-}
-.explore-card[href='/mapa'] .card-top > app-icon {
-  color: var(--color-info-text);
-}
-.explore-card[href='/mi-birdex'] .card-top > app-icon {
-  color: var(--color-success-text);
+.section-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 6rem;
+  height: 6rem;
+  object-fit: contain;
 }
 .available-tag {
   border-radius: 3px;
@@ -177,6 +173,10 @@ h3 {
   background: var(--color-primary-soft);
 }
 @media (max-width: 1050px) {
+  .section-icon {
+    width: 4rem;
+    height: 4rem;
+  }
   .home-hero {
     gap: 2rem;
   }
@@ -185,6 +185,10 @@ h3 {
   }
 }
 @media (max-width: 700px) {
+  .section-icon {
+    width: 5rem;
+    height: 5rem;
+  }
   .home-page {
     padding-top: 2rem;
   }

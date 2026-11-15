@@ -1,0 +1,214 @@
+.collection-page {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+.page-heading,
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+h1 {
+  margin: 0.7rem 0 0.5rem;
+}
+.page-heading p:not(.eyebrow) {
+  margin: 0;
+  max-width: 43rem;
+  color: var(--color-text-secondary);
+}
+.local-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-info-soft);
+  color: var(--color-info-text);
+  font-size: var(--font-size-label);
+}
+.album,
+.collections {
+  margin-top: 3rem;
+}
+.section-heading h2 {
+  margin: 0.5rem 0;
+}
+.section-heading .button {
+  gap: 0.6rem;
+}
+.album-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.2rem 0;
+}
+.collection-picker {
+  width: min(100%, 28rem);
+  min-width: 0;
+}
+label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: var(--font-size-label);
+}
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 6px;
+  padding: 0.6rem 0.7rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  font-size: var(--font-size-secondary);
+}
+.status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.status-filters button {
+  min-height: 44px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 6px;
+  padding: 0.55rem 0.8rem;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: var(--font-size-secondary);
+}
+.status-filters button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+.active-collection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  background: var(--color-primary-soft);
+}
+.active-collection > div {
+  flex: 1;
+  min-width: min(100%, 16rem);
+}
+.active-collection h3 {
+  margin: 0;
+}
+.active-collection p {
+  margin: 0.4rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.active-collection app-collection-progress {
+  width: min(100%, 20rem);
+}
+.visible-count,
+.collections-note,
+.local-note {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-secondary);
+}
+.album-grid,
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.album-grid > .empty-state {
+  grid-column: 1 / -1;
+  min-height: 260px;
+}
+.region-collections {
+  margin-top: 1.5rem;
+}
+summary {
+  cursor: pointer;
+  padding: 1rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: 8px;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+summary span {
+  margin-left: 0.8rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-secondary);
+  font-weight: var(--font-weight-regular);
+}
+.personal-heading {
+  margin-top: 1.5rem;
+}
+.custom-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--color-control-border);
+  border-radius: 10px;
+}
+.custom-empty app-icon {
+  color: var(--color-primary);
+}
+.custom-empty p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.local-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 2rem;
+}
+.local-note app-icon {
+  margin-top: 0.2rem;
+  color: var(--color-info-text);
+}
+.operation-message {
+  border-radius: 8px;
+  padding: 1rem;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
+}
+@media (max-width: 1050px) {
+  .album-grid,
+  .collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .album-toolbar {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 700px) {
+  .page-heading,
+  .section-heading {
+    flex-wrap: wrap;
+  }
+  .album-grid,
+  .collection-grid {
+    grid-template-columns: 1fr;
+  }
+  .collection-picker {
+    width: 100%;
+  }
+  .active-collection {
+    padding: 1rem;
+  }
+  .active-collection app-collection-progress {
+    width: 100%;
+  }
+  summary span {
+    display: block;
+    margin: 0.3rem 0 0;
+  }
+}

@@ -8,6 +8,8 @@ import { PhotoCredit } from '../../../../shared/components/photo-credit/photo-cr
 import { Icon } from '../../../../shared/components/icon/icon';
 import { Bird } from '../../models/bird';
 import { CatalogService } from '../../services/catalog.service';
+import { DiscoveryToggle } from '../../../collection/components/discovery-toggle/discovery-toggle';
+import { StorageNotice } from '../../../collection/components/storage-notice/storage-notice';
 
 interface DetailState {
   bird: Bird | undefined;
@@ -17,7 +19,7 @@ interface DetailState {
 
 @Component({
   selector: 'app-bird-detail-page',
-  imports: [RouterLink, BirdImage, PhotoCredit, Icon],
+  imports: [RouterLink, BirdImage, PhotoCredit, Icon, DiscoveryToggle, StorageNotice],
   templateUrl: './bird-detail-page.html',
   styleUrl: './bird-detail-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,8 +47,24 @@ export class BirdDetailPage {
     initialValue: this.route.snapshot.queryParams,
   });
   protected readonly fromMap = computed(() => this.queryParams()['from'] === 'map');
-  protected readonly backRoute = computed(() => (this.fromMap() ? '/mapa' : '/aves'));
-  protected readonly backParams = computed(() => (this.fromMap() ? {} : this.queryParams()));
+  protected readonly fromCollection = computed(() => this.queryParams()['from'] === 'collection');
+  protected readonly backLabel = computed(() =>
+    this.fromMap()
+      ? 'Volver al mapa'
+      : this.fromCollection()
+        ? 'Volver a Mi BirdEx'
+        : 'Volver al catálogo',
+  );
+  protected readonly backRoute = computed(() =>
+    this.fromMap() ? '/mapa' : this.fromCollection() ? '/mi-birdex' : '/aves',
+  );
+  protected readonly backParams = computed(() =>
+    this.fromMap()
+      ? {}
+      : this.fromCollection()
+        ? { collection: this.queryParams()['collection'], status: this.queryParams()['status'] }
+        : this.queryParams(),
+  );
   protected readonly habitats = computed(() =>
     this.options().habitats.filter((habitat) => this.state().bird?.habitatIds.includes(habitat.id)),
   );

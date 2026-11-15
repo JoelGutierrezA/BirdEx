@@ -5,10 +5,11 @@ import { BirdImage } from '../../../../shared/components/bird-image/bird-image';
 import { PhotoCredit } from '../../../../shared/components/photo-credit/photo-credit';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { Bird, Habitat } from '../../models/bird';
+import { DiscoveryStatus } from '../../../collection/components/discovery-status/discovery-status';
 
 @Component({
   selector: 'app-bird-card',
-  imports: [RouterLink, BirdImage, PhotoCredit, Icon],
+  imports: [RouterLink, BirdImage, PhotoCredit, Icon, DiscoveryStatus],
   templateUrl: './bird-card.html',
   styleUrl: './bird-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

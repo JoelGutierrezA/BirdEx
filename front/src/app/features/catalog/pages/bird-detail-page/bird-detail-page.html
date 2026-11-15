@@ -1,6 +1,6 @@
 <div class="container detail-page">
   <a class="back-link" [routerLink]="backRoute()" [queryParams]="backParams()"
-    ><app-icon name="back" /> {{ fromMap() ? 'Volver al mapa' : 'Volver al catálogo' }}</a
+    ><app-icon name="back" /> {{ backLabel() }}</a
   >
 
   @if (state().loading) {
@@ -14,7 +14,7 @@
     <nav class="breadcrumb" aria-label="Ruta de navegación">
       <a routerLink="/">Inicio</a><span aria-hidden="true">/</span
       ><a [routerLink]="backRoute()" [queryParams]="backParams()">{{
-        fromMap() ? 'Explorar mapa' : 'Aves de Chile'
+        fromMap() ? 'Explorar mapa' : fromCollection() ? 'Mi BirdEx' : 'Aves de Chile'
       }}</a
       ><span aria-hidden="true">/</span><span aria-current="page">{{ bird.commonName }}</span>
     </nav>
@@ -43,6 +43,11 @@
           </div>
         </dl>
         <p class="description">{{ bird.description }}</p>
+        <div class="personal-discovery">
+          <app-discovery-toggle [bird]="bird" />
+          <p>Tu estado personal se comparte entre tus colecciones. No crea un avistamiento.</p>
+          <app-collection-storage-notice />
+        </div>
         <h2 class="small-heading">Sus hábitats</h2>
         <div class="tags">
           @for (habitat of habitats(); track habitat.id) {
@@ -90,7 +95,8 @@
         selección.
       </p>
       <a [routerLink]="backRoute()" [queryParams]="backParams()" class="button button-primary"
-        >{{ fromMap() ? 'Volver al mapa' : 'Explorar el catálogo' }} <app-icon name="arrow"
+        >{{ fromMap() || fromCollection() ? backLabel() : 'Explorar el catálogo' }}
+        <app-icon name="arrow"
       /></a>
     </div>
   }

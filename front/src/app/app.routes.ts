@@ -28,13 +28,11 @@ export const routes: Routes = [
   },
   {
     path: 'mi-birdex',
-    title: 'Mi BirdEx · Próximamente · BirdEx',
-    data: {
-      feature: 'Mi BirdEx',
-      message: 'Tu espacio personal de descubrimientos estará disponible en próximas etapas.',
-    },
+    title: 'Mi BirdEx · BirdEx',
     loadComponent: () =>
-      import('./pages/coming-soon-page/coming-soon-page').then((m) => m.ComingSoonPage),
+      import('./features/collection/pages/collection-page/collection-page').then(
+        (m) => m.CollectionPage,
+      ),
   },
   {
     path: '**',

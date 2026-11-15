@@ -1,0 +1,27 @@
+<section class="summary" aria-labelledby="summary-title">
+  <div class="summary-copy">
+    <p class="eyebrow">Un descubrimiento a la vez</p>
+    <h2 id="summary-title">Tu progreso en Chile</h2>
+    <p>
+      Los porcentajes corresponden a las {{ progress().total }} especies del catálogo demostrativo,
+      no al total real de aves de Chile.
+    </p>
+  </div>
+  <div class="summary-progress">
+    <dl class="stats" aria-live="polite" aria-atomic="true">
+      <div class="discovered-stat">
+        <dt>Descubiertas</dt>
+        <dd data-testid="discovered-total">{{ progress().discovered }}</dd>
+      </div>
+      <div>
+        <dt>Pendientes</dt>
+        <dd data-testid="pending-total">{{ progress().pending }}</dd>
+      </div>
+      <div class="percentage-stat">
+        <dt>Progreso</dt>
+        <dd data-testid="overall-percentage">{{ progress().percentage }}<span> %</span></dd>
+      </div>
+    </dl>
+    <app-collection-progress [progress]="progress()" label="Progreso general de Chile" />
+  </div>
+</section>

@@ -1,0 +1,68 @@
+<dialog
+  #dialog
+  aria-labelledby="collection-form-title"
+  aria-describedby="collection-form-hint"
+  (cancel)="dismiss($event)"
+>
+  <form ngNativeValidate (submit)="submit($event)">
+    <div class="dialog-heading">
+      <h2 id="collection-form-title">
+        {{ collection() ? 'Editar colección' : 'Nueva colección' }}
+      </h2>
+      <button type="button" class="close-button" aria-label="Cerrar formulario" (click)="dismiss()">
+        <app-icon name="close" />
+      </button>
+    </div>
+    <p id="collection-form-hint">Elige las aves de tu lista. Puedes cambiarla cuando quieras.</p>
+    <label for="collection-name">Nombre de la colección <span>(obligatorio)</span></label>
+    <input
+      id="collection-name"
+      name="name"
+      type="text"
+      required
+      autofocus
+      [maxlength]="nameMax"
+      [attr.aria-invalid]="error() && !name().trim() ? 'true' : null"
+      [attr.aria-describedby]="error() ? 'collection-form-error' : null"
+      [ngModel]="name()"
+      (ngModelChange)="name.set($event)"
+    />
+    <label for="collection-description">Descripción <span>(opcional)</span></label>
+    <textarea
+      id="collection-description"
+      name="description"
+      rows="3"
+      [maxlength]="descriptionMax"
+      [ngModel]="description()"
+      (ngModelChange)="description.set($event)"
+    ></textarea>
+    <fieldset>
+      <legend>Especies de la colección · {{ selectedIds().size }} seleccionadas</legend>
+      <div class="species-options">
+        @for (bird of birds(); track bird.id) {
+          <label class="species-option">
+            <input
+              type="checkbox"
+              [value]="bird.id"
+              [checked]="selectedIds().has(bird.id)"
+              (change)="toggleBird(bird.id)"
+            />
+            <span
+              >{{ bird.commonName }}<i>{{ bird.scientificName }}</i></span
+            >
+          </label>
+        }
+      </div>
+    </fieldset>
+    <p class="empty-hint">También puedes guardar una lista vacía y agregar especies después.</p>
+    @if (error()) {
+      <p id="collection-form-error" role="alert">{{ error() }}</p>
+    }
+    <div class="form-actions">
+      <button type="button" class="cancel-button" (click)="dismiss()">Cancelar</button>
+      <button type="submit" class="button button-primary">
+        Guardar colección <app-icon name="check" />
+      </button>
+    </div>
+  </form>
+</dialog>

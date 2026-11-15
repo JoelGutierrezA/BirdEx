@@ -12,6 +12,11 @@ opcional, filtros y navegación a fichas conservando el estado en memoria.
 OpenFreeMap y validaciones. Los tokens WildDex y el sistema global Outfit + Inter
 se documentan en [identidad-visual.md](identidad-visual.md).
 
+La etapa 4 incorpora `/mi-birdex`, descubrimientos personales, colecciones de
+Chile y sus 16 regiones, y listas personalizadas. La arquitectura, la persistencia
+provisional en `localStorage` y sus validaciones se describen en
+[colecciones.md](colecciones.md). No se crean registros de avistamientos.
+
 `back/` conserva la arquitectura modular de NestJS: `AppModule` registra el
 controlador y el servicio. `AppController` expone `GET /api/health`, cuyo servicio
 devuelve `{"status":"ok"}`. La respuesta indica disponibilidad del proceso HTTP.
@@ -27,5 +32,5 @@ extensión `.js` para que el código compilado pueda ejecutarse con Node.js.
 Cada aplicación mantiene sus propias dependencias y lockfile. Los comandos de
 instalación, desarrollo y validación se documentan en el [README principal](../README.md).
 
-Autenticación, avistamientos, colecciones persistentes y
+Autenticación, avistamientos, persistencia en servidor y
 configuración de hosting quedan fuera de esta etapa.
