@@ -10,6 +10,7 @@ import { Bird } from '../../../../../shared/catalog/models/bird';
 import { CatalogService } from '../../../../../shared/catalog/services/catalog.service';
 import { DiscoveryToggle } from '../../../collection/components/discovery-toggle/discovery-toggle';
 import { StorageNotice } from '../../../collection/components/storage-notice/storage-notice';
+import { SpeciesSightings } from '../../../community/components/species-sightings/species-sightings';
 import { SightingSummary } from '../../../sightings/components/sighting-summary/sighting-summary';
 
 interface DetailState {
@@ -28,6 +29,7 @@ interface DetailState {
     DiscoveryToggle,
     StorageNotice,
     SightingSummary,
+    SpeciesSightings,
   ],
   templateUrl: './bird-detail-page.html',
   styleUrl: './bird-detail-page.scss',

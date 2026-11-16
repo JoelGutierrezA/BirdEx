@@ -1,6 +1,22 @@
-<article>
+<article [class.selected]="selected()">
   <div class="photo"><app-bird-image [photo]="photo()" [name]="sighting().bird.commonName" /></div>
   <div class="card-copy">
+    @if (selectable()) {
+      <button
+        type="button"
+        class="select-sighting"
+        [attr.aria-pressed]="selected()"
+        [attr.aria-label]="
+          (selected() ? 'Avistamiento seleccionado: ' : 'Seleccionar avistamiento: ') +
+          sighting().observer.name +
+          ', ' +
+          dateLabel(sighting().observedOn)
+        "
+        (click)="selectSighting.emit()"
+      >
+        {{ selected() ? 'Seleccionado' : 'Seleccionar avistamiento' }}
+      </button>
+    }
     <span class="demo-label">Avistamiento de demostración</span>
     <h3>
       <a [routerLink]="['/aves', sighting().bird.id]">{{ sighting().bird.commonName }}</a>
@@ -20,7 +36,16 @@
         {{ location.longitude.toFixed(2) }}. Área de 0,1°; no es una posición exacta.
       </p>
     } @else {
-      <p class="location">Ubicación pública oculta para proteger el lugar del encuentro.</p>
+      <p class="location">
+        {{
+          explorer()
+            ? 'Ubicación protegida'
+            : 'Ubicación pública oculta para proteger el lugar del encuentro.'
+        }}
+      </p>
+    }
+    @if (explorer() && sighting().sharedComment) {
+      <p>{{ sighting().sharedComment }}</p>
     }
     @if (photo()) {
       <div class="photo-credit">

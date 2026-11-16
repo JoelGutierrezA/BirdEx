@@ -1,6 +1,17 @@
 import { Injectable, Injector, inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { combineLatest, map, Observable, catchError, of } from 'rxjs';
+import {
+  combineLatest,
+  map,
+  Observable,
+  catchError,
+  of,
+  forkJoin,
+  switchMap,
+  shareReplay,
+} from 'rxjs';
+import { ExplorationService } from '../../map/services/exploration.service';
+import { ExplorerData } from '../models/community-explorer';
 import { CatalogService } from '../../../../shared/catalog/services/catalog.service';
 import { DEMO_OBSERVER_NAME } from '../../../../shared/session/demo-session.service';
 import { PreferencesService } from '../../settings/services/preferences.service';
@@ -98,6 +109,64 @@ export class CommunityService {
   }
   /** Solo mocks autorizados; el historial personal nunca forma parte de esta consulta. */
   latestSightings(): Observable<CommunityFeed> {
+    return this.publicSightings().pipe(
+      map((feed) =>
+        feed.state === 'ready' ? { ...feed, sightings: feed.sightings.slice(0, 5) } : feed,
+      ),
+    );
+  }
+
+  speciesSightings(speciesId: string): Observable<CommunityFeed> {
+    return this.publicSightings().pipe(
+      map((feed) =>
+        feed.state === 'ready'
+          ? { ...feed, sightings: feed.sightings.filter((record) => record.bird.id === speciesId) }
+          : feed,
+      ),
+    );
+  }
+
+  private explorerCache?: Observable<ExplorerData>;
+  explorerData(): Observable<ExplorerData> {
+    return (this.explorerCache ??= this.publicSightings().pipe(
+      switchMap((feed) => {
+        if (feed.state !== 'ready') return of({ state: 'unavailable' as const });
+        if (!feed.sightings.length)
+          return of({ state: 'ready' as const, sightings: [], geographyIssue: false });
+        const geography = this.injector.get(ExplorationService);
+        return forkJoin(
+          feed.sightings.map((sighting) =>
+            sighting.location
+              ? geography
+                  .findRegionAt([sighting.location.longitude, sighting.location.latitude])
+                  .pipe(
+                    map((region) => ({
+                      record: {
+                        ...sighting,
+                        publicRegionId: region?.countryId === 'CL' ? region.regionId : null,
+                      },
+                      failed: false,
+                    })),
+                    catchError(() =>
+                      of({ record: { ...sighting, publicRegionId: null }, failed: true }),
+                    ),
+                  )
+              : of({ record: { ...sighting, publicRegionId: null }, failed: false }),
+          ),
+        ).pipe(
+          map((results) => ({
+            state: 'ready' as const,
+            sightings: results.map((result) => result.record),
+            geographyIssue: results.some((result) => result.failed),
+          })),
+        );
+      }),
+      catchError(() => of({ state: 'unavailable' as const })),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    ));
+  }
+
+  private publicSightings(): Observable<CommunityFeed> {
     return combineLatest([this.source.observers(), this.catalog.search()]).pipe(
       map(([observers, birds]) => {
         const sightings: CommunityFeedSighting[] = observers.flatMap((observer) => {
@@ -114,7 +183,7 @@ export class CommunityService {
             a.observer.id.localeCompare(b.observer.id) ||
             a.id.localeCompare(b.id),
         );
-        return { state: 'ready' as const, sightings: sightings.slice(0, 5) };
+        return { state: 'ready' as const, sightings };
       }),
       catchError(() => of({ state: 'unavailable' as const })),
     );

@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, firstValueFrom, of, throwError } from 'rxjs';
+import { ExplorationService } from '../../map/services/exploration.service';
 import { BIRDS } from '../../../../shared/catalog/data/birds.mock';
 import { CatalogService } from '../../../../shared/catalog/services/catalog.service';
 import { PreferencesService } from '../../settings/services/preferences.service';
@@ -115,11 +116,77 @@ describe('Community service queries and local preview', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: CommunitySource, useValue: { observers: () => observers.asObservable() } },
+        {
+          provide: ExplorationService,
+          useValue: { findRegionAt: vi.fn(() => of({ countryId: 'CL', regionId: 'CL-RM' })) },
+        },
         { provide: CatalogService, useValue: { search: () => catalog.asObservable() } },
         { provide: SightingsService, useValue: { records, loading, issue } },
         { provide: PreferencesService, useValue: { profileVisibility: visibility } },
       ],
     });
+  });
+  it('queries only eligible sightings of a species, ordered by observation date', async () => {
+    const service = TestBed.inject(CommunityService);
+    const feed = await firstValueFrom(service.speciesSightings('chucao'));
+    if (feed.state !== 'ready') throw new Error('Expected ready');
+    expect(feed.sightings.map((record) => record.id)).toEqual(['brisa-2', 'brisa-1']);
+    expect(feed.sightings[0].location).toBeNull();
+    expect(JSON.stringify(feed)).not.toContain('reserva-1');
+    expect(JSON.stringify(feed)).not.toContain('-33.45678');
+    expect(await firstValueFrom(service.speciesSightings('unknown'))).toEqual({
+      state: 'ready',
+      sightings: [],
+    });
+    catalog.next(BIRDS.filter((bird) => bird.id !== 'chucao'));
+    expect(await firstValueFrom(service.speciesSightings('chucao'))).toEqual({
+      state: 'ready',
+      sightings: [],
+    });
+  });
+  it('derives explorer regions only from public coordinates and retains protected locations without a region', async () => {
+    const geo = TestBed.inject(ExplorationService);
+    const result = await firstValueFrom(TestBed.inject(CommunityService).explorerData());
+    if (result.state !== 'ready') throw new Error('Expected ready');
+    expect(result.sightings).toHaveLength(5);
+    expect(result.sightings.find((record) => record.id === 'brisa-2')!.publicRegionId).toBeNull();
+    expect(result.sightings.find((record) => record.id === 'brisa-1')!.publicRegionId).toBe(
+      'CL-RM',
+    );
+    expect(geo.findRegionAt).toHaveBeenCalledTimes(3);
+    for (const [point] of vi.mocked(geo.findRegionAt).mock.calls) {
+      expect(point[0]).not.toBe(-70.65432);
+      expect(point[1]).not.toBe(-33.45678);
+    }
+    expect(JSON.stringify(result)).not.toContain('brisa-privado');
+    expect(JSON.stringify(result)).not.toContain('reserva-1');
+  });
+  it('does not apply the Home limit to explorer records', async () => {
+    const observer = MOCK_OBSERVERS[0];
+    observers.next([
+      {
+        ...observer,
+        sightings: Array.from({ length: 12 }, (_, i) => ({
+          ...observer.sightings[0],
+          id: 'test-' + i,
+        })),
+      },
+    ]);
+    const service = TestBed.inject(CommunityService);
+    const explorer = await firstValueFrom(service.explorerData());
+    expect(explorer.state === 'ready' && explorer.sightings.length).toBe(12);
+    const latest = await firstValueFrom(service.latestSightings());
+    expect(latest.state === 'ready' && latest.sightings.length).toBe(5);
+  });
+  it('handles failed geography without consulting private locations or hiding all other results', async () => {
+    vi.mocked(TestBed.inject(ExplorationService).findRegionAt).mockReturnValue(
+      throwError(() => new Error('failed')),
+    );
+    const result = await firstValueFrom(TestBed.inject(CommunityService).explorerData());
+    if (result.state !== 'ready') throw new Error('Expected ready');
+    expect(result.geographyIssue).toBe(true);
+    expect(result.sightings.every((record) => record.publicRegionId === null)).toBe(true);
+    expect(result.sightings).toHaveLength(5);
   });
   it('returns the five latest eligible mock records globally, without personal data or exact coordinates', async () => {
     const service = TestBed.inject(CommunityService);

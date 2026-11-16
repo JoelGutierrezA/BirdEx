@@ -76,6 +76,7 @@
       </section>
       <app-sighting-summary [birdId]="bird.id" [allowNew]="catalog.isVisible(bird.id)" />
     </div>
+    <app-species-sightings [speciesId]="bird.id" />
   } @else {
     <div class="empty-state" data-testid="species-not-found">
       <app-icon name="feather" />

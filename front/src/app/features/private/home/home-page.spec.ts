@@ -123,8 +123,8 @@ describe('Personal Home and demo profile', () => {
       'APP-COMMUNITY-LATEST',
       'SECTION',
     ]);
-    expect(fixture.nativeElement.querySelector('.community-latest button')?.disabled).toBe(true);
-    expect(fixture.nativeElement.querySelector('a[href="/comunidad/avistamientos"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.community-latest button')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/comunidad/avistamientos"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="sightings-total"]').textContent).toBe(
       '0',
     );

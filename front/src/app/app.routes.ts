@@ -49,6 +49,14 @@ export const routes: Routes = [
       import('./layouts/internal-layout/internal-layout').then((m) => m.InternalLayout),
     children: [
       {
+        path: 'comunidad/avistamientos',
+        title: 'Avistamientos comunitarios · BirdEx',
+        loadComponent: () =>
+          import('./features/private/community/pages/community-explorer-page/community-explorer-page').then(
+            (m) => m.CommunityExplorerPage,
+          ),
+      },
+      {
         path: 'configuracion',
         title: 'Configuración · BirdEx',
         loadComponent: () =>

@@ -65,3 +65,26 @@ small {
   line-height: 1.6;
   margin-bottom: 0.35rem;
 }
+
+article.selected {
+  border: 2px solid var(--color-primary);
+}
+.select-sighting {
+  min-height: 44px;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.select-sighting[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: white;
+}
+.select-sighting:focus-visible {
+  outline: 3px solid #20b8b0;
+  outline-offset: 3px;
+}

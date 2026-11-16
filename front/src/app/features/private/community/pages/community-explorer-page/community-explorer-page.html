@@ -1,0 +1,155 @@
+<div class="container explorer-page">
+  <a routerLink="/home" class="back-link">Volver al Home</a>
+  <header>
+    <p class="eyebrow">Registro comunitario</p>
+    <h1>Avistamientos de la comunidad</h1>
+    <p>
+      Explora aves y encuentros compartidos por observadores ficticios. Todos los registros, fechas
+      y ubicaciones son de demostración.
+    </p>
+  </header>
+  <form class="filters" aria-label="Filtrar avistamientos" (submit)="$event.preventDefault()">
+    <div class="field search-field">
+      <label for="community-search">Nombre común o científico</label
+      ><input
+        id="community-search"
+        name="query"
+        type="search"
+        [ngModel]="filters().query"
+        (ngModelChange)="update({ query: $event })"
+      />
+    </div>
+    <div class="field">
+      <label for="community-species">Especie</label
+      ><select
+        id="community-species"
+        name="species"
+        [ngModel]="filters().speciesId"
+        (ngModelChange)="update({ speciesId: $event })"
+      >
+        <option value="">Todas las especies</option>
+        @for (bird of species(); track bird.id) {
+          <option [value]="bird.id">{{ bird.commonName }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="community-region">Región de Chile</label
+      ><select
+        id="community-region"
+        name="region"
+        [ngModel]="filters().regionId"
+        (ngModelChange)="update({ regionId: $event })"
+        aria-describedby="region-hint"
+      >
+        <option value="">Todas las ubicaciones</option>
+        @for (region of regions; track region.id) {
+          <option [value]="region.id">{{ region.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="community-from">Desde</label
+      ><input
+        id="community-from"
+        name="from"
+        type="date"
+        [ngModel]="filters().from"
+        (ngModelChange)="update({ from: $event })"
+        [attr.aria-invalid]="invalidDates()"
+        aria-describedby="date-hint"
+      />
+    </div>
+    <div class="field">
+      <label for="community-to">Hasta</label
+      ><input
+        id="community-to"
+        name="to"
+        type="date"
+        [ngModel]="filters().to"
+        (ngModelChange)="update({ to: $event })"
+        [attr.aria-invalid]="invalidDates()"
+        aria-describedby="date-hint"
+      />
+    </div>
+    <div class="field">
+      <label for="community-order">Ordenar</label
+      ><select
+        id="community-order"
+        name="order"
+        [ngModel]="filters().order"
+        (ngModelChange)="update({ order: $event })"
+      >
+        <option value="newest">Más recientes</option>
+        <option value="oldest">Más antiguos</option>
+      </select>
+    </div>
+    <button type="button" class="clear-button" (click)="clear()">Limpiar filtros</button>
+    <p id="region-hint" class="filter-hint">
+      La región se estima únicamente desde la ubicación pública aproximada. Las ubicaciones
+      protegidas solo aparecen al elegir «Todas las ubicaciones».
+    </p>
+    <p id="date-hint" class="filter-hint">Las fechas inicial y final se incluyen en la búsqueda.</p>
+    @if (invalidDates()) {
+      <p role="alert" class="filter-hint">
+        La fecha inicial debe ser anterior o igual a la fecha final.
+      </p>
+    }
+  </form>
+  @let current = data();
+  @switch (current.state) {
+    @case ('loading') {
+      <p role="status" class="state-message">Cargando avistamientos públicos…</p>
+    }
+    @case ('unavailable') {
+      <p role="status" class="state-message">
+        No pudimos consultar los avistamientos. Vuelve al Home e inténtalo de nuevo.
+      </p>
+    }
+    @case ('ready') {
+      @if (current.geographyIssue) {
+        <p role="status">
+          No pudimos identificar algunas regiones. Puedes consultar los registros sin filtro
+          regional; no utilizamos ubicaciones privadas como alternativa.
+        </p>
+      }
+      <p role="status" aria-live="polite" aria-atomic="true">
+        {{ results().total }}
+        {{ results().total === 1 ? 'avistamiento encontrado' : 'avistamientos encontrados' }}
+      </p>
+      <div class="results-grid">
+        @for (record of results().sightings; track record.observer.id + ':' + record.id) {
+          <app-community-sighting-card [sighting]="record" [explorer]="true" />
+        } @empty {
+          <div class="state-message empty-results">
+            @if (!records().length) {
+              <h2>Aún no hay avistamientos públicos</h2>
+              <p>
+                Solo aparecerán registros que respeten la privacidad del observador y de la especie.
+              </p>
+            } @else {
+              <h2>No hay coincidencias</h2>
+              <p>
+                Prueba otra búsqueda o limpia los filtros para ver todos los registros disponibles.
+              </p>
+            }
+          </div>
+        }
+      </div>
+      @if (results().total) {
+        <nav class="pagination" aria-label="Páginas de avistamientos">
+          <button type="button" (click)="changePage(-1)" [disabled]="results().page === 1">
+            Anterior</button
+          ><span aria-live="polite">Página {{ results().page }} de {{ results().pages }}</span
+          ><button
+            type="button"
+            (click)="changePage(1)"
+            [disabled]="results().page === results().pages"
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    }
+  }
+</div>

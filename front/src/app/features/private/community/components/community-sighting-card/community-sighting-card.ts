@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BirdImage } from '../../../../../shared/components/bird-image/bird-image';
 import { PhotoCredit } from '../../../../../shared/components/photo-credit/photo-credit';
@@ -13,6 +13,10 @@ import { CommunityFeedSighting } from '../../models/community';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommunitySightingCard {
+  readonly selectable = input(false);
+  readonly selected = input(false);
+  readonly selectSighting = output<void>();
+  readonly explorer = input(false);
   readonly sighting = input.required<CommunityFeedSighting>();
   protected readonly photo = computed(
     () => this.sighting().referencePhoto ?? this.sighting().bird.photo,

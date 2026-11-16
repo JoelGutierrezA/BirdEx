@@ -10,7 +10,7 @@ export const INTERNAL_SECTIONS = [
     label: 'Home',
     mobileLabel: 'Home',
     image: 'assets/Iconos/Icono%20Home.png',
-    prefixes: ['/home'],
+    prefixes: ['/home', '/comunidad'],
   },
   {
     id: 'collection',

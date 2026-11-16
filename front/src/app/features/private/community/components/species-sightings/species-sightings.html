@@ -1,0 +1,57 @@
+<section class="species-sightings" aria-labelledby="species-sightings-title">
+  <header>
+    <h2 id="species-sightings-title">Últimos avistamientos</h2>
+    <p>
+      Registros públicos de esta especie. Los observadores, fechas y ubicaciones actuales son
+      ficticios; no son observaciones reales verificadas. La distribución potencial de la especie se
+      muestra por separado arriba.
+    </p>
+  </header>
+  @let current = feed();
+  @switch (current.state) {
+    @case ('loading') {
+      <p role="status">Cargando avistamientos de esta especie…</p>
+    }
+    @case ('unavailable') {
+      <p role="status">
+        No pudimos consultar los avistamientos comunitarios. La información de la especie y tus
+        registros personales siguen disponibles.
+      </p>
+    }
+    @case ('ready') {
+      @if (current.sightings.length) {
+        <div class="sightings-layout">
+          <div class="sighting-list" role="group" aria-label="Seleccionar avistamiento comunitario">
+            @for (record of current.sightings; track key(record)) {
+              <app-community-sighting-card
+                [sighting]="record"
+                [explorer]="true"
+                [selectable]="true"
+                [selected]="selected() !== null && key(selected()!) === key(record)"
+                (selectSighting)="select(record)"
+              />
+            }
+          </div>
+          <div class="map-panel">
+            <h3>Ubicación del encuentro seleccionado</h3>
+            <app-public-sighting-map [record]="selected()" />
+          </div>
+        </div>
+      } @else {
+        <div class="empty-sightings">
+          <h3>Aún no hay avistamientos públicos de esta especie</h3>
+          <p>
+            Solo se muestran registros autorizados de especies disponibles. Tus avistamientos
+            personales se mantienen separados.
+          </p>
+        </div>
+      }
+    }
+  }
+  <a
+    class="more-sightings"
+    routerLink="/comunidad/avistamientos"
+    [queryParams]="{ especie: speciesId() }"
+    >Ver más avistamientos de esta especie</a
+  >
+</section>
