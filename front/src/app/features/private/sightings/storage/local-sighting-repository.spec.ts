@@ -62,7 +62,8 @@ describe('Local sighting persistence and photo consistency', () => {
     expect(snapshot().sightings[0]).toEqual({
       ...draft,
       id: saved.id,
-      visibility: 'personal',
+      visibility: 'private',
+      publicLocationMode: 'approximate',
       revision: 1,
       photoId: null,
     });
@@ -71,6 +72,44 @@ describe('Local sighting persistence and photo consistency', () => {
     expect((await repository.load()).sightings).toHaveLength(1);
   });
 
+  it('persists visibility edits without losing original coordinates or photographs', async () => {
+    const repository = TestBed.inject(LocalSightingRepository);
+    const location = { latitude: -33.4567, longitude: -70.6543, name: 'Local' };
+    const created = await repository.save(
+      { ...draft, location },
+      { kind: 'replace', blob: blob() },
+    );
+    const original = created.sightings[0];
+    expect(original.visibility).toBe('private');
+    await expect(
+      repository.save({ ...draft, visibility: 'public' }, { kind: 'keep' }, created.id, 1),
+    ).rejects.toThrow('ubicación');
+    await repository.save(
+      { ...draft, location, visibility: 'public', publicLocationMode: 'hidden' },
+      { kind: 'keep' },
+      created.id,
+      1,
+    );
+    const restored = (await repository.load()).sightings[0];
+    expect(restored).toMatchObject({
+      location,
+      visibility: 'public',
+      publicLocationMode: 'hidden',
+      photoId: original.photoId,
+    });
+    expect(await repository.getPhoto(original.photoId!)).toBeTruthy();
+    await repository.save(
+      { ...restored, visibility: 'private' },
+      { kind: 'keep' },
+      restored.id,
+      restored.revision,
+    );
+    expect((await repository.load()).sightings[0]).toMatchObject({
+      visibility: 'private',
+      location,
+      photoId: original.photoId,
+    });
+  });
   it('stores, reads, replaces and removes photos, keeping a stable record ID', async () => {
     const repository = TestBed.inject(LocalSightingRepository);
     const photo = blob();
@@ -213,7 +252,7 @@ describe('Local sighting persistence and photo consistency', () => {
               ...draft,
               id: 's1',
               revision: 1,
-              visibility: 'personal',
+              visibility: 'private',
               photoId: null,
               comments: 'x'.repeat(MAX_METADATA_BYTES),
             },

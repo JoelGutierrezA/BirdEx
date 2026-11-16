@@ -32,6 +32,8 @@ describe('Personal sighting validation', () => {
     expect(validateSightingDraft(draft, new Set(['chucao']))).toEqual({
       ...draft,
       comments: 'Observación',
+      visibility: 'private',
+      publicLocationMode: 'approximate',
     });
     expect(parseLocation(null)).toBeNull();
     expect(parseLocation({ latitude: '48,8566', longitude: '2.3522', name: ' París ' })).toEqual({

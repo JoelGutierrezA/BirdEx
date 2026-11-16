@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import {
+  PreferencesService,
+  PREFERENCES_STORAGE,
+} from '../../settings/services/preferences.service';
+import { DEFAULT_PREFERENCES } from '../../settings/models/preferences';
+import {
   COLLECTION_STORAGE,
   CollectionService,
 } from '../../collection/services/collection.service';
@@ -38,7 +43,7 @@ describe('Sightings and existing collection integration', () => {
           id: id ?? `s${++nextId}`,
           revision: (current?.revision ?? 0) + 1,
           photoId: null,
-          visibility: 'personal',
+          visibility: input.visibility ?? 'private',
         };
         records = current
           ? records.map((entry) => (entry.id === id ? record : entry))
@@ -84,6 +89,34 @@ describe('Sightings and existing collection integration', () => {
     });
   });
 
+  it('recomputes safe community candidates without changing sightings or collections', async () => {
+    TestBed.overrideProvider(PREFERENCES_STORAGE, {
+      useValue: {
+        load: () => ({ preferences: DEFAULT_PREFERENCES, issue: null }),
+        save: () => true,
+      },
+    });
+    const service = TestBed.inject(SightingsService);
+    const preferences = TestBed.inject(PreferencesService);
+    await service.ready;
+    await service.save(
+      {
+        ...draft,
+        visibility: 'public',
+        location: { latitude: -33.4567, longitude: -70.6543, name: 'Privado' },
+      },
+      { kind: 'keep' },
+    );
+    const original = structuredClone(service.records());
+    expect(service.communityCandidates()).toHaveLength(0);
+    preferences.setProfileVisibility('public');
+    expect(service.communityCandidates()).toHaveLength(1);
+    expect(service.communityCandidates()[0]).not.toHaveProperty('comments');
+    preferences.setProfileVisibility('private');
+    expect(service.communityCandidates()).toHaveLength(0);
+    expect(service.records()).toEqual(original);
+    expect(collectionStorage.save).not.toHaveBeenCalled();
+  });
   it('automatically discovers once for multiple records without migrating or overwriting legacy collections', async () => {
     const sightings = TestBed.inject(SightingsService);
     await sightings.ready;

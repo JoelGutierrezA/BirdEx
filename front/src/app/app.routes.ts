@@ -68,6 +68,23 @@ export const routes: Routes = [
           import('./features/private/profile/profile-page').then((m) => m.ProfilePage),
       },
       {
+        path: 'perfil/vista-publica',
+        title: 'Vista previa pública · BirdEx',
+        data: { preview: true },
+        loadComponent: () =>
+          import('./features/private/community/pages/observer-page/observer-page').then(
+            (m) => m.ObserverPage,
+          ),
+      },
+      {
+        path: 'observadores/:id',
+        title: 'Observador · BirdEx',
+        loadComponent: () =>
+          import('./features/private/community/pages/observer-page/observer-page').then(
+            (m) => m.ObserverPage,
+          ),
+      },
+      {
         path: 'aves',
         title: 'Aves de Chile · BirdEx',
         loadComponent: () =>

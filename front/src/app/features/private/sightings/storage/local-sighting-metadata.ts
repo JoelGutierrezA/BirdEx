@@ -54,7 +54,8 @@ export class LocalSightingMetadata {
       revision: snapshot.revision,
       sightings: snapshot.sightings.map((sighting) => ({
         id: sighting.id,
-        visibility: 'personal',
+        visibility: sighting.visibility,
+        publicLocationMode: sighting.publicLocationMode ?? 'approximate',
         revision: sighting.revision,
         birdId: sighting.birdId,
         observedOn: sighting.observedOn,

@@ -1,0 +1,184 @@
+<div class="container observer-page">
+  <nav class="context-links" aria-label="Navegación del observador">
+    <a routerLink="/perfil">Mi Perfil</a><a routerLink="/aves">Catálogo de aves</a>
+  </nav>
+  <aside class="demo-notice" aria-label="Información de demostración">
+    @if (preview()['preview']) {
+      <strong>Vista previa de mi perfil público</strong>
+      <p>
+        Solo en este navegador. Nada se publica ni se comparte con otros usuarios. Se respetan tus
+        preferencias de privacidad; tus fotos y comentarios personales permanecen privados.
+      </p>
+      <a routerLink="/configuracion" fragment="privacidad">Configurar privacidad</a>
+    } @else {
+      <strong>Observadores de demostración</strong>
+      <p>
+        Personajes, fechas, ubicaciones y comentarios ficticios. Las imágenes de referencia
+        provienen del catálogo y no documentan estos encuentros.
+      </p>
+    }
+  </aside>
+  @let current = profile();
+  @switch (current.state) {
+    @case ('loading') {
+      <section class="state-card" role="status"><h1>Cargando perfil…</h1></section>
+    }
+    @case ('missing') {
+      <section class="state-card">
+        <h1>Perfil no encontrado</h1>
+        <p>
+          Este observador no existe en la demostración. Puedes visitar uno de los ejemplos de abajo.
+        </p>
+      </section>
+    }
+    @case ('unavailable') {
+      <section class="state-card" role="status">
+        <h1>Perfil no disponible</h1>
+        <p>
+          No pudimos consultar todos los datos. Revisa el almacenamiento y vuelve a intentarlo. No
+          mostramos información parcial de tu perfil.
+        </p>
+      </section>
+    }
+    @case ('private') {
+      <section class="state-card">
+        <h1>Este perfil es privado</h1>
+        <p>Su información, estadísticas, álbum y avistamientos no están disponibles.</p>
+        @if (preview()['preview']) {
+          <p>
+            Para habilitar esta vista previa, elige un perfil público en Configuración. Cada
+            avistamiento mantiene su propia visibilidad.
+          </p>
+        }
+      </section>
+    }
+    @case ('public') {
+      <header class="observer-hero">
+        <span class="avatar" role="img" [attr.aria-label]="'Avatar de ' + current.name">{{
+          current.initials
+        }}</span>
+        <div>
+          <p class="eyebrow">
+            {{ preview()['preview'] ? 'Vista previa local' : 'Observador ficticio' }} · Perfil
+            público
+          </p>
+          <h1>{{ current.name }}</h1>
+          <p>{{ current.bio }}</p>
+          @if (current.region) {
+            <p>{{ current.region }}</p>
+          }
+        </div>
+      </header>
+      <dl class="public-stats" aria-label="Estadísticas públicas">
+        <div>
+          <dt>Especies compartidas</dt>
+          <dd data-testid="public-species">{{ current.stats.species }}</dd>
+        </div>
+        <div>
+          <dt>
+            Avistamientos {{ preview()['preview'] ? 'elegibles' : 'públicos de demostración' }}
+          </dt>
+          <dd data-testid="public-sightings">{{ current.stats.sightings }}</dd>
+        </div>
+      </dl>
+      <section aria-labelledby="album-title">
+        <div class="section-heading">
+          <h2 id="album-title">Álbum público de aves</h2>
+          <p>Solo especies con avistamientos autorizados. Tu álbum personal es independiente.</p>
+        </div>
+        <div class="album-grid">
+          @for (entry of current.album; track entry.bird.id) {
+            <article class="album-card">
+              <div class="album-photo">
+                <app-bird-image [photo]="entry.bird.photo" [name]="entry.bird.commonName" />
+              </div>
+              <div class="card-copy">
+                <h3>
+                  <a [routerLink]="['/aves', entry.bird.id]">{{ entry.bird.commonName }}</a>
+                </h3>
+                <p class="scientific">{{ entry.bird.scientificName }}</p>
+                <p>
+                  {{ entry.sightingCount }}
+                  {{
+                    entry.sightingCount === 1 ? 'avistamiento público' : 'avistamientos públicos'
+                  }}
+                </p>
+                <small>Imagen de referencia del catálogo</small
+                ><app-photo-credit [photo]="entry.bird.photo" />
+              </div>
+            </article>
+          } @empty {
+            <p class="empty-message">
+              Todavía no hay especies compartidas. Solo aparecerán las que tengan avistamientos
+              públicos válidos.
+            </p>
+          }
+        </div>
+      </section>
+      <section class="sightings-section" aria-labelledby="sightings-title">
+        <div class="section-heading">
+          <h2 id="sightings-title">Avistamientos compartidos</h2>
+          <p>Del más reciente al más antiguo. Nunca mostramos coordenadas personales exactas.</p>
+        </div>
+        <div class="sightings-grid">
+          @for (sighting of current.sightings; track sighting.id) {
+            <article class="sighting-card">
+              @if (sighting.referencePhoto) {
+                <div class="sighting-photo">
+                  <app-bird-image
+                    [photo]="sighting.referencePhoto"
+                    [name]="sighting.bird.commonName"
+                  />
+                </div>
+                <div class="reference-credit">
+                  <small>Imagen de referencia; no es una foto de este encuentro ficticio.</small
+                  ><app-photo-credit [photo]="sighting.referencePhoto" />
+                </div>
+              } @else {
+                <p class="no-photo">Sin fotografía compartida</p>
+              }
+              <div class="card-copy">
+                <h3>
+                  <a [routerLink]="['/aves', sighting.bird.id]">{{ sighting.bird.commonName }}</a>
+                </h3>
+                <p class="scientific">{{ sighting.bird.scientificName }}</p>
+                <p>
+                  <time [attr.datetime]="sighting.observedOn">{{
+                    dateLabel(sighting.observedOn)
+                  }}</time
+                  >{{ preview()['preview'] ? '' : ' · Fecha ficticia' }}
+                </p>
+                @if (sighting.location; as location) {
+                  <p>
+                    Ubicación aproximada{{ preview()['preview'] ? '' : ' de demostración' }}:
+                    {{ location.latitude.toFixed(2) }}, {{ location.longitude.toFixed(2) }}. Área de
+                    0,1°; no representa una posición exacta.
+                  </p>
+                } @else {
+                  <p>Ubicación pública oculta para proteger el lugar del encuentro.</p>
+                }
+                @if (sighting.sharedComment) {
+                  <p class="shared-comment">{{ sighting.sharedComment }}</p>
+                }
+              </div>
+            </article>
+          } @empty {
+            <p class="empty-message">
+              Este perfil público todavía no tiene avistamientos compartidos.
+            </p>
+          }
+        </div>
+      </section>
+    }
+  }
+  <nav class="demo-profiles" aria-label="Perfiles ficticios de ejemplo">
+    <h2>Explora los ejemplos</h2>
+    <div class="example-links">
+      @for (observer of observers(); track observer.id) {
+        <a [routerLink]="['/observadores', observer.id]">{{
+          observer.state === 'public' ? observer.name : 'Ejemplo de perfil privado'
+        }}</a>
+      }
+    </div>
+  </nav>
+</div>

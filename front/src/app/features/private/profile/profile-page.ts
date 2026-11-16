@@ -6,6 +6,7 @@ import { CollectionProgress } from '../collection/components/collection-progress
 import { StorageNotice } from '../collection/components/storage-notice/storage-notice';
 import { SightingsService } from '../sightings/services/sightings.service';
 import { SightingStorageNotice } from '../sightings/components/storage-notice/sighting-storage-notice';
+import { PreferencesService } from '../settings/services/preferences.service';
 import { Icon } from '../../../shared/components/icon/icon';
 @Component({
   selector: 'app-profile-page',
@@ -15,6 +16,7 @@ import { Icon } from '../../../shared/components/icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfilePage {
+  protected readonly preferences = inject(PreferencesService);
   protected readonly name = DEMO_OBSERVER_NAME;
   protected readonly collection = inject(CollectionService);
   protected readonly sightings = inject(SightingsService);

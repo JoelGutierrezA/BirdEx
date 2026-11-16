@@ -67,7 +67,19 @@ export function validateSightingDraft(
     throw new SightingError('invalid', 'Indica una fecha válida que no sea posterior a hoy.');
   if (typeof draft.comments !== 'string' || draft.comments.trim().length > MAX_COMMENT_LENGTH)
     throw new SightingError('invalid', 'Los comentarios admiten hasta 2000 caracteres.');
+  const visibility = draft.visibility ?? 'private';
+  const publicLocationMode = draft.publicLocationMode ?? 'approximate';
+  if (
+    !['private', 'public'].includes(visibility) ||
+    !['approximate', 'hidden'].includes(publicLocationMode)
+  )
+    throw new SightingError('invalid', 'Revisa las preferencias de privacidad.');
   const location = draft.location;
+  if (visibility === 'public' && !location)
+    throw new SightingError(
+      'invalid',
+      'Para compartir necesitas una ubicación válida. Puedes guardar como privado sin coordenadas.',
+    );
   if (
     location &&
     (!validCoordinates(location.latitude, location.longitude) ||
@@ -76,6 +88,8 @@ export function validateSightingDraft(
   )
     throw new SightingError('invalid', 'Revisa las coordenadas y el nombre del lugar.');
   return {
+    visibility,
+    publicLocationMode,
     birdId: draft.birdId,
     observedOn: draft.observedOn,
     comments: draft.comments.trim(),
@@ -118,20 +132,25 @@ export function validateSightingsSnapshot(value: unknown): {
         !record(item) ||
         !validId(item['id']) ||
         seen.has(item['id']) ||
-        item['visibility'] !== 'personal' ||
+        (item['visibility'] !== undefined &&
+          !['personal', 'private', 'public'].includes(item['visibility'] as string)) ||
         !Number.isSafeInteger(item['revision']) ||
         (item['revision'] as number) < 1 ||
         (item['photoId'] !== null && !validId(item['photoId'])) ||
         (item['location'] !== null && !record(item['location']))
       )
         throw new Error('invalid');
-      const draft = validateSightingDraft(item as unknown as SightingDraft);
+      const draft = validateSightingDraft({
+        ...item,
+        visibility: item['visibility'] === 'public' ? 'public' : 'private',
+      } as unknown as SightingDraft);
       if (
         Object.keys(item).some(
           (key) =>
             ![
               'id',
               'visibility',
+              'publicLocationMode',
               'revision',
               'photoId',
               'birdId',
@@ -149,7 +168,7 @@ export function validateSightingsSnapshot(value: unknown): {
       sightings.push({
         ...draft,
         id: item['id'],
-        visibility: 'personal',
+        visibility: draft.visibility ?? 'private',
         photoId: item['photoId'] as string | null,
         revision: item['revision'] as number,
       });

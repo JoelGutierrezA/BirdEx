@@ -9,6 +9,17 @@
     <header class="page-heading">
       <div>
         <p class="eyebrow">Un encuentro personal</p>
+        <p>
+          {{ sighting.visibility === 'public' ? 'Público' : 'Privado' }} · Preferencia local, sin
+          publicación real.
+        </p>
+        @if (sighting.visibility === 'public') {
+          <p>
+            Ubicación pública:
+            {{ sighting.publicLocationMode === 'hidden' ? 'oculta' : 'aproximada' }}. También
+            requiere un perfil público.
+          </p>
+        }
         <h1>{{ sightings.birdName(sighting.birdId) }}</h1>
         <p>
           <time [attr.datetime]="sighting.observedOn">{{ dateLabel(sighting.observedOn) }}</time>

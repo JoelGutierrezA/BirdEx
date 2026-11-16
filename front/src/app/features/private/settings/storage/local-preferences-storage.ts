@@ -24,10 +24,19 @@ export class LocalPreferencesStorage extends PreferencesStorage {
         const value: unknown = JSON.parse(raw);
         if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid');
         const record = value as Record<string, unknown>;
-        if (record['version'] !== 1 || !validDefaultRegion(record['defaultRegionId']))
+        if (
+          record['version'] !== 1 ||
+          !validDefaultRegion(record['defaultRegionId']) ||
+          (record['profileVisibility'] !== undefined &&
+            !['private', 'public'].includes(record['profileVisibility'] as string))
+        )
           throw new Error('invalid');
         return {
-          preferences: { version: 1, defaultRegionId: record['defaultRegionId'] },
+          preferences: {
+            version: 1,
+            defaultRegionId: record['defaultRegionId'],
+            profileVisibility: record['profileVisibility'] === 'public' ? 'public' : 'private',
+          },
           issue: null,
         };
       } catch {
@@ -39,13 +48,22 @@ export class LocalPreferencesStorage extends PreferencesStorage {
   }
 
   save(preferences: UserPreferences): boolean {
+    if (
+      preferences.profileVisibility !== undefined &&
+      !['private', 'public'].includes(preferences.profileVisibility)
+    )
+      return false;
     if (preferences.version !== 1 || !validDefaultRegion(preferences.defaultRegionId)) return false;
     try {
       const storage = this.document.defaultView?.localStorage;
       if (!storage) return false;
       storage.setItem(
         PREFERENCES_STORAGE_KEY,
-        JSON.stringify({ version: 1, defaultRegionId: preferences.defaultRegionId }),
+        JSON.stringify({
+          version: 1,
+          defaultRegionId: preferences.defaultRegionId,
+          profileVisibility: preferences.profileVisibility ?? 'private',
+        }),
       );
       return true;
     } catch {

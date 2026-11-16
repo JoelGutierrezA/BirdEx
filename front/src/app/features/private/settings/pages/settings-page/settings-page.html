@@ -33,20 +33,54 @@
       </p>
       @if (preferences.issue() === 'invalid' && !preferenceResult()) {
         <p class="storage-message" role="status">
-          La preferencia guardada no era válida. Usaremos la vista de Chile hasta que elijas una
-          región.
+          Las preferencias guardadas no eran válidas. Usaremos Chile y un perfil privado hasta que
+          elijas tus preferencias.
         </p>
       }
       @if (preferences.issue() === 'unavailable' && !preferenceResult()) {
         <p class="storage-message" role="status">
-          No pudimos leer las preferencias. Puedes elegir una región para esta visita, aunque quizá
-          no se conserve al recargar.
+          No pudimos leer las preferencias. Puedes elegir la región y privacidad para esta visita,
+          aunque quizá no se conserven al recargar.
         </p>
       }
       @if (preferenceResult()) {
         <p class="storage-message" role="status">{{ preferenceResult() }}</p>
       }
       <div class="language-row"><strong>Idioma</strong><span>Español</span></div>
+    </section>
+    <section id="privacidad" class="settings-card" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Privacidad</h2>
+      <label for="profile-visibility">Visibilidad de mi perfil</label>
+      <select
+        id="profile-visibility"
+        [ngModel]="preferences.profileVisibility()"
+        (ngModelChange)="changePrivacy($event)"
+        aria-describedby="privacy-hint"
+      >
+        <option value="private">Privado</option>
+        <option value="public">Público</option>
+      </select>
+      <p id="privacy-hint" class="hint">
+        Privado: otros usuarios no podrán consultar tu perfil ni tu álbum. Público: podrán
+        consultarlos en futuras funciones comunitarias.
+      </p>
+      <p class="hint">
+        Los avistamientos conservan su privacidad individual. Tus listas personales no se publican
+        automáticamente.
+      </p>
+      <p class="hint">
+        Todo sigue en este navegador: esta preferencia no publica información ni comparte datos con
+        otros usuarios.
+      </p>
+      <p class="hint">
+        Una futura vista comunitaria solo podría mostrar la especie, fecha y ubicación aproximada u
+        oculta de los avistamientos elegibles. No incluirá comentarios, fotografías personales ni
+        coordenadas originales.
+      </p>
+      <p class="hint">
+        Avistamientos que cumplen actualmente los requisitos:
+        {{ sightings.communityCandidates().length }}. No están publicados.
+      </p>
     </section>
     <section class="settings-card storage-card" aria-labelledby="storage-title">
       <div class="storage-copy">

@@ -10,7 +10,7 @@ it('allows deleting a recovered record whose species is outside the current cata
   const record: PersonalSighting = {
     id: 's1',
     revision: 1,
-    visibility: 'personal',
+    visibility: 'private',
     birdId: 'removed-species',
     observedOn: '2020-01-01',
     location: null,

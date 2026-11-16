@@ -34,7 +34,7 @@ describe('Settings page and explicit erasure confirmation', () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     expect(Array.from(element.querySelectorAll('.settings-card h2'), (h) => h.textContent)).toEqual(
-      ['Cuenta', 'Preferencias', 'Datos y almacenamiento'],
+      ['Cuenta', 'Preferencias', 'Privacidad', 'Datos y almacenamiento'],
     );
     expect(element.querySelectorAll('#default-region option')).toHaveLength(17);
     expect(element.querySelectorAll('input')).toHaveLength(0);
@@ -58,6 +58,19 @@ describe('Settings page and explicit erasure confirmation', () => {
     select.dispatchEvent(new Event('change', { bubbles: true }));
     await fixture.whenStable();
     expect(save).toHaveBeenCalledWith({ version: 1, defaultRegionId: 'CL-MA' });
+  });
+  it('allows accessible profile privacy changes and shows persistence feedback', async () => {
+    const fixture = TestBed.createComponent(SettingsPage);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const select = element.querySelector<HTMLSelectElement>('#profile-visibility')!;
+    expect(select.value).toBe('private');
+    expect(element.querySelector('label[for="profile-visibility"]')).toBeTruthy();
+    select.value = 'public';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await fixture.whenStable();
+    expect(element.textContent).toContain('Privacidad guardada');
+    expect(element.textContent).toContain('No están publicados');
   });
   it('does not erase on opening, cancelling or pressing Escape, and restores focus', async () => {
     const fixture = TestBed.createComponent(SettingsPage);

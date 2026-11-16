@@ -25,6 +25,47 @@ describe('Local region preferences', () => {
       providers: [{ provide: DOCUMENT, useValue: { defaultView: { localStorage: storage } } }],
     });
   });
+  it('defaults to private, restores profile visibility and preserves independent region preferences', () => {
+    const service = TestBed.inject(PreferencesService);
+    expect(service.profileVisibility()).toBe('private');
+    expect(service.setProfileVisibility('public')).toBe(true);
+    service.setDefaultRegion('CL-LL');
+    expect(TestBed.inject(LocalPreferencesStorage).load().preferences).toMatchObject({
+      profileVisibility: 'public',
+      defaultRegionId: 'CL-LL',
+    });
+    service.setProfileVisibility('private');
+    expect(TestBed.inject(LocalPreferencesStorage).load().preferences.profileVisibility).toBe(
+      'private',
+    );
+    expect(service.defaultRegionId()).toBe('CL-LL');
+  });
+  it('migrates old preferences without overwriting them', () => {
+    const raw = JSON.stringify({ version: 1, defaultRegionId: 'CL-LL' });
+    data.set(PREFERENCES_STORAGE_KEY, raw);
+    const service = TestBed.inject(PreferencesService);
+    expect(service.profileVisibility()).toBe('private');
+    expect(service.defaultRegionId()).toBe('CL-LL');
+    expect(service.issue()).toBeNull();
+    expect(data.get(PREFERENCES_STORAGE_KEY)).toBe(raw);
+  });
+  it('falls back to private on invalid profile visibility', () => {
+    data.set(
+      PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ version: 1, defaultRegionId: null, profileVisibility: 'invalid' }),
+    );
+    expect(TestBed.inject(PreferencesService).profileVisibility()).toBe('private');
+    expect(TestBed.inject(PreferencesService).issue()).toBe('invalid');
+  });
+  it('reports failed privacy persistence and retains the choice in memory', () => {
+    storage.setItem.mockImplementation(() => {
+      throw new Error('quota');
+    });
+    const service = TestBed.inject(PreferencesService);
+    expect(service.setProfileVisibility('public')).toBe(false);
+    expect(service.profileVisibility()).toBe('public');
+    expect(service.issue()).toBe('unavailable');
+  });
   it('starts with Chile and does not write on initialization', () => {
     const service = TestBed.inject(PreferencesService);
     expect(service.preferences()).toEqual(DEFAULT_PREFERENCES);
@@ -36,7 +77,7 @@ describe('Local region preferences', () => {
     for (const region of service.regions) expect(service.setDefaultRegion(region.id)).toBe(true);
     expect(service.setDefaultRegion('CL-LL')).toBe(true);
     expect(TestBed.inject(LocalPreferencesStorage).load()).toEqual({
-      preferences: { version: 1, defaultRegionId: 'CL-LL' },
+      preferences: { version: 1, defaultRegionId: 'CL-LL', profileVisibility: 'private' },
       issue: null,
     });
     expect(data.get('birdex.collections.v1')).toBe('preserved');
@@ -82,6 +123,7 @@ describe('Local region preferences', () => {
     expect(JSON.parse(data.get(PREFERENCES_STORAGE_KEY)!)).toEqual({
       version: 1,
       defaultRegionId: 'CL-LL',
+      profileVisibility: 'private',
     });
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({

@@ -53,6 +53,52 @@
       (locationChange)="location.set($event)"
     />
   </div>
+  <fieldset class="privacy-fields" [disabled]="busy()">
+    <legend>Privacidad del avistamiento</legend>
+    <div class="field">
+      <label for="sighting-visibility">Visibilidad</label>
+      <select
+        id="sighting-visibility"
+        name="visibility"
+        [ngModel]="visibility()"
+        (ngModelChange)="visibility.set($event)"
+        [attr.aria-describedby]="
+          errorField() === 'privacy'
+            ? 'sighting-privacy-hint sighting-form-error'
+            : 'sighting-privacy-hint'
+        "
+        [attr.aria-invalid]="errorField() === 'privacy' ? 'true' : null"
+      >
+        <option value="private">Solo para mí</option>
+        <option value="public">Compartir con la comunidad</option>
+      </select>
+    </div>
+    <p class="hint" id="sighting-privacy-hint">
+      Todo sigue siendo local. Compartir requerirá también un perfil público y una ubicación válida.
+      La fotografía es opcional.
+    </p>
+    @if (visibility() === 'public') {
+      <p class="hint">
+        Si falta la ubicación, añádela o selecciona «Solo para mí» antes de guardar.
+      </p>
+      <div class="field">
+        <label for="public-location-mode">Ubicación en futuras vistas públicas</label>
+        <select
+          id="public-location-mode"
+          name="publicLocationMode"
+          [ngModel]="publicLocationMode()"
+          (ngModelChange)="publicLocationMode.set($event)"
+        >
+          <option value="approximate">Aproximada (área de 0,1°, varios kilómetros)</option>
+          <option value="hidden">Oculta (recomendado para nidos y especies sensibles)</option>
+        </select>
+      </div>
+      <p class="hint">
+        Nunca se mostrarán las coordenadas exactas. Tu ubicación original se conserva solo en el
+        registro personal.
+      </p>
+    }
+  </fieldset>
   <div class="field comments-field">
     <label for="sighting-comments">Comentarios (opcional, hasta 2000 caracteres)</label
     ><textarea

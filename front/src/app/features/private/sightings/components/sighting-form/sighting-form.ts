@@ -51,6 +51,8 @@ export class SightingForm {
   readonly cancelForm = output<void>();
   protected readonly birdId = signal('');
   protected readonly observedOn = signal(localToday());
+  protected readonly visibility = signal<'private' | 'public'>('private');
+  protected readonly publicLocationMode = signal<'approximate' | 'hidden'>('approximate');
   protected readonly comments = signal('');
   protected readonly location = signal<LocationInput | null>(null);
   protected readonly photo = signal<PhotoChange>({ kind: 'keep' });
@@ -73,6 +75,8 @@ export class SightingForm {
       this.birdId.set(initial?.birdId ?? preselected);
       this.observedOn.set(initial?.observedOn ?? localToday());
       this.comments.set(initial?.comments ?? '');
+      this.visibility.set(initial?.visibility ?? 'private');
+      this.publicLocationMode.set(initial?.publicLocationMode ?? 'approximate');
       this.location.set(
         initial?.location
           ? {
@@ -108,12 +112,20 @@ export class SightingForm {
         this.errorField.set('location');
         throw error;
       }
+      if (this.visibility() === 'public' && !location) {
+        this.errorField.set('privacy');
+        throw new Error(
+          'Para compartir necesitas una ubicación válida. Puedes guardar como privado sin coordenadas.',
+        );
+      }
       if (this.photoBlocked()) {
         this.errorField.set('photo');
         throw new Error('Revisa la fotografía o elige continuar sin fotografía.');
       }
       const draft = validateSightingDraft(
         {
+          visibility: this.visibility(),
+          publicLocationMode: this.publicLocationMode(),
           birdId: this.birdId(),
           observedOn: this.observedOn(),
           location,
@@ -127,6 +139,7 @@ export class SightingForm {
         error instanceof Error ? error.message : 'Revisa los datos del avistamiento.',
       );
       const selectors: Record<string, string> = {
+        privacy: '#sighting-visibility',
         species: '#sighting-species',
         date: '#sighting-date',
         location: '#sighting-latitude',

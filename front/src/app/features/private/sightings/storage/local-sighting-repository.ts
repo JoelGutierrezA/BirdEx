@@ -71,7 +71,7 @@ export class LocalSightingRepository extends SightingRepository {
       const record: PersonalSighting = {
         ...clean,
         id: existing?.id ?? uniqueId(),
-        visibility: 'personal',
+        visibility: clean.visibility ?? 'private',
         revision: (existing?.revision ?? 0) + 1,
         photoId: photo.kind === 'keep' ? (existing?.photoId ?? null) : newPhotoId,
       };

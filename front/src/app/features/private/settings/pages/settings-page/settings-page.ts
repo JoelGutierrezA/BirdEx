@@ -35,6 +35,13 @@ export class SettingsPage {
   private readonly cancelButton = viewChild.required<ElementRef<HTMLButtonElement>>('cancelButton');
   private readonly eraseButton = viewChild.required<ElementRef<HTMLButtonElement>>('eraseButton');
 
+  protected changePrivacy(value: 'private' | 'public'): void {
+    this.preferenceResult.set(
+      this.preferences.setProfileVisibility(value)
+        ? 'Privacidad guardada en este navegador.'
+        : 'La privacidad se aplica durante esta visita, pero no pudo guardarse. Revisa el almacenamiento.',
+    );
+  }
   protected changeRegion(value: string): void {
     const saved = this.preferences.setDefaultRegion(value || null);
     this.preferenceResult.set(

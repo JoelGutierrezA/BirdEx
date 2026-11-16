@@ -5,16 +5,18 @@ export interface SightingLocation {
 }
 
 export interface SightingDraft {
+  readonly visibility?: 'private' | 'public';
+  readonly publicLocationMode?: 'approximate' | 'hidden';
   readonly birdId: string;
   readonly observedOn: string;
   readonly comments: string;
   readonly location: SightingLocation | null;
 }
 
-/** Personal por ahora. Una variante pública futura requerirá ubicación y políticas de difusión. */
+/** Registro personal local con preferencias para futuras vistas comunitarias. */
 export interface PersonalSighting extends SightingDraft {
   readonly id: string;
-  readonly visibility: 'personal';
+  readonly visibility: 'private' | 'public';
   readonly photoId: string | null;
   readonly revision: number;
 }

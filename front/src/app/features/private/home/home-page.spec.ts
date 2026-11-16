@@ -61,7 +61,7 @@ describe('Personal Home and demo profile', () => {
       location: null,
       photoId: null,
       revision: 1,
-      visibility: 'personal',
+      visibility: 'private',
     };
   }
   it('uses service counts and observation dates for its summary and three recent encounters', async () => {

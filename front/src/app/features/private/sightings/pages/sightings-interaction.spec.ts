@@ -28,7 +28,7 @@ describe('Personal sighting pages and forms', () => {
     location: null,
     photoId: null,
     revision: 1,
-    visibility: 'personal',
+    visibility: 'private',
   };
   let records: PersonalSighting[], nextId: number;
   let collectionSave: ReturnType<typeof vi.fn>;
@@ -53,7 +53,7 @@ describe('Personal sighting pages and forms', () => {
               const record: PersonalSighting = {
                 ...draft,
                 id: id ?? `s${++nextId}`,
-                visibility: 'personal',
+                visibility: draft.visibility ?? 'private',
                 photoId: current?.photoId ?? null,
                 revision: (current?.revision ?? 0) + 1,
               };
@@ -143,6 +143,37 @@ describe('Personal sighting pages and forms', () => {
     expect(locate).not.toHaveBeenCalled();
   });
 
+  it('defaults to private, blocks public without location, and permits saving privately', async () => {
+    const harness = await start('/avistamientos/nuevo?species=chucao');
+    const privacy =
+      harness.routeNativeElement!.querySelector<HTMLSelectElement>('#sighting-visibility')!;
+    expect(privacy.value).toBe('private');
+    privacy.value = 'public';
+    privacy.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle(harness);
+    expect(harness.routeNativeElement!.querySelector('#public-location-mode')).toBeTruthy();
+    const submit = () =>
+      harness
+        .routeNativeElement!.querySelector('form')!
+        .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    submit();
+    await settle(harness);
+    expect(harness.routeNativeElement!.querySelector('[role="alert"]')?.textContent).toContain(
+      'ubicación',
+    );
+    expect(document.activeElement).toBe(privacy);
+    expect(TestBed.inject(SightingsService).records()).toHaveLength(0);
+    privacy.value = 'private';
+    privacy.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle(harness);
+    submit();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/^\/mis-avistamientos\/s/));
+    expect(TestBed.inject(SightingsService).records()[0]).toMatchObject({
+      visibility: 'private',
+      location: null,
+      photoId: null,
+    });
+  });
   it('validates required species and future dates without losing the form', async () => {
     const harness = await start('/avistamientos/nuevo');
     const submit = () =>

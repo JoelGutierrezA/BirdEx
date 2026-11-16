@@ -5,6 +5,8 @@ import { PersonalSighting, PhotoChange, SightingDraft, SightingError } from '../
 import { validateSightingDraft } from '../models/sighting-validation';
 import { SightingLoadResult, SightingRepository } from '../storage/sighting-repository';
 import { LocalSightingRepository } from '../storage/local-sighting-repository';
+import { PreferencesService } from '../../settings/services/preferences.service';
+import { communityRepresentation } from '../models/sighting-privacy';
 import { validatePhoto } from './photo-validation';
 
 export const SIGHTING_REPOSITORY = new InjectionToken<SightingRepository>('SightingRepository', {
@@ -22,6 +24,14 @@ export class SightingsService {
   );
   private readonly entries = signal<readonly PersonalSighting[]>([]);
   readonly records = this.entries.asReadonly();
+  private readonly preferences = inject(PreferencesService);
+  readonly communityCandidates = computed(() => {
+    const ids = new Set(this.selectableBirds().map((bird) => bird.id));
+    return this.records().flatMap((record) => {
+      const candidate = communityRepresentation(record, this.preferences.profileVisibility(), ids);
+      return candidate ? [candidate] : [];
+    });
+  });
   readonly loading = signal(true);
   readonly issue = signal<'invalid' | 'unavailable' | null>(null);
   readonly cleanupPending = signal(false);

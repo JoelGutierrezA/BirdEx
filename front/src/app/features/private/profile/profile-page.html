@@ -6,6 +6,11 @@
     <div>
       <p class="eyebrow">Perfil</p>
       <h1 id="profile-name">{{ name }}</h1>
+      <p>
+        {{ preferences.profileVisibility() === 'public' ? 'Perfil público' : 'Perfil privado' }} ·
+        Preferencia local; sin publicación real.
+      </p>
+      <a routerLink="/configuracion" fragment="privacidad">Configurar privacidad</a>
       <p>Un espacio para tus descubrimientos y tus encuentros con aves.</p>
     </div>
   </section>
@@ -15,6 +20,12 @@
       <span><strong>Configuración</strong><small>Preferencias y datos personales</small></span>
       <app-icon name="arrow" />
     </a>
+    <a routerLink="/perfil/vista-publica" class="settings-option"
+      ><span
+        ><strong>Vista previa de mi perfil público</strong
+        ><small>Consulta qué sería visible; no publica información</small></span
+      ><app-icon name="arrow"
+    /></a>
   </section>
   <app-collection-storage-notice /><app-sighting-storage-notice />
   @if (!collection.ready() || sightings.loading()) {

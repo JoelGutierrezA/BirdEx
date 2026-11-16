@@ -1,0 +1,204 @@
+.observer-page {
+  padding-block: 1.5rem 3rem;
+  min-width: 0;
+}
+.context-links,
+.example-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+a:focus-visible {
+  outline: 3px solid var(--color-turquoise, #20b8b0);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+h1 {
+  margin: 0.3rem 0 0.8rem;
+}
+h2 {
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+p {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.demo-notice {
+  margin-block: 1.5rem;
+  padding: 1.2rem;
+  border-inline-start: 4px solid #ffb703;
+  border-radius: 8px;
+  background: var(--color-warning-soft);
+}
+.demo-notice p {
+  margin-block: 0.5rem;
+}
+.observer-hero {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  padding-block: 1rem;
+}
+.observer-hero > div {
+  min-width: 0;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: #006d77;
+  font:
+    600 1.8rem Outfit,
+    sans-serif;
+  border: 2px solid #20b8b0;
+}
+.eyebrow {
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.public-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem 2.5rem;
+}
+.public-stats > div,
+.state-card {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: 12px;
+  padding: 1.4rem;
+}
+dt {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+dd {
+  margin: 0.5rem 0 0;
+  font:
+    600 2rem Outfit,
+    sans-serif;
+  color: var(--color-primary);
+}
+.section-heading p,
+.scientific,
+small,
+.no-photo {
+  color: var(--color-text-secondary);
+}
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 1.25rem;
+}
+.album-card,
+.sighting-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+.album-photo {
+  height: 190px;
+}
+.card-copy {
+  padding: 1.2rem;
+}
+h3 {
+  margin: 0 0 0.4rem;
+}
+.scientific {
+  font-style: italic;
+  margin-top: 0;
+}
+small {
+  display: block;
+  line-height: 1.6;
+}
+.sightings-section {
+  margin-top: 2.5rem;
+}
+.sightings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.sighting-photo {
+  height: 230px;
+}
+.reference-credit {
+  padding: 0.8rem 1.2rem 0;
+}
+.no-photo {
+  margin: 0;
+  padding: 1.2rem;
+  background: var(--color-primary-soft);
+}
+.shared-comment {
+  border-inline-start: 3px solid #70b62b;
+  padding-inline-start: 0.8rem;
+}
+.empty-message {
+  grid-column: 1 / -1;
+  padding: 1.5rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 10px;
+}
+.demo-profiles {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+.example-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+@media (max-width: 650px) {
+  .observer-hero {
+    align-items: start;
+    gap: 0.8rem;
+  }
+  .avatar {
+    flex-basis: 56px;
+    width: 56px;
+    height: 56px;
+    font-size: 1.15rem;
+  }
+  .public-stats {
+    gap: 0.6rem;
+  }
+  .public-stats > div {
+    padding: 0.9rem;
+  }
+  .sightings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 360px) {
+  .observer-hero {
+    flex-direction: column;
+  }
+  .card-copy,
+  .demo-notice {
+    padding: 1rem;
+  }
+}
