@@ -103,13 +103,23 @@ describe('Personal Home and demo profile', () => {
     expect(fixture.nativeElement.querySelectorAll('a[href="/avistamientos/nuevo"]')).toHaveLength(
       1,
     );
-    expect(fixture.nativeElement.querySelector('.register-highlight')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.register-highlight')).toBeNull();
+    const register = fixture.nativeElement.querySelector(
+      '.home-heading .register-button',
+    ) as HTMLAnchorElement;
+    expect(register.textContent?.trim()).toBe('Registrar avistamiento');
+    expect(register.querySelector('img')?.getAttribute('src')).toBe(
+      'assets/Iconos/Icono%20Avistamiento.png',
+    );
+    expect(register.querySelector('app-icon')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Cada avistamiento cuenta');
+    expect(fixture.nativeElement.textContent).not.toContain('Tu próximo encuentro');
     expect(fixture.nativeElement.querySelectorAll('app-community-sighting-card')).toHaveLength(5);
     const sections = fixture.nativeElement.querySelectorAll(
-      '.register-highlight, app-community-latest, .recent-activity',
+      '.home-heading, app-community-latest, .recent-activity',
     );
     expect(Array.from(sections as NodeListOf<HTMLElement>, (node) => node.tagName)).toEqual([
-      'SECTION',
+      'HEADER',
       'APP-COMMUNITY-LATEST',
       'SECTION',
     ]);

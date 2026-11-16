@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { CollectionProgress as Progress } from '../../models/collection';
 import { CollectionProgress } from '../collection-progress/collection-progress';
 @Component({
@@ -10,5 +10,7 @@ import { CollectionProgress } from '../collection-progress/collection-progress';
 })
 export class CollectionSummary {
   readonly progress = input.required<Progress>();
+  readonly collapsible = input(false);
+  protected readonly expanded = signal(true);
   readonly sightingsCount = input<number | null>(null);
 }

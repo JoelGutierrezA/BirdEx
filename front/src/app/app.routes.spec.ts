@@ -24,7 +24,7 @@ describe('BirdEx navigation and catalog interaction', () => {
     for (const path of ['/mapa', '/aves', '/mi-birdex'])
       expect(home.querySelector('a[href="' + path + '"]')).toBeNull();
     const register = home.querySelector<HTMLAnchorElement>(
-      '.register-highlight a[href="/avistamientos/nuevo"]',
+      '.home-heading a[href="/avistamientos/nuevo"]',
     )!;
     expect(register).toBeTruthy();
     register.click();

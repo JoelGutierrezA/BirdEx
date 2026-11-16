@@ -83,3 +83,44 @@ dd span {
     font-size: var(--font-size-h1-mobile);
   }
 }
+
+.summary.collapsible {
+  grid-template-columns: 1fr;
+}
+.summary-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.summary-toggle:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-primary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-secondary);
+  font-weight: 500;
+}
+.toggle-chevron {
+  display: inline-block;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.toggle-chevron.expanded {
+  transform: rotate(180deg);
+}

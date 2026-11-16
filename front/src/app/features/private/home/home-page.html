@@ -1,6 +1,16 @@
 <div class="container home-page">
   <header class="home-heading">
     <h1>Hola, explorador.</h1>
+    <a routerLink="/avistamientos/nuevo" class="button button-primary register-button">
+      <img
+        src="assets/Iconos/Icono%20Avistamiento.png"
+        alt=""
+        width="1254"
+        height="1254"
+        decoding="async"
+      />
+      Registrar avistamiento
+    </a>
     <p>
       Bienvenido a BirdEx. Descubre las aves de Chile y guarda los encuentros que hacen único tu
       recorrido.
@@ -10,30 +20,12 @@
   @if (!collection.ready() || sightings.loading()) {
     <p role="status">Cargando tu progreso…</p>
   } @else {
-    <p class="eyebrow">Tu progreso personal</p>
     <app-collection-summary
+      [collapsible]="true"
       [progress]="collection.progress()"
       [sightingsCount]="sightings.records().length"
     />
   }
-  <section class="register-highlight" aria-labelledby="register-title">
-    <span class="record-icon" aria-hidden="true"
-      ><img
-        src="assets/Iconos/Icono%20Avistamiento.png"
-        alt=""
-        width="1254"
-        height="1254"
-        decoding="async"
-    /></span>
-    <div>
-      <p class="eyebrow">Tu próximo encuentro</p>
-      <h2 id="register-title">Cada avistamiento cuenta</h2>
-      <p>Guarda la especie y la fecha. Añade una fotografía o ubicación si lo deseas.</p>
-    </div>
-    <a routerLink="/avistamientos/nuevo" class="button button-primary"
-      >Registrar avistamiento <app-icon name="arrow"
-    /></a>
-  </section>
   <app-community-latest />
   <section class="recent-activity" aria-labelledby="recent-title">
     <div class="section-heading">
