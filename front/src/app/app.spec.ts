@@ -38,7 +38,7 @@ describe('BirdEx public and internal layouts', () => {
     expect(element.querySelector('app-internal-layout')).toBeNull();
     expect(element.querySelector<HTMLImageElement>('.brand-logo')?.alt).toBe('BirdEx');
     expect(element.querySelectorAll('input:disabled')).toHaveLength(2);
-    expect(element.textContent).toContain('sin cuentas reales');
+    expect(element.textContent).toContain('Entrar a BirdEx');
   });
   it('enters the demo and offers five sections in each navigation presentation', async () => {
     const fixture = TestBed.createComponent(App);

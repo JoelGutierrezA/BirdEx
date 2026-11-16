@@ -55,11 +55,7 @@ import { PhotoCredit } from '../../../../../shared/components/photo-credit/photo
             <dd>{{ entry.bird.id }}</dd>
             <dt>Origen</dt>
             <dd>
-              {{
-                entry.original
-                  ? 'Especie original · no se puede eliminar'
-                  : 'Creada durante la demostración'
-              }}
+              {{ entry.original ? 'Especie original · no se puede eliminar' : 'Especie añadida' }}
             </dd>
             <dt>Familia</dt>
             <dd>{{ entry.bird.family }}</dd>

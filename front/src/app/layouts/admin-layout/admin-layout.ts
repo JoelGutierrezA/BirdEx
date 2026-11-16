@@ -53,11 +53,6 @@ export class AdminLayout {
       first?.focus();
     }
   }
-  protected async observer(): Promise<void> {
-    this.closeMenu();
-    this.session.start('observer');
-    await this.router.navigateByUrl('/home', { replaceUrl: true });
-  }
   protected async exit(): Promise<void> {
     this.closeMenu();
     this.session.end();

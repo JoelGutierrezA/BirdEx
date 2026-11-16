@@ -7,7 +7,7 @@ modifican NestJS, dependencias, mocks originales, iconos ni logotipo.
 
 ## Acceso, rutas y navegación
 
-Desde `/login`, **Acceder como administrador (demo)** abre el dashboard. El estado
+Desde `/login`, **Acceder como administrador** abre el dashboard. El estado
 usa la clave existente `birdex.demo-session.v1` en `sessionStorage`: `active` sigue
 representando al observador y `admin` distingue al administrador. Sin acceso al
 almacén, la sesión funciona en memoria con el aviso existente. No hay credenciales,
@@ -33,9 +33,9 @@ La raíz y el login también redirigen al inicio del modo activo.
 
 El layout administrativo tiene sidebar desde 1024 px y un menú lateral móvil
 mediante `dialog`. Incluye cierre con Escape, recorrido del foco dentro del menú,
-restauración del foco al botón de apertura y salto al contenido. **Volver a BirdEx**
-activa el modo observador y abre Home. **Cerrar sesión demo** elimina únicamente
-la sesión y lleva al login. El layout y la barra móvil de cinco botones del
+restauración del foco al botón de apertura y salto al contenido. **Cerrar sesión**
+elimina únicamente la sesión y lleva al login, donde puede elegirse el modo demo.
+El layout y la barra móvil de cinco botones del
 observador mantienen su comportamiento y apariencia.
 
 ## Dashboard y datos de demostración

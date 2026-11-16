@@ -1,27 +1,24 @@
 <div class="container profile-page">
   <section class="profile-hero" aria-labelledby="profile-name">
-    <span class="avatar" role="img" aria-label="Avatar provisional de Explorador BirdEx"
+    <span class="avatar" role="img" aria-label="Avatar de Explorador BirdEx"
       ><img src="assets/Iconos/Icono%20Mi%20Perfil.png" alt="" width="1387" height="1134"
     /></span>
     <div>
-      <p class="eyebrow">Perfil local de demostración</p>
+      <p class="eyebrow">Perfil</p>
       <h1 id="profile-name">{{ name }}</h1>
       <p>Un espacio para tus descubrimientos y tus encuentros con aves.</p>
-      <span class="demo-tag">Sin cuenta real</span>
     </div>
   </section>
   <section class="profile-options" aria-label="Opciones del perfil">
     <a routerLink="/configuracion" class="settings-option">
       <img src="assets/Iconos/Icono%20Configuracion.png" alt="" width="1254" height="1254" />
-      <span
-        ><strong>Configuración</strong><small>Preferencias y datos de este navegador</small></span
-      >
+      <span><strong>Configuración</strong><small>Preferencias y datos personales</small></span>
       <app-icon name="arrow" />
     </a>
   </section>
   <app-collection-storage-notice /><app-sighting-storage-notice />
   @if (!collection.ready() || sightings.loading()) {
-    <p role="status">Cargando tu resumen local…</p>
+    <p role="status">Cargando tu resumen…</p>
   } @else {
     <dl class="profile-stats">
       <div>
@@ -64,19 +61,4 @@
       </div>
     </section>
   }
-  <section class="future-album" aria-labelledby="public-album-title">
-    <app-icon name="camera" />
-    <div>
-      <span class="soon-tag">Próximamente</span>
-      <h2 id="public-album-title">Tu futuro álbum público</h2>
-      <p>
-        Por ahora, tus registros y fotografías permanecen en este navegador. Los perfiles y álbumes
-        públicos estarán disponibles en otra etapa.
-      </p>
-    </div>
-  </section>
-  <p class="profile-note">
-    <app-icon name="info" />Este nombre y avatar son de demostración. No se solicita ni se guarda
-    información personal; no hay perfiles de otros usuarios.
-  </p>
 </div>

@@ -91,25 +91,17 @@ describe('Administrative demonstration routing and layout separation', () => {
     await harness.fixture.whenStable();
     expect(read('admin-pending-total')).toBe('1');
   });
-  it('returns to the observer layout and can exit admin without clearing unrelated data', async () => {
+  it('offers only logout among admin account actions and returns to login', async () => {
     active.set(true);
     admin.set(true);
     const harness = await RouterTestingHarness.create('/admin/dashboard');
-    harness
-      .routeNativeElement!.querySelector<HTMLButtonElement>(
-        'app-admin-navigation .other-actions button',
-      )!
-      .click();
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/home'));
-    await harness.fixture.whenStable();
-    expect(admin()).toBe(false);
-    expect(harness.routeNativeElement!.querySelector('app-bottom-navigation')).toBeTruthy();
-    admin.set(true);
-    await harness.navigateByUrl('/admin/dashboard');
     const buttons = harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>(
-      'app-admin-navigation .other-actions button',
+      '.admin-sidebar app-admin-navigation .other-actions button',
     );
-    buttons[1].click();
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].textContent?.trim()).toBe('Cerrar sesión');
+    expect(harness.routeNativeElement!.textContent).not.toContain('Volver a BirdEx');
+    buttons[0].click();
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
     expect(active()).toBe(false);
     expect(admin()).toBe(false);

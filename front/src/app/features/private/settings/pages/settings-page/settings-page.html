@@ -1,7 +1,7 @@
 <div class="container settings-page">
   <header class="settings-heading">
     <h1>Configuración</h1>
-    <p>Elige tu punto de partida y administra los datos de BirdEx en este navegador.</p>
+    <p>Elige tu punto de partida y administra tus datos de BirdEx.</p>
   </header>
   <div class="settings-grid">
     <section class="settings-card" aria-labelledby="account-title">
@@ -9,13 +9,9 @@
       <div class="account-summary">
         <img src="assets/Iconos/Icono%20Mi%20Perfil.png" alt="" width="1387" height="1134" />
         <div>
-          <strong>{{ name }}</strong><span class="demo-tag">Cuenta de demostración</span>
+          <strong>{{ name }}</strong>
         </div>
       </div>
-      <p>Este perfil es local y no tiene credenciales.</p>
-      <p class="future-note">
-        Edición de perfil, correo electrónico y contraseña: <strong>próximamente</strong>.
-      </p>
     </section>
     <section class="settings-card" aria-labelledby="preferences-title">
       <h2 id="preferences-title">Preferencias</h2>
@@ -50,44 +46,20 @@
       @if (preferenceResult()) {
         <p class="storage-message" role="status">{{ preferenceResult() }}</p>
       }
-      <div class="language-row">
-        <strong>Idioma</strong><span>Español <small>Más idiomas próximamente</small></span>
-      </div>
-    </section>
-    <section class="settings-card" aria-labelledby="privacy-title">
-      <h2 id="privacy-title">Privacidad</h2>
-      <p>
-        Tus datos actuales se almacenan localmente. No se publican ni se envían a una comunidad.
-      </p>
-      <ul class="future-options">
-        <li>Visibilidad del perfil <span>Próximamente</span></li>
-        <li>Visibilidad de avistamientos <span>Próximamente</span></li>
-        <li>Privacidad de fotografías <span>Próximamente</span></li>
-        <li>Protección de ubicaciones <span>Próximamente</span></li>
-      </ul>
-    </section>
-    <section class="settings-card" aria-labelledby="notifications-title">
-      <h2 id="notifications-title">Notificaciones</h2>
-      <span class="soon-tag">Disponible más adelante</span>
-      <p>En una próxima etapa podrás elegir qué novedades recibir.</p>
-      <p class="future-note">Esta demo no solicita permisos ni envía notificaciones.</p>
+      <div class="language-row"><strong>Idioma</strong><span>Español</span></div>
     </section>
     <section class="settings-card storage-card" aria-labelledby="storage-title">
       <div class="storage-copy">
         <h2 id="storage-title">Datos y almacenamiento</h2>
-        <p>
-          Tus descubrimientos, colecciones y encuentros pertenecen a este navegador. No existe
-          sincronización entre dispositivos.
-        </p>
         <dl class="storage-summary">
           <div>
-            <dt>Colecciones personales locales</dt>
+            <dt>Colecciones personales</dt>
             <dd data-testid="settings-collections">
               {{ collection.loading() ? '…' : collection.personalCollections().length }}
             </dd>
           </div>
           <div>
-            <dt>Avistamientos personales locales</dt>
+            <dt>Avistamientos personales</dt>
             <dd data-testid="settings-sightings">
               {{ sightings.loading() ? '…' : sightings.records().length }}
             </dd>
@@ -108,16 +80,12 @@
             eliminación de datos locales.
           </p>
         }
-        <p class="hint">
-          Las fotografías personales se guardan en IndexedDB, separadas de las imágenes del
-          catálogo.
-        </p>
       </div>
       <div class="erase-area">
         <h3>Eliminar datos personales locales</h3>
         <p>
           Elimina colecciones, descubrimientos, avistamientos y sus fotografías. No se puede
-          deshacer. Tus preferencias y la sesión demo se conservan.
+          deshacer. Tus preferencias y la sesión se conservan.
         </p>
         <button
           #eraseButton
@@ -165,7 +133,7 @@
               }}.
             </li>
           </ul>
-          <p>Las preferencias, la sesión demo y los recursos del catálogo se conservan.</p>
+          <p>Las preferencias, la sesión y los recursos del catálogo se conservan.</p>
           @if (!result.complete) {
             <p>
               Revisa los permisos de almacenamiento y vuelve a usar «Eliminar mis datos locales»
@@ -194,8 +162,8 @@
     <li>Las fotografías personales guardadas en BirdEx.</li>
   </ul>
   <p>
-    <strong>Esta acción no se puede deshacer.</strong> Las preferencias, la sesión demo y los
-    recursos del catálogo se conservarán.
+    <strong>Esta acción no se puede deshacer.</strong> Las preferencias, la sesión y los recursos
+    del catálogo se conservarán.
   </p>
   @if (eraseError()) {
     <p class="storage-message" role="alert">{{ eraseError() }}</p>

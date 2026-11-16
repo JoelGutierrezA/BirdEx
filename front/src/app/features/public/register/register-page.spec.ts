@@ -56,7 +56,7 @@ describe('Local registration form', () => {
     ])
       await fill(field, value);
   }
-  it('labels all required inputs and explains the provisional behavior before submission', () => {
+  it('labels all required inputs without showing a submission notice initially', () => {
     expect(fixture.nativeElement.querySelector('h1').textContent).toBe('Crea tu cuenta');
     expect(fixture.nativeElement.querySelectorAll('input[required]')).toHaveLength(4);
     for (const field of ['username', 'email', 'password', 'confirmation']) {
@@ -65,9 +65,6 @@ describe('Local registration form', () => {
       ).toBeTruthy();
       expect(input(field).hasAttribute('aria-invalid')).toBe(false);
     }
-    expect(fixture.nativeElement.textContent).toContain(
-      'Las cuentas reales todavía no están disponibles',
-    );
     expect(fixture.nativeElement.querySelector('#registration-notice')).toBeNull();
   });
   it('prevents native submission, associates required errors and focuses the first invalid input', async () => {
@@ -151,7 +148,7 @@ describe('Local registration form', () => {
     input('confirmation').focus();
     await submit();
     const notice = fixture.nativeElement.querySelector('#registration-notice') as HTMLElement;
-    expect(notice.textContent).toContain('No se creó una cuenta ni se inició sesión');
+    expect(notice.textContent?.trim()).toBe('Formulario validado.');
     expect(notice.getAttribute('role')).toBe('status');
     expect(document.activeElement).toBe(notice);
     expect(input('password').value).toBe('');

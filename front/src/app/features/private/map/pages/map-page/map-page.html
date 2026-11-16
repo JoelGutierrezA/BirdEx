@@ -5,7 +5,6 @@
       <h1>Explorar mapa</h1>
       <p>Un lugar, muchas aves por conocer. Elige dónde empezar.</p>
     </div>
-    <span class="demo-tag"><app-icon name="info" /> Datos demostrativos</span>
   </section>
 
   <div class="exploration-layout">
@@ -70,10 +69,6 @@
             unavailableZone() ? 'Sin región de referencia' : (selectedLocation()?.name ?? 'Chile')
           }}</strong>
         </div>
-        <p class="demo-note">
-          Especies potencialmente presentes según asociaciones regionales del catálogo. No son
-          avistamientos ni presencia confirmada en este lugar.
-        </p>
         @if (results().error) {
           <p class="panel-error" role="alert">
             No pudimos consultar las especies. Intenta recargar la página.
@@ -116,8 +111,7 @@
     </section>
   </div>
   <p class="map-footnote">
-    Tu ubicación solo se solicita al pulsar el botón. No se guarda ni se envía al backend. Los mapas
-    base se cargan desde OpenFreeMap. Límites de referencia:
+    Mapas de OpenFreeMap. Límites geográficos:
     <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer"
       >geoBoundaries</a
     >.

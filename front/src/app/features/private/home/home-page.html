@@ -9,7 +9,7 @@
   </header>
   <app-collection-storage-notice /><app-sighting-storage-notice />
   @if (!collection.ready() || sightings.loading()) {
-    <p role="status">Cargando tu progreso local…</p>
+    <p role="status">Cargando tu progreso…</p>
   } @else {
     <app-collection-summary
       [progress]="collection.progress()"

@@ -23,7 +23,6 @@ import { Icon } from '../../../shared/components/icon/icon';
         ><img src="assets/Logo%20BirdEx%20S.png" alt="BirdEx" width="2170" height="725"
       /></a>
       <p class="section-name">{{ context.section()?.label ?? 'BirdEx' }}</p>
-      <span class="demo-chip">Demo local</span>
       <button
         type="button"
         class="mobile-logout"
@@ -36,7 +35,7 @@ import { Icon } from '../../../shared/components/icon/icon';
           alt=""
           width="1254"
           height="1254"
-        />Salir
+        />Cerrar sesión
       </button>
     </div>
   </header>`,
@@ -79,14 +78,6 @@ import { Icon } from '../../../shared/components/icon/icon';
     .sidebar-toggle:hover {
       background: var(--color-secondary-soft);
     }
-    .demo-chip {
-      margin-left: auto;
-      border-radius: 5px;
-      padding: 0.25rem 0.6rem;
-      color: var(--color-deep-blue);
-      background: var(--color-warning-soft);
-      font-size: var(--font-size-label);
-    }
     .mobile-brand,
     .mobile-logout {
       display: none;
@@ -108,7 +99,6 @@ import { Icon } from '../../../shared/components/icon/icon';
         padding: env(safe-area-inset-top) 1.1rem 0;
       }
       .section-name,
-      .demo-chip,
       .sidebar-toggle {
         display: none;
       }

@@ -10,7 +10,7 @@ import { Icon } from '../../components/icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="container">
     <section class="empty-state provisional">
-      <app-icon name="binoculars" /><span class="soon-tag">Próximamente</span>
+      <app-icon name="binoculars" />
       <h1>{{ content().title }}</h1>
       <p>{{ content().message }}</p>
       <p>Mientras tanto, hay todo un catálogo por descubrir.</p>
@@ -32,6 +32,6 @@ export class ComingSoonPage {
         message: data['message'] as string,
       })),
     ),
-    { initialValue: { title: 'Próximamente', message: '' } },
+    { initialValue: { title: 'BirdEx', message: '' } },
   );
 }

@@ -56,9 +56,7 @@ export class AdminSightings {
     this.error.set('');
     try {
       this.demo.review(id, status as ReviewStatus);
-      this.notice.set(
-        'Revisión simulada actualizada. No se publicó ni modificó ningún avistamiento personal.',
-      );
+      this.notice.set('Revisión actualizada.');
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : 'No pudimos simular esta revisión.');
     }

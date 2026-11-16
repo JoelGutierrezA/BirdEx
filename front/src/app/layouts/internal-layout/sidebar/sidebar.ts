@@ -42,7 +42,7 @@ import { NavigationLinks } from '../navigation-links/navigation-links';
             alt=""
             width="1254"
             height="1254"
-          />Salir
+          />Cerrar sesión
         </button>
       </div>
     </div>

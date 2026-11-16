@@ -11,15 +11,13 @@ import { AdminCatalogService } from '../../services/admin-catalog.service';
     <header class="page-heading">
       <div>
         <h1>{{ id() ? 'Editar especie' : 'Crear especie' }}</h1>
-        <p class="muted">
-          Los campos con * son obligatorios. Los cambios solo se guardan en este navegador.
-        </p>
+        <p class="muted">Los campos con * son obligatorios.</p>
       </div>
     </header>
     @if (id() && !entry()) {
       <section class="card">
         <h2>Especie no disponible</h2>
-        <p>Puede haberse retirado de la demostración.</p>
+        <p>Puede haberse retirado del catálogo.</p>
       </section>
     } @else {
       <app-admin-bird-form [entry]="entry()" (saved)="saved($event)" (cancelled)="cancel()" />

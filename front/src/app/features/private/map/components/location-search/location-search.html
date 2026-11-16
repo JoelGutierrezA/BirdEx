@@ -11,7 +11,7 @@
     aria-describedby="location-search-hint"
   />
 </div>
-<p id="location-search-hint" class="hint">Ubicaciones de referencia de Chile.</p>
+<p id="location-search-hint" class="hint">Busca una ubicación de Chile.</p>
 @if (editing() || !selectedLocation()) {
   <ul class="location-results" aria-label="Ubicaciones sugeridas">
     @for (location of results(); track location.id) {

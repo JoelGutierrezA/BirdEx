@@ -45,18 +45,7 @@ p {
   display: block;
   color: var(--color-deep-blue);
 }
-.demo-tag,
-.soon-tag {
-  display: inline-block;
-  margin-top: 0.35rem;
-  border-radius: 5px;
-  padding: 0.2rem 0.55rem;
-  background: var(--color-warning-soft);
-  color: var(--color-deep-blue);
-  font-size: var(--font-size-label);
-}
-.hint,
-.future-note {
+.hint {
   font-size: var(--font-size-secondary);
 }
 label {
@@ -89,24 +78,6 @@ select {
 }
 small {
   display: block;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-label);
-}
-.future-options {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  font-size: var(--font-size-secondary);
-}
-.future-options li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.3rem 0.7rem;
-  border-top: 1px solid var(--color-border);
-  padding: 0.7rem 0;
-}
-.future-options span {
   color: var(--color-text-secondary);
   font-size: var(--font-size-label);
 }

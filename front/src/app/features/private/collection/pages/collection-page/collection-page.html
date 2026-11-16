@@ -5,7 +5,6 @@
       <h1>Mi BirdEx</h1>
       <p>Cada ave que reconoces es un nuevo descubrimiento. Guarda aquí tu recorrido.</p>
     </div>
-    <span class="local-tag"><app-icon name="info" /> En este navegador</span>
   </header>
 
   <app-collection-storage-notice />
@@ -139,7 +138,7 @@
       </div>
       <details class="region-collections">
         <summary>
-          Por región <span>{{ geographic().length }} colecciones del catálogo demostrativo</span>
+          Por región <span>{{ geographic().length }} colecciones del catálogo</span>
         </summary>
         <p class="collections-note">
           Las asociaciones regionales son orientativas y no representan avistamientos.
@@ -180,10 +179,6 @@
         }
       </div>
     </section>
-    <p class="local-note">
-      <app-icon name="info" /> Tu progreso pertenece a este navegador, sin cuenta ni sincronización
-      entre dispositivos. Marcar una especie no crea un registro con fecha, fotografía o ubicación.
-    </p>
   }
   @if (message()) {
     <p class="operation-message" role="status">{{ message() }}</p>

@@ -128,7 +128,6 @@ describe('Map exploration page', () => {
     await fixture.whenStable();
     expect(locate).not.toHaveBeenCalled();
     expect(fixture.nativeElement.querySelectorAll('.map-bird-link')).toHaveLength(12);
-    expect(fixture.nativeElement.textContent).toContain('No son avistamientos');
     expect(fixture.nativeElement.textContent).toContain('WebGL 2');
   });
 

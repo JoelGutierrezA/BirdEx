@@ -45,7 +45,7 @@
           </div>
           <div>
             <dt>Visibilidad</dt>
-            <dd>Personal · En este navegador</dd>
+            <dd>Personal</dd>
           </div>
         </dl>
         <a [routerLink]="['/aves', sighting.birdId]"
@@ -81,10 +81,6 @@
         </div>
       }
     </section>
-    <p class="local-note">
-      <app-icon name="info" />Este avistamiento es personal. No se publica ni se sincroniza con
-      otros dispositivos; su fotografía y sus datos permanecen en este navegador.
-    </p>
     @if (deleting()) {
       <app-delete-sighting
         [record]="sighting"

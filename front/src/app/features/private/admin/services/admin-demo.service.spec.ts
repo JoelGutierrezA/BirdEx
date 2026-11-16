@@ -15,7 +15,7 @@ describe('Isolated administrative demonstration data', () => {
       expect(EXPLORATION_LOCATIONS.some((place) => place.id === record.locationId)).toBe(true);
     }
     expect(service.sightingCount('demo-sur')).toBe(2);
-    expect(service.observerName('demo-sur')).toContain('demo');
+    expect(service.observerName('demo-sur')).toBe('Observadora Sur');
   });
   it('simulates review status without mutating mock sources or personal records', () => {
     const before = JSON.stringify({ DEMO_SIGHTINGS, DEMO_USERS }),

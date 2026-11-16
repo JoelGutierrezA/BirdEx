@@ -1,7 +1,7 @@
 <header class="page-heading">
   <div>
     <h1>Catálogo de aves</h1>
-    <p class="muted">12 especies base, con modificaciones locales de demostración.</p>
+    <p class="muted">Gestiona las especies del catálogo.</p>
   </div>
   <a #createLink class="action primary" routerLink="/admin/aves/nueva">Crear especie</a>
 </header>
@@ -38,7 +38,7 @@
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
-  <p role="status" class="hint">{{ filtered().length }} especies en la administración local.</p>
+  <p role="status" class="hint">{{ filtered().length }} especies en el catálogo.</p>
   <div class="table-frame">
     <table role="table" aria-label="Especies del catálogo administrativo">
       <thead>
@@ -56,7 +56,7 @@
             <td data-label="Especie">
               <a [routerLink]="['/admin/aves', entry.bird.id]">{{ entry.bird.commonName }}</a><small
                 ><i>{{ entry.bird.scientificName }}</i></small
-              ><small>{{ entry.original ? 'Especie base' : 'Creada en demo' }}</small>
+              ><small>{{ entry.original ? 'Especie base' : 'Especie añadida' }}</small>
             </td>
             <td data-label="Familia">{{ entry.bird.family }}</td>
             <td data-label="Regiones">{{ regionNames(entry) }}</td>
@@ -116,7 +116,7 @@
 @if (deleting(); as entry) {
   <app-admin-confirm
     [title]="'¿Eliminar ' + entry.bird.commonName + '?'"
-    description="Se retirará del catálogo de demostración. Su identificador y ficha se conservarán para no romper colecciones ni avistamientos históricos. No se eliminarán datos personales ni fotografías."
+    description="Se retirará del catálogo. Su identificador y ficha se conservarán para no romper colecciones ni avistamientos históricos. No se eliminarán datos personales ni fotografías."
     [busy]="busy()"
     [error]="confirmationError()"
     (cancelled)="deleting.set(null)"

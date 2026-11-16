@@ -8,7 +8,7 @@
         alt="BirdEx"
         width="2170"
         height="725"
-      /><span class="demo-badge">Demo</span>
+      />
     </div>
     <p class="eyebrow">Bienvenido a BirdEx</p>
     <h1 id="welcome-title">Descubre, captura<br />y colecciona aves</h1>
@@ -16,37 +16,22 @@
       Una nueva mirada a la naturaleza. Explora las aves de Chile y guarda los encuentros que hacen
       especial tu recorrido.
     </p>
-    <form (submit)="enter($event)" aria-label="Acceso de demostración">
-      <fieldset disabled aria-describedby="account-hint">
-        <legend>Inicio de sesión con cuenta <span>No disponible</span></legend>
+    <form (submit)="enter($event)" aria-label="Acceso a BirdEx">
+      <fieldset disabled>
+        <legend>Inicio de sesión</legend>
         <div class="future-fields">
           <div>
             <label for="demo-email">Correo electrónico</label
-            ><input
-              id="demo-email"
-              type="email"
-              autocomplete="off"
-              placeholder="Disponible más adelante"
-              disabled
-            />
+            ><input id="demo-email" type="email" autocomplete="off" disabled />
           </div>
           <div>
             <label for="demo-password">Contraseña</label
-            ><input
-              id="demo-password"
-              type="password"
-              autocomplete="off"
-              placeholder="Sin contraseñas en la demo"
-              disabled
-            />
+            ><input id="demo-password" type="password" autocomplete="off" disabled />
           </div>
         </div>
       </fieldset>
-      <p id="account-hint" class="account-hint">
-        Demostración sin cuentas reales. No ingreses credenciales: utiliza el acceso demo.
-      </p>
       <button class="button button-primary demo-entry" type="submit" [disabled]="entering()">
-        Entrar a BirdEx (demo)<app-icon name="arrow" />
+        Entrar a BirdEx<app-icon name="arrow" />
       </button>
     </form>
     <button
@@ -55,22 +40,17 @@
       [disabled]="entering()"
       (click)="enter($event, 'admin')"
     >
-      Acceder como administrador (demo)
+      Acceder como administrador
     </button>
-    <p class="admin-hint">Panel de demostración frontend, sin permisos ni seguridad de servidor.</p>
     <p class="register-note">
       <a routerLink="/registro" [queryParams]="{ returnTo: returnDestination() }"
         >¿No tienes cuenta? Regístrate</a
       >
     </p>
-    <p class="demo-note">
-      <app-icon name="info" />El acceso demo solo organiza la navegación. Tus colecciones y
-      avistamientos pertenecen a este navegador; salir no los borra.
-    </p>
     @if (!session.storageAvailable()) {
       <p class="session-note" role="status">
-        El navegador no permite recordar la sesión demo. Puedes entrar; al recargar quizá debas
-        ingresar otra vez.
+        El navegador no permite recordar la sesión. Puedes entrar; al recargar quizá debas ingresar
+        otra vez.
       </p>
     }
   </section>

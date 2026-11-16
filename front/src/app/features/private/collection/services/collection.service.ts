@@ -86,7 +86,7 @@ export class CollectionService {
         id: 'country:CL',
         name: 'Chile',
         kind: 'country' as const,
-        description: 'Todas las especies de Chile disponibles en este catálogo demostrativo.',
+        description: 'Todas las especies de Chile disponibles en este catálogo.',
         birdIds: birds
           .filter((bird) => bird.locations.some((place) => place.countryId === 'CL'))
           .map((bird) => bird.id),
@@ -97,7 +97,7 @@ export class CollectionService {
           id: `region:${region.id}`,
           name: region.name,
           kind: 'region' as const,
-          description: 'Especies asociadas a la región en el catálogo demostrativo.',
+          description: 'Especies asociadas a la región en el catálogo.',
           birdIds: birds
             .filter((bird) =>
               bird.locations.some(

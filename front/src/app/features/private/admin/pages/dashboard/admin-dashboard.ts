@@ -9,6 +9,17 @@ import { ExplorationService } from '../../../map/services/exploration.service';
   imports: [RouterLink],
   styles: [
     `
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .dashboard-icon {
+        width: 72px;
+        height: 48px;
+        flex-shrink: 0;
+        object-fit: contain;
+      }
       .metrics {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -38,57 +49,54 @@ import { ExplorationService } from '../../../map/services/exploration.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header class="page-heading">
       <div>
-        <h1>Dashboard</h1>
-        <p class="muted">Una vista general de la demostración.</p>
+        <h1>
+          <img
+            class="dashboard-icon"
+            src="assets/Iconos/Icono%20Dashboard.png"
+            alt=""
+            width="1536"
+            height="1024"
+          />Dashboard
+        </h1>
+        <p class="muted">Una vista general de BirdEx.</p>
       </div>
-      <span class="badge">Datos locales y simulados</span>
     </header>
     <section class="metrics" aria-label="Indicadores administrativos">
       <article class="card metric">
         <p>Especies visibles</p>
-        <strong data-testid="admin-species-total">{{ catalog.visibleCount() }}</strong><small
-          >Catálogo de este navegador</small
-        >
+        <strong data-testid="admin-species-total">{{ catalog.visibleCount() }}</strong>
       </article>
       <article class="card metric">
-        <p>Usuarios demo</p>
-        <strong data-testid="admin-users-total">{{ demo.users.length }}</strong><small
-          >Cuentas ficticias</small
-        >
+        <p>Usuarios</p>
+        <strong data-testid="admin-users-total">{{ demo.users.length }}</strong>
       </article>
       <article class="card metric">
-        <p>Avistamientos públicos demo</p>
-        <strong data-testid="admin-sightings-total">{{ demo.sightings().length }}</strong><small
-          >Ejemplos, no publicaciones reales</small
-        >
+        <p>Avistamientos públicos</p>
+        <strong data-testid="admin-sightings-total">{{ demo.sightings().length }}</strong>
       </article>
       <article class="card metric">
-        <p>Ubicaciones de referencia</p>
-        <strong data-testid="admin-locations-total">{{ locations().length }}</strong><small
-          >Lugares del mapa existente</small
-        >
+        <p>Ubicaciones</p>
+        <strong data-testid="admin-locations-total">{{ locations().length }}</strong>
       </article>
       <article class="card metric">
         <p>Pendientes de revisión</p>
-        <strong data-testid="admin-pending-total">{{ demo.pending() }}</strong><small
-          >Revisión simulada</small
-        >
+        <strong data-testid="admin-pending-total">{{ demo.pending() }}</strong>
       </article>
     </section>
-    <h2>Administrar la demostración</h2>
+    <h2>Administrar BirdEx</h2>
     <section class="grid quick">
       <a class="card" routerLink="/admin/aves"
         ><h3>Catálogo de aves</h3>
-        <p>Crear, editar y gestionar visibilidad local.</p></a
+        <p>Crear, editar y gestionar visibilidad.</p></a
       ><a class="card" routerLink="/admin/usuarios"
-        ><h3>Usuarios de ejemplo</h3>
-        <p>Consultar perfiles ficticios y sus indicadores.</p></a
+        ><h3>Usuarios</h3>
+        <p>Consultar perfiles y sus indicadores.</p></a
       ><a class="card" routerLink="/admin/avistamientos"
         ><h3>Revisar avistamientos</h3>
-        <p>Simular estados sin tocar tus encuentros personales.</p></a
+        <p>Gestionar estados de revisión.</p></a
       ><a class="card" routerLink="/admin/ubicaciones"
         ><h3>Explorar ubicaciones</h3>
-        <p>Buscar los lugares de referencia y verlos en el mapa.</p></a
+        <p>Buscar lugares y verlos en el mapa.</p></a
       >
     </section>`,
 })

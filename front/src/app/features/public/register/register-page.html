@@ -2,6 +2,13 @@
   >Saltar al contenido</a
 >
 <main id="register-content" class="register-page" tabindex="-1">
+  <a
+    class="button back-to-login"
+    routerLink="/login"
+    [queryParams]="{ returnTo: returnDestination() }"
+  >
+    Volver al login
+  </a>
   <section class="register-card" aria-labelledby="register-title">
     <div class="brand-row">
       <img
@@ -11,22 +18,11 @@
         width="2170"
         height="725"
       />
-      <span class="demo-badge">Próximamente</span>
     </div>
     <p class="eyebrow">Tu próxima aventura</p>
     <h1 id="register-title">Crea tu cuenta</h1>
     <p class="intro">Prepárate para descubrir y coleccionar las aves de Chile con BirdEx.</p>
-    <p id="registration-availability" class="availability">
-      Las cuentas reales todavía no están disponibles. Puedes probar la validación de este
-      formulario; no se enviarán ni guardarán tus datos y no se iniciará una sesión.
-    </p>
-    <form
-      [formGroup]="form"
-      (ngSubmit)="submit()"
-      aria-labelledby="register-title"
-      aria-describedby="registration-availability"
-      novalidate
-    >
+    <form [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="register-title" novalidate>
       <p class="form-hint">Todos los campos son obligatorios.</p>
       <div class="field">
         <label for="register-username">Nombre de usuario</label>
@@ -92,9 +88,7 @@
             {{ showPassword() ? 'Ocultar' : 'Mostrar' }}
           </button>
         </div>
-        <p id="register-password-hint" class="form-hint">
-          Usa al menos 8 caracteres. La contraseña no se guarda.
-        </p>
+        <p id="register-password-hint" class="form-hint">Usa al menos 8 caracteres.</p>
         @if (errorFor('password'); as error) {
           <p id="register-password-error" class="field-error">{{ error }}</p>
         }
@@ -143,8 +137,7 @@
         aria-live="polite"
         tabindex="-1"
       >
-        Los campos son válidos. El registro estará disponible cuando habilitemos las cuentas reales.
-        No se creó una cuenta ni se inició sesión. Las contraseñas se vaciaron del formulario.
+        Formulario validado.
       </div>
     }
     <p class="login-note">
@@ -153,7 +146,7 @@
       >
     </p>
     <a class="demo-link" routerLink="/login" [queryParams]="{ returnTo: returnDestination() }"
-      >Explorar BirdEx en modo demo</a
+      >Explorar BirdEx</a
     >
   </section>
 </main>

@@ -23,9 +23,6 @@ import { normalizeSearch } from '../../../../../shared/catalog/services/catalog-
   imports: [FormsModule, MapCanvas],
   templateUrl: './admin-locations.html',
   styles: `
-    .future-actions {
-      margin-bottom: 1.25rem;
-    }
     .map-view {
       height: 440px;
       margin-bottom: 1.5rem;

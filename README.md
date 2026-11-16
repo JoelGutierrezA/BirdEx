@@ -130,13 +130,13 @@ npm start --prefix front
 ```
 
 Angular estará disponible en **http://localhost:4200**. Abre `/login` y pulsa
-**Entrar a BirdEx (demo)**; los campos de correo y contraseña son referencias
+**Entrar a BirdEx**; los campos de correo y contraseña son referencias
 visuales deshabilitadas. Para salir utiliza la acción del menú lateral o del
 encabezado móvil. El frontend no necesita iniciar el backend.
 
-Para administrar, pulsa **Acceder como administrador (demo)** en `/login`.
-Abre `/admin/dashboard` con un layout independiente. **Volver a BirdEx** cambia
-al modo observador; **Cerrar sesión demo** regresa al login sin borrar datos.
+Para administrar, pulsa **Acceder como administrador** en `/login`.
+Abre `/admin/dashboard` con un layout independiente. **Cerrar sesión** regresa
+al login sin borrar datos; desde allí puedes elegir nuevamente el modo demo.
 
 El enlace **¿No tienes cuenta? Regístrate** abre `/registro`. Allí puedes validar
 nombre de usuario, correo y dos campos de contraseña; se requieren al menos ocho

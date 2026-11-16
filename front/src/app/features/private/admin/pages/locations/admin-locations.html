@@ -1,9 +1,8 @@
 <header class="page-heading">
   <div>
     <h1>Ubicaciones</h1>
-    <p class="muted">Los 29 lugares de referencia del mapa existente, sin edición persistente.</p>
+    <p class="muted">Explora las ubicaciones de BirdEx.</p>
   </div>
-  <span class="badge">Datos geográficos de demostración</span>
 </header>
 <section class="card">
   <div class="filters">
@@ -35,23 +34,8 @@
       </select>
     </div>
   </div>
-  <p class="hint" role="status">{{ filtered().length }} ubicaciones de referencia.</p>
+  <p class="hint" role="status">{{ filtered().length }} ubicaciones.</p>
 </section>
-<p class="hint" id="location-future-actions">
-  Agregar, editar o desactivar ubicaciones estará disponible con la futura API. Este panel no
-  modifica las ubicaciones ni solicita tu posición.
-</p>
-<div class="actions future-actions" role="group" aria-label="Acciones futuras de ubicaciones">
-  <button class="action" type="button" disabled aria-describedby="location-future-actions">
-    Agregar ubicación
-  </button>
-  <button class="action" type="button" disabled aria-describedby="location-future-actions">
-    Editar ubicación
-  </button>
-  <button class="action" type="button" disabled aria-describedby="location-future-actions">
-    Desactivar ubicación
-  </button>
-</div>
 @if (selected(); as selected) {
   <p class="selected" role="status">
     <strong>{{ selected.name }}</strong> · Latitud {{ selected.center[1] }} · Longitud
@@ -60,7 +44,7 @@
 }
 <div #mapView class="map-view">
   <app-map-canvas
-    mapLabel="Mapa administrativo de ubicaciones de referencia"
+    mapLabel="Mapa administrativo de ubicaciones"
     [initialCamera]="initialCamera"
     [locations]="filtered()"
     [selectedLocation]="selected() ?? undefined"

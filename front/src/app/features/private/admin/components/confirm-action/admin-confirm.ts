@@ -27,7 +27,7 @@ import {
     <div class="actions">
       <button type="button" [disabled]="busy()" (click)="dismiss()">Cancelar</button
       ><button type="button" class="confirm" [disabled]="busy()" (click)="confirmed.emit()">
-        {{ busy() ? 'Eliminando…' : 'Eliminar especie de la demo' }}
+        {{ busy() ? 'Eliminando…' : 'Eliminar especie' }}
       </button>
     </div>
   </dialog>`,

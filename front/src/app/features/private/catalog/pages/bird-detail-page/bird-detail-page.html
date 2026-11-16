@@ -67,19 +67,11 @@
       <section class="distribution" aria-labelledby="distribution-title">
         <p class="eyebrow"><app-icon name="pin" /> Territorio y hábitat</p>
         <h2 id="distribution-title">Distribución geográfica</h2>
-        <p>Regiones de {{ countries() }} asociadas a esta especie en nuestra selección inicial.</p>
+        <p>Regiones de {{ countries() }} asociadas a esta especie.</p>
         <div class="region-tags">
           @for (region of regions(); track region.id) {
             <span>{{ region.shortName }}</span>
           }
-        </div>
-        <div class="distribution-note">
-          <app-icon name="info" />
-          <p>
-            Información demostrativa. Estas asociaciones no son un mapa de distribución exhaustivo
-            ni garantizan encontrar la especie en una ubicación. No representan avistamientos
-            registrados.
-          </p>
         </div>
       </section>
       <app-sighting-summary [birdId]="bird.id" [allowNew]="catalog.isVisible(bird.id)" />

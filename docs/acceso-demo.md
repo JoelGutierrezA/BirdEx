@@ -58,7 +58,7 @@ Entrar y salir reemplazan la entrada actual del historial.
 
 - Login reutiliza el logotipo oficial y la foto acreditada del cóndor del catálogo.
   Los dos campos visuales permanecen deshabilitados y no se leen ni guardan.
-  Solo el botón «Entrar a BirdEx (demo)» realiza el acceso; registro es una referencia futura.
+  Solo el botón «Entrar a BirdEx» realiza el acceso; registro es una referencia futura.
 - `InternalLayout` contiene sidebar, encabezado, contenido, footer y barra inferior.
   La presentación de los cinco enlaces es compartida y declara `aria-current="page"`.
 - Desde 1024 px se muestra un sidebar de 244 px con salida al pie. En móvil hay

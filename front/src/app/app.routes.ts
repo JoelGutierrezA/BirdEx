@@ -23,7 +23,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'login',
-        title: 'Bienvenido a BirdEx · Demo',
+        title: 'Bienvenido a BirdEx',
         loadComponent: () => import('./features/public/login/login-page').then((m) => m.LoginPage),
       },
       {

@@ -29,16 +29,15 @@ describe('Settings page and explicit erasure confirmation', () => {
       ],
     });
   });
-  it('shows the five sections, 16 region options and informational future features without credential inputs', async () => {
+  it('shows account, preferences and storage with 16 regions and no credential inputs', async () => {
     const fixture = TestBed.createComponent(SettingsPage);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     expect(Array.from(element.querySelectorAll('.settings-card h2'), (h) => h.textContent)).toEqual(
-      ['Cuenta', 'Preferencias', 'Privacidad', 'Notificaciones', 'Datos y almacenamiento'],
+      ['Cuenta', 'Preferencias', 'Datos y almacenamiento'],
     );
     expect(element.querySelectorAll('#default-region option')).toHaveLength(17);
     expect(element.querySelectorAll('input')).toHaveLength(0);
-    expect(element.textContent).toContain('Cuenta de demostración');
     expect(element.textContent).toContain('Español');
     expect(erase).not.toHaveBeenCalled();
   });

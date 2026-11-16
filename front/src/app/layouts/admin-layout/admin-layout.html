@@ -3,8 +3,8 @@
   <a routerLink="/admin/dashboard" class="brand" aria-label="BirdEx, dashboard administrativo"
     ><img src="assets/Logo%20BirdEx%20S.png" alt="BirdEx" width="2170" height="725"
   /></a>
-  <p class="sidebar-label">Administración · Demo</p>
-  <app-admin-navigation (observerRequested)="observer()" (exitRequested)="exit()" />
+  <p class="sidebar-label">Administración</p>
+  <app-admin-navigation (exitRequested)="exit()" />
 </aside>
 <div class="admin-main">
   <header class="admin-header">
@@ -18,15 +18,9 @@
       (click)="openMenu()"
     >
       <app-icon name="menu" /></button
-    ><strong>Panel de administración</strong><span>Demo local</span>
+    ><strong>Panel de administración</strong>
   </header>
-  <main id="admin-content" tabindex="-1">
-    <p class="demo-note">
-      Demostración frontend. Los usuarios y avistamientos son ejemplos; las ediciones del catálogo
-      solo afectan este navegador.
-    </p>
-    <app-catalog-notice /><router-outlet />
-  </main>
+  <main id="admin-content" tabindex="-1"><app-catalog-notice /><router-outlet /></main>
 </div>
 <dialog
   #menu
@@ -49,7 +43,6 @@
   <app-admin-navigation
     label="Navegación administrativa móvil"
     (navigate)="closeMenu()"
-    (observerRequested)="observer()"
     (exitRequested)="exit()"
   />
 </dialog>

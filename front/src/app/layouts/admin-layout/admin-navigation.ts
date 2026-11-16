@@ -13,16 +13,25 @@ import { Icon } from '../../shared/components/icon/icon';
           [routerLinkActiveOptions]="{ exact: item.path === '/admin/dashboard' }"
           ariaCurrentWhenActive="page"
           (click)="navigate.emit()"
-          ><app-icon [name]="item.icon" />{{ item.label }}</a
+        >
+          @if (item.path === '/admin/dashboard') {
+            <img
+              class="dashboard-icon"
+              src="assets/Iconos/Icono%20Dashboard.png"
+              alt=""
+              width="1536"
+              height="1024"
+            />
+          } @else {
+            <app-icon [name]="item.icon" />
+          }
+          {{ item.label }}</a
         >
       }
     </nav>
     <div class="other-actions">
-      <button type="button" (click)="observerRequested.emit()">
-        <app-icon name="back" />Volver a BirdEx</button
-      ><button type="button" (click)="exitRequested.emit()">
+      <button type="button" (click)="exitRequested.emit()">
         <img src="assets/Iconos/Icono%20Salir.png" alt="" width="1254" height="1254" />Cerrar sesión
-        demo
       </button>
     </div>`,
   styles: `
@@ -76,12 +85,16 @@ import { Icon } from '../../shared/components/icon/icon';
       height: 28px;
       object-fit: contain;
     }
+    .dashboard-icon {
+      width: 36px;
+      height: 24px;
+      flex-shrink: 0;
+    }
   `,
 })
 export class AdminNavigation {
   readonly label = input('Navegación administrativa');
   readonly navigate = output<void>();
-  readonly observerRequested = output<void>();
   readonly exitRequested = output<void>();
   protected readonly items = [
     { path: '/admin/dashboard', label: 'Dashboard', icon: 'collection' },

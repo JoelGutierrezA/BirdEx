@@ -28,17 +28,17 @@ export const ADMIN_ROUTES: Routes = [
   },
   {
     path: 'usuarios',
-    title: 'Usuarios mock · Administración BirdEx',
+    title: 'Usuarios · Administración BirdEx',
     loadComponent: () => import('./pages/users/admin-users').then((m) => m.AdminUsers),
   },
   {
     path: 'usuarios/:id',
-    title: 'Usuario mock · Administración BirdEx',
+    title: 'Usuario · Administración BirdEx',
     loadComponent: () => import('./pages/users/admin-users').then((m) => m.AdminUsers),
   },
   {
     path: 'avistamientos',
-    title: 'Avistamientos mock · Administración BirdEx',
+    title: 'Avistamientos · Administración BirdEx',
     loadComponent: () => import('./pages/sightings/admin-sightings').then((m) => m.AdminSightings),
   },
   {

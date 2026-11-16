@@ -39,12 +39,6 @@ legend {
   font-size: var(--font-size-secondary);
   color: var(--color-text-secondary);
 }
-legend span {
-  display: inline-block;
-  margin-left: 0.4rem;
-  color: var(--color-primary);
-  font-size: var(--font-size-label);
-}
 .future-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -75,17 +69,12 @@ input::placeholder {
   color: var(--color-text-secondary);
   opacity: 1;
 }
-.account-hint,
 .register-note,
-.demo-note,
 .session-note {
   font-size: var(--font-size-secondary);
 }
-.account-hint {
-  color: var(--color-text-secondary);
-  margin: 0.85rem 0 1.2rem;
-}
 .demo-entry {
+  margin-top: 1.2rem;
   width: 100%;
   justify-content: space-between;
 }
@@ -100,17 +89,6 @@ input::placeholder {
   min-height: 44px;
   color: var(--color-primary);
   font-weight: var(--font-weight-medium);
-}
-.demo-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-  margin-top: 1.5rem;
-  color: var(--color-text-secondary);
-}
-.demo-note app-icon {
-  color: var(--color-info-text);
-  margin-top: 0.2rem;
 }
 .session-note {
   padding: 0.8rem;
@@ -187,9 +165,4 @@ figcaption {
 }
 .admin-entry:hover {
   background: var(--color-primary-soft);
-}
-.admin-hint {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-label);
-  margin: 0.5rem 0;
 }

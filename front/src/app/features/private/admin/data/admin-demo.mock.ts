@@ -2,21 +2,21 @@ import { DemoSighting, DemoUser } from '../models/admin-demo';
 export const DEMO_USERS: readonly DemoUser[] = [
   {
     id: 'demo-norte',
-    name: 'Observador demo Norte',
+    name: 'Observador Norte',
     status: 'active',
     role: 'observer',
     discoveredBirdIds: ['condor-andino', 'chincol'],
   },
   {
     id: 'demo-sur',
-    name: 'Observadora demo Sur',
+    name: 'Observadora Sur',
     status: 'active',
     role: 'observer',
     discoveredBirdIds: ['chucao', 'siete-colores', 'chincol'],
   },
   {
     id: 'demo-admin',
-    name: 'Administrador de ejemplo',
+    name: 'Administrador',
     status: 'inactive',
     role: 'admin',
     discoveredBirdIds: ['chucao'],

@@ -1,14 +1,8 @@
 <header class="page-heading">
   <div>
-    <h1>Avistamientos de demostración</h1>
-    <p class="muted">Registros públicos ficticios, separados de tus avistamientos personales.</p>
+    <h1>Avistamientos</h1>
   </div>
-  <span class="badge">Revisión simulada</span>
 </header>
-<p class="hint">
-  Los estados se conservan durante esta visita y se reinician al recargar. Las fotografías son
-  referencias del catálogo, no evidencia de encuentros reales.
-</p>
 @if (notice()) {
   <p role="status" class="card">{{ notice() }}</p>
 }
@@ -16,13 +10,13 @@
   <p class="error" role="alert">{{ error() }}</p>
 }
 <section class="card">
-  <table role="table" aria-label="Avistamientos ficticios para revisión">
+  <table role="table" aria-label="Avistamientos para revisión">
     <thead>
       <tr>
         <th scope="col">Especie y observador</th>
         <th scope="col">Fecha</th>
         <th scope="col">Ubicación</th>
-        <th scope="col">Referencia visual</th>
+        <th scope="col">Fotografía</th>
         <th scope="col">Revisión</th>
       </tr>
     </thead>
@@ -33,11 +27,11 @@
             <strong>{{ birdName(record.birdId) }}</strong><small>{{
               demo.observerName(record.observerId)
             }}</small
-            ><small>{{ record.id }}</small>
+            ><small>{{ record.id.replace('demo-', '') }}</small>
           </td>
           <td data-label="Fecha">{{ date(record.observedOn) }}</td>
           <td data-label="Ubicación">{{ locationName(record.locationId) }}</td>
-          <td data-label="Referencia visual">
+          <td data-label="Fotografía">
             @if (photo(record.photoReferenceId); as photo) {
               <figure>
                 <div class="reference-photo">
@@ -46,11 +40,11 @@
                 <figcaption><app-photo-credit [photo]="photo" /></figcaption>
               </figure>
             } @else {
-              <span class="muted">Sin fotografía de referencia</span>
+              <span class="muted">Sin fotografía</span>
             }
           </td>
           <td data-label="Estado de revisión">
-            <label class="hint" [for]="'review-' + record.id">Estado simulado</label
+            <label class="hint" [for]="'review-' + record.id">Estado de revisión</label
             ><select
               class="review-select"
               [id]="'review-' + record.id"

@@ -125,7 +125,7 @@ describe('BirdEx navigation and catalog interaction', () => {
         '#collection-select optgroup[label="Regiones de Chile"] option',
       ),
     ).toHaveLength(16);
-    expect(harness.routeNativeElement!.textContent).toContain('catálogo demostrativo');
+    expect(harness.routeNativeElement!.textContent).toContain('especies del catálogo');
   });
 
   it('opens geographic exploration at the existing map route', async () => {
@@ -133,7 +133,7 @@ describe('BirdEx navigation and catalog interaction', () => {
     expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Explorar mapa');
     expect(harness.routeNativeElement!.querySelector('#location-query')).toBeTruthy();
     expect(harness.routeNativeElement!.querySelectorAll('.map-bird-link')).toHaveLength(12);
-    expect(harness.routeNativeElement!.textContent).toContain('Datos demostrativos');
+    expect(harness.routeNativeElement!.querySelector('app-map-canvas')).toBeTruthy();
   });
 
   it('handles an unknown page', async () => {

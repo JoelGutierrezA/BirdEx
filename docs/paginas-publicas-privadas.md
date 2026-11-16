@@ -99,7 +99,7 @@ controles durante la visita y se pierden al recargar o cambiar de página.
 No se muestran mensajes de registro exitoso ni se crean usuarios ficticios.
 
 El enlace **¿No tienes cuenta? Regístrate** abre `/registro` desde el login.
-**¿Ya tienes cuenta? Inicia sesión** y **Explorar BirdEx en modo demo** regresan
+**¿Ya tienes cuenta? Inicia sesión** y **Explorar BirdEx** regresan
 al login, donde continúan disponibles ambos accesos de demostración.
 
 ## Inventario de cambios
