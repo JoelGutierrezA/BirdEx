@@ -39,7 +39,7 @@ describe('BirdEx navigation and catalog interaction', () => {
     harness.detectChanges();
     harness
       .routeNativeElement!.querySelector<HTMLAnchorElement>(
-        'app-community-sighting-card a[href="/observadores/demo-horizonte"]',
+        'app-community-sighting-row a[href="/observadores/demo-horizonte"]',
       )!
       .click();
     await harness.fixture.whenStable();
@@ -51,7 +51,7 @@ describe('BirdEx navigation and catalog interaction', () => {
     harness.detectChanges();
     harness
       .routeNativeElement!.querySelector<HTMLAnchorElement>(
-        'app-community-sighting-card a[href="/aves/condor-andino"]',
+        'app-community-sighting-row a[href="/aves/condor-andino"]',
       )!
       .click();
     await harness.fixture.whenStable();

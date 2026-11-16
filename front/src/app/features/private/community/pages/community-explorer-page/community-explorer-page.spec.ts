@@ -47,6 +47,115 @@ describe('Community explorer navigation and controls', () => {
     );
     await settle(h);
   }
+  it('opens the shared detail without changing combined filters, order or page and restores focus on Escape', async () => {
+    const observer = MOCK_OBSERVERS[0];
+    observers.next([
+      {
+        ...observer,
+        sightings: Array.from({ length: 23 }, (_, i) => ({
+          ...observer.sightings[0],
+          id: 'detail-test-' + i,
+          observedOn: '2025-01-' + (i + 1).toString().padStart(2, '0'),
+        })),
+      },
+    ]);
+    const h = await start();
+    await fill(h, 'community-search', 'Scelorchilus');
+    await fill(h, 'community-species', 'chucao');
+    await fill(h, 'community-region', 'CL-RM');
+    await fill(h, 'community-from', '2025-01-01');
+    await fill(h, 'community-to', '2025-01-23');
+    await fill(h, 'community-order', 'oldest');
+    h.routeNativeElement!.querySelectorAll<HTMLButtonElement>('.pagination button')[1].click();
+    await settle(h);
+    const state = () =>
+      Array.from(
+        h.routeNativeElement!.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+          '.filters input, .filters select',
+        ),
+        (input) => input.value,
+      );
+    const filters = state();
+    const opener = h.routeNativeElement!.querySelector<HTMLButtonElement>(
+      '.results-grid .detail-button',
+    )!;
+    opener.click();
+    await settle(h);
+    const dialog = h.routeNativeElement!.querySelector('dialog')!;
+    expect(dialog.open).toBe(true);
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.textContent).toContain('detail-test-10');
+    expect(dialog.textContent).toContain('Scelorchilus rubecula');
+    expect(dialog.textContent).toContain('Ejemplo ficticio: un canto');
+    expect(dialog.querySelector('app-photo-credit a')).toBeTruthy();
+    expect(h.routeNativeElement!.querySelector('.explorer-page')!.hasAttribute('inert')).toBe(true);
+    expect(document.activeElement).toBe(dialog.querySelector('.close-button'));
+    dialog.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    await settle(h);
+    expect(h.routeNativeElement!.querySelector('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    expect(h.routeNativeElement!.querySelector('.explorer-page')!.hasAttribute('inert')).toBe(
+      false,
+    );
+    expect(state()).toEqual(filters);
+    expect(h.routeNativeElement!.querySelector('.pagination')!.textContent).toContain(
+      'Página 2 de 3',
+    );
+    expect(
+      h.routeNativeElement!.querySelectorAll('.results-grid > app-community-sighting-card'),
+    ).toHaveLength(10);
+    expect(TestBed.inject(Router).url).toBe('/comunidad/avistamientos');
+  });
+  it('shows only the selected public record and removes the dialog when its authorization disappears', async () => {
+    const h = await start();
+    h.routeNativeElement!.querySelectorAll<HTMLButtonElement>(
+      '.results-grid .detail-button',
+    )[1].click();
+    await settle(h);
+    const dialog = h.routeNativeElement!.querySelector('dialog')!;
+    expect(dialog.textContent).toContain('horizonte-2');
+    expect(dialog.textContent).toContain('Ubicación protegida');
+    for (const secret of ['-33.45678', '-70.65432', 'brisa-privado', 'reserva-1', 'photoId'])
+      expect(dialog.textContent).not.toContain(secret);
+    observers.next(
+      MOCK_OBSERVERS.map((observer) => ({ ...observer, profileVisibility: 'private' })),
+    );
+    await settle(h);
+    expect(h.routeNativeElement!.querySelector('dialog')).toBeNull();
+    expect(h.routeNativeElement!.querySelector('.explorer-page')!.hasAttribute('inert')).toBe(
+      false,
+    );
+  });
+  it('navigates from the same detail component to species and observers', async () => {
+    const h = await start();
+    h.routeNativeElement!.querySelector<HTMLButtonElement>('.results-grid .detail-button')!.click();
+    await settle(h);
+    const opener = h.routeNativeElement!.querySelector<HTMLButtonElement>(
+      '.results-grid .detail-button',
+    )!;
+    h.routeNativeElement!.querySelector<HTMLButtonElement>('dialog .close-button')!.click();
+    await settle(h);
+    expect(document.activeElement).toBe(opener);
+    opener.click();
+    await settle(h);
+    h.routeNativeElement!.querySelector<HTMLAnchorElement>(
+      'dialog a[href="/aves/condor-andino"]',
+    )!.click();
+    await settle(h);
+    expect(TestBed.inject(Router).url).toBe('/aves/condor-andino');
+    await h.navigateByUrl('/comunidad/avistamientos');
+    await settle(h);
+    h.routeNativeElement!.querySelector<HTMLButtonElement>('.results-grid .detail-button')!.click();
+    await settle(h);
+    h.routeNativeElement!.querySelector<HTMLAnchorElement>(
+      'dialog a[href="/observadores/demo-horizonte"]',
+    )!.click();
+    await settle(h);
+    expect(TestBed.inject(Router).url).toBe('/observadores/demo-horizonte');
+    expect(h.routeNativeElement!.querySelector('h1')!.textContent).toBe('Horizonte Austral');
+  });
   it('preselects valid species from the URL and ignores invalid IDs without disabling other filters', async () => {
     const h = await RouterTestingHarness.create('/comunidad/avistamientos?especie=chucao');
     await settle(h);
@@ -75,7 +184,7 @@ describe('Community explorer navigation and controls', () => {
   it('opens from Home, keeps Home active and returns without adding primary navigation', async () => {
     const h = await RouterTestingHarness.create('/home');
     await settle(h);
-    expect(h.routeNativeElement!.querySelectorAll('app-community-sighting-card')).toHaveLength(5);
+    expect(h.routeNativeElement!.querySelectorAll('app-community-sighting-row')).toHaveLength(5);
     h.routeNativeElement!.querySelector<HTMLAnchorElement>(
       'a[href="/comunidad/avistamientos"]',
     )!.click();

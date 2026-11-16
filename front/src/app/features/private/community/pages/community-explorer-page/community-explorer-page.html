@@ -119,7 +119,12 @@
       </p>
       <div class="results-grid">
         @for (record of results().sightings; track record.observer.id + ':' + record.id) {
-          <app-community-sighting-card [sighting]="record" [explorer]="true" />
+          <app-community-sighting-card
+            [sighting]="record"
+            [explorer]="true"
+            [detailAvailable]="true"
+            (detail)="openDetail(record, $event)"
+          />
         } @empty {
           <div class="state-message empty-results">
             @if (!records().length) {
@@ -153,3 +158,11 @@
     }
   }
 </div>
+
+@if (detailRecord(); as record) {
+  <app-community-sighting-detail
+    [record]="record"
+    [returnFocusTo]="opener()"
+    (closed)="closeDetail()"
+  />
+}

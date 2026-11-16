@@ -114,7 +114,7 @@ describe('Personal Home and demo profile', () => {
     expect(register.querySelector('app-icon')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Cada avistamiento cuenta');
     expect(fixture.nativeElement.textContent).not.toContain('Tu próximo encuentro');
-    expect(fixture.nativeElement.querySelectorAll('app-community-sighting-card')).toHaveLength(5);
+    expect(fixture.nativeElement.querySelectorAll('app-community-sighting-row')).toHaveLength(5);
     const sections = fixture.nativeElement.querySelectorAll(
       '.home-heading, app-community-latest, .recent-activity',
     );
@@ -123,7 +123,9 @@ describe('Personal Home and demo profile', () => {
       'APP-COMMUNITY-LATEST',
       'SECTION',
     ]);
-    expect(fixture.nativeElement.querySelector('.community-latest button')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.community-latest button.all-sightings'),
+    ).toBeNull();
     expect(fixture.nativeElement.querySelector('a[href="/comunidad/avistamientos"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="sightings-total"]').textContent).toBe(
       '0',
@@ -150,7 +152,7 @@ describe('Personal Home and demo profile', () => {
       fixture.nativeElement.querySelector('[data-testid="sightings-total"]').textContent.trim(),
     ).toBe('0');
     expect(fixture.nativeElement.querySelectorAll('app-sighting-card')).toHaveLength(0);
-    expect(fixture.nativeElement.querySelectorAll('app-community-sighting-card')).toHaveLength(5);
+    expect(fixture.nativeElement.querySelectorAll('app-community-sighting-row')).toHaveLength(5);
   });
 
   it('shows the fixed local profile, actual counts and personal lists without inventing a joining date', async () => {

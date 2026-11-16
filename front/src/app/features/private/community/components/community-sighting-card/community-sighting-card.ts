@@ -13,6 +13,11 @@ import { CommunityFeedSighting } from '../../models/community';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommunitySightingCard {
+  readonly detailAvailable = input(false);
+  readonly detail = output<HTMLElement>();
+  protected openDetail(event: Event): void {
+    this.detail.emit(event.currentTarget as HTMLElement);
+  }
   readonly selectable = input(false);
   readonly selected = input(false);
   readonly selectSighting = output<void>();

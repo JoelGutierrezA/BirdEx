@@ -13,6 +13,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CatalogService } from '../../../../../shared/catalog/services/catalog.service';
 import { CHILE_REGIONS } from '../../../../../shared/catalog/data/geography.mock';
 import { CommunityService } from '../../services/community.service';
+import { CommunitySightingDetail } from '../../components/community-sighting-detail/community-sighting-detail';
+import { CommunityFeedSighting } from '../../models/community';
 import { CommunitySightingCard } from '../../components/community-sighting-card/community-sighting-card';
 import {
   CommunityFilters,
@@ -22,7 +24,7 @@ import {
 } from '../../models/community-explorer';
 @Component({
   selector: 'app-community-explorer-page',
-  imports: [FormsModule, RouterLink, CommunitySightingCard],
+  imports: [FormsModule, RouterLink, CommunitySightingCard, CommunitySightingDetail],
   templateUrl: './community-explorer-page.html',
   styleUrl: './community-explorer-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +40,21 @@ export class CommunityExplorerPage {
     const data = this.data();
     return data.state === 'ready' ? data.sightings : [];
   });
+  private readonly detailKey = signal<string | null>(null);
+  protected readonly opener = signal<HTMLElement | null>(null);
+  protected readonly detailRecord = computed(
+    () => this.records().find((record) => this.recordKey(record) === this.detailKey()) ?? null,
+  );
+  private recordKey(record: CommunityFeedSighting): string {
+    return record.observer.id + ':' + record.id;
+  }
+  protected openDetail(record: CommunityFeedSighting, trigger: HTMLElement): void {
+    this.opener.set(trigger);
+    this.detailKey.set(this.recordKey(record));
+  }
+  protected closeDetail(): void {
+    this.detailKey.set(null);
+  }
   private readonly availableBirds = toSignal(inject(CatalogService).search(), { initialValue: [] });
   private readonly query = toSignal(inject(ActivatedRoute).queryParamMap);
   private lastQuery?: string;

@@ -19,16 +19,33 @@
       </p>
     }
     @case ('ready') {
-      <div class="community-grid">
-        @for (sighting of current.sightings; track sighting.observer.id + ':' + sighting.id) {
-          <app-community-sighting-card [sighting]="sighting" />
-        } @empty {
-          <p class="feed-state empty-community">
-            Todavía no hay avistamientos públicos disponibles. Solo aparecerán registros que
-            respeten la privacidad de cada observador.
-          </p>
-        }
-      </div>
+      @if (current.sightings.length) {
+        <div class="community-exploration">
+          <div
+            class="community-list"
+            role="group"
+            aria-label="Seleccionar un avistamiento reciente"
+          >
+            @for (sighting of current.sightings; track key(sighting)) {
+              <app-community-sighting-row
+                [record]="sighting"
+                [selected]="selected() !== null && key(selected()!) === key(sighting)"
+                (selectRecord)="select(sighting)"
+                (detail)="openDetail(sighting, $event)"
+              />
+            }
+          </div>
+          <div class="map-side">
+            <h3>Ubicación del avistamiento seleccionado</h3>
+            <app-public-sighting-map [record]="selected()" />
+          </div>
+        </div>
+      } @else {
+        <p class="feed-state empty-community">
+          Todavía no hay avistamientos públicos disponibles. Solo aparecerán registros que respeten
+          la privacidad de cada observador.
+        </p>
+      }
     }
   }
   <footer>
@@ -42,3 +59,11 @@
     }
   </footer>
 </section>
+
+@if (detailRecord(); as record) {
+  <app-community-sighting-detail
+    [record]="record"
+    [returnFocusTo]="opener()"
+    (closed)="closeDetail()"
+  />
+}

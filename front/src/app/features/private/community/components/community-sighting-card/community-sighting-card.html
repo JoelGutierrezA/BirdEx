@@ -55,5 +55,12 @@
     } @else {
       <p class="photo-credit">Sin fotografía disponible.</p>
     }
+    @if (detailAvailable()) {
+      <button type="button" class="detail-button" (click)="openDetail($event)">
+        Ver detalle<span class="visually-hidden">
+          de {{ sighting().bird.commonName }}, {{ dateLabel(sighting().observedOn) }}</span
+        >
+      </button>
+    }
   </div>
 </article>
