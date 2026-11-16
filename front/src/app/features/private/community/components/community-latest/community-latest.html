@@ -1,0 +1,44 @@
+<section class="community-latest" aria-labelledby="community-latest-title">
+  <header>
+    <p class="eyebrow">Descubrimientos compartidos</p>
+    <h2 id="community-latest-title">Últimos avistamientos</h2>
+    <p>
+      Los cinco encuentros públicos más recientes de los observadores ficticios. Son ejemplos de
+      demostración; tus registros personales permanecen separados.
+    </p>
+  </header>
+  @let current = feed();
+  @switch (current.state) {
+    @case ('loading') {
+      <p class="feed-state" role="status">Cargando avistamientos comunitarios…</p>
+    }
+    @case ('unavailable') {
+      <p class="feed-state" role="status">
+        No pudimos consultar los avistamientos de la comunidad. Puedes seguir usando tu actividad
+        personal.
+      </p>
+    }
+    @case ('ready') {
+      <div class="community-grid">
+        @for (sighting of current.sightings; track sighting.observer.id + ':' + sighting.id) {
+          <app-community-sighting-card [sighting]="sighting" />
+        } @empty {
+          <p class="feed-state empty-community">
+            Todavía no hay avistamientos públicos disponibles. Solo aparecerán registros que
+            respeten la privacidad de cada observador.
+          </p>
+        }
+      </div>
+    }
+  }
+  <footer>
+    @if (explorerAvailable()) {
+      <a [routerLink]="explorerRoute" class="all-sightings">Ver todos los avistamientos</a>
+    } @else {
+      <button type="button" class="all-sightings" disabled aria-describedby="explorer-coming-soon">
+        Ver todos los avistamientos
+      </button>
+      <span id="explorer-coming-soon">Próximamente</span>
+    }
+  </footer>
+</section>

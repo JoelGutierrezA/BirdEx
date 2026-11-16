@@ -8,11 +8,13 @@ import { SightingCard } from '../sightings/components/sighting-card/sighting-car
 import { SightingStorageNotice } from '../sightings/components/storage-notice/sighting-storage-notice';
 import { DeleteSighting } from '../sightings/components/delete-sighting/delete-sighting';
 import { PersonalSighting } from '../sightings/models/sighting';
+import { CommunityLatest } from '../community/components/community-latest/community-latest';
 import { Icon } from '../../../shared/components/icon/icon';
 @Component({
   selector: 'app-home-page',
   imports: [
     RouterLink,
+    CommunityLatest,
     CollectionSummary,
     StorageNotice,
     SightingCard,

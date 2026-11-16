@@ -9,6 +9,8 @@ import { communityRepresentation } from '../../sightings/models/sighting-privacy
 import { MockCommunitySource } from '../data/observers.mock';
 import {
   CommunityProfile,
+  CommunityFeed,
+  CommunityFeedSighting,
   CommunitySource,
   CommunitySighting,
   ObserverSource,
@@ -94,6 +96,30 @@ export class CommunityService {
       catchError(() => of([])),
     );
   }
+  /** Solo mocks autorizados; el historial personal nunca forma parte de esta consulta. */
+  latestSightings(): Observable<CommunityFeed> {
+    return combineLatest([this.source.observers(), this.catalog.search()]).pipe(
+      map(([observers, birds]) => {
+        const sightings: CommunityFeedSighting[] = observers.flatMap((observer) => {
+          const profile = projectProfile(observer, birds);
+          if (profile.state !== 'public') return [];
+          return profile.sightings.map((sighting) => ({
+            ...sighting,
+            observer: { id: profile.id, name: profile.name, initials: profile.initials },
+          }));
+        });
+        sightings.sort(
+          (a, b) =>
+            b.observedOn.localeCompare(a.observedOn) ||
+            a.observer.id.localeCompare(b.observer.id) ||
+            a.id.localeCompare(b.id),
+        );
+        return { state: 'ready' as const, sightings: sightings.slice(0, 5) };
+      }),
+      catchError(() => of({ state: 'unavailable' as const })),
+    );
+  }
+
   profile(id: string): Observable<CommunityProfile> {
     return combineLatest([this.source.observers(), this.catalog.search()]).pipe(
       map(([observers, birds]) => {

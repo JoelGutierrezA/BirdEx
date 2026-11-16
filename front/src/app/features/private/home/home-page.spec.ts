@@ -91,7 +91,7 @@ describe('Personal Home and demo profile', () => {
       'Chincol',
     );
   });
-  it('shows an honest empty recent activity state and four working quick links', async () => {
+  it('shows an honest empty recent activity state and a single registration action', async () => {
     await TestBed.inject(SightingsService).ready;
     const fixture = TestBed.createComponent(HomePage);
     await fixture.whenStable();
@@ -99,11 +99,50 @@ describe('Personal Home and demo profile', () => {
     expect(fixture.nativeElement.querySelector('.empty-state').textContent).toContain(
       'Aún no tienes avistamientos',
     );
-    expect(fixture.nativeElement.querySelectorAll('.quick-card')).toHaveLength(4);
+    expect(fixture.nativeElement.querySelectorAll('.quick-card')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelectorAll('a[href="/avistamientos/nuevo"]')).toHaveLength(
+      1,
+    );
+    expect(fixture.nativeElement.querySelector('.register-highlight')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('app-community-sighting-card')).toHaveLength(5);
+    const sections = fixture.nativeElement.querySelectorAll(
+      '.register-highlight, app-community-latest, .recent-activity',
+    );
+    expect(Array.from(sections as NodeListOf<HTMLElement>, (node) => node.tagName)).toEqual([
+      'SECTION',
+      'APP-COMMUNITY-LATEST',
+      'SECTION',
+    ]);
+    expect(fixture.nativeElement.querySelector('.community-latest button')?.disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('a[href="/comunidad/avistamientos"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="sightings-total"]').textContent).toBe(
       '0',
     );
   });
+  it('keeps zero personal progress honest while displaying independent demo community data', async () => {
+    TestBed.overrideProvider(COLLECTION_STORAGE, {
+      useValue: {
+        load: () =>
+          of({ issue: null, state: { version: 1, discoveredBirdIds: [], collections: [] } }),
+        save: () => of(true),
+      },
+    });
+    await TestBed.inject(SightingsService).ready;
+    const fixture = TestBed.createComponent(HomePage);
+    await fixture.whenStable();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="discovered-total"]').textContent.trim(),
+    ).toBe('0');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="overall-percentage"]').textContent.trim(),
+    ).toBe('0 %');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="sightings-total"]').textContent.trim(),
+    ).toBe('0');
+    expect(fixture.nativeElement.querySelectorAll('app-sighting-card')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelectorAll('app-community-sighting-card')).toHaveLength(5);
+  });
+
   it('shows the fixed local profile, actual counts and personal lists without inventing a joining date', async () => {
     records = [record('one', 'chucao', '2020-01-01')];
     await TestBed.inject(SightingsService).ready;

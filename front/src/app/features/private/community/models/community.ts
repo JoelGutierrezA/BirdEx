@@ -55,3 +55,11 @@ export type CommunityProfile =
       readonly sightings: readonly CommunitySighting[];
       readonly stats: { readonly species: number; readonly sightings: number };
     };
+
+/** Registro público enriquecido con la identidad autorizada del observador. */
+export interface CommunityFeedSighting extends CommunitySighting {
+  readonly observer: { readonly id: string; readonly name: string; readonly initials: string };
+}
+export type CommunityFeed =
+  | { readonly state: 'loading' | 'unavailable' }
+  | { readonly state: 'ready'; readonly sightings: readonly CommunityFeedSighting[] };

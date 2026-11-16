@@ -121,6 +121,95 @@ describe('Community service queries and local preview', () => {
       ],
     });
   });
+  it('returns the five latest eligible mock records globally, without personal data or exact coordinates', async () => {
+    const service = TestBed.inject(CommunityService);
+    const feed = await firstValueFrom(service.latestSightings());
+    if (feed.state !== 'ready') throw new Error('Expected ready feed');
+    expect(feed.sightings.map((record) => record.id)).toEqual([
+      'horizonte-1',
+      'horizonte-2',
+      'brisa-2',
+      'brisa-3',
+      'brisa-1',
+    ]);
+    expect(feed.sightings[0].observer).toEqual({
+      id: 'demo-horizonte',
+      name: 'Horizonte Austral',
+      initials: 'HA',
+    });
+    const encoded = JSON.stringify(feed);
+    for (const secret of [
+      'reserva-1',
+      'brisa-privado',
+      'Reserva del Sur',
+      '-33.45678',
+      '-70.65432',
+      'photoId',
+      'Punto ficticio',
+    ])
+      expect(encoded).not.toContain(secret);
+    expect(feed.sightings.find((record) => record.id === 'brisa-2')!.location).toBeNull();
+    // Un registro local más reciente no se mezcla en la consulta comunitaria.
+    visibility.set('public');
+    records.set([{ ...records()[0], id: 'local-only', observedOn: '2026-01-01' }]);
+    TestBed.tick();
+    expect(JSON.stringify(await firstValueFrom(service.latestSightings()))).not.toContain(
+      'local-only',
+    );
+  });
+  it('caps the combined feed at five records after sorting, with stable ties', async () => {
+    const observer = MOCK_OBSERVERS[0];
+    observers.next([
+      {
+        ...observer,
+        sightings: Array.from({ length: 8 }, (_, index) => ({
+          ...observer.sightings[0],
+          id: 'extra-' + index,
+          observedOn: index < 2 ? '2025-05-01' : '2025-01-01',
+        })).reverse(),
+      },
+    ]);
+    const feed = await firstValueFrom(TestBed.inject(CommunityService).latestSightings());
+    if (feed.state !== 'ready') throw new Error('Expected ready feed');
+    expect(feed.sightings).toHaveLength(5);
+    expect(feed.sightings.map((record) => record.id)).toEqual([
+      'extra-0',
+      'extra-1',
+      'extra-2',
+      'extra-3',
+      'extra-4',
+    ]);
+  });
+  it('updates the feed on privacy and catalogue changes, handles missing locations and honest empty states', () => {
+    const results: unknown[] = [];
+    const subscription = TestBed.inject(CommunityService)
+      .latestSightings()
+      .subscribe((result) => results.push(result));
+    observers.next(
+      MOCK_OBSERVERS.map((observer) => ({ ...observer, profileVisibility: 'private' })),
+    );
+    expect(results.at(-1)).toEqual({ state: 'ready', sightings: [] });
+    observers.next(
+      MOCK_OBSERVERS.map((observer) => ({
+        ...observer,
+        sightings: observer.sightings.map((record) => ({ ...record, visibility: 'private' })),
+      })),
+    );
+    expect(results.at(-1)).toEqual({ state: 'ready', sightings: [] });
+    observers.next(
+      MOCK_OBSERVERS.map((observer) => ({
+        ...observer,
+        sightings: observer.sightings.map((record) => ({ ...record, location: null })),
+      })),
+    );
+    expect(results.at(-1)).toEqual({ state: 'ready', sightings: [] });
+    observers.next(MOCK_OBSERVERS);
+    catalog.next([]);
+    expect(results.at(-1)).toEqual({ state: 'ready', sightings: [] });
+    observers.next([]);
+    expect(results.at(-1)).toEqual({ state: 'ready', sightings: [] });
+    subscription.unsubscribe();
+  });
   it('provides safe observer summaries, missing states and public-only subqueries', async () => {
     const service = TestBed.inject(CommunityService);
     const summaries = await firstValueFrom(service.observers());
@@ -201,6 +290,7 @@ describe('Community service queries and local preview', () => {
     const service = TestBed.inject(CommunityService);
     expect(await firstValueFrom(service.profile('demo-brisa'))).toEqual({ state: 'unavailable' });
     expect(await firstValueFrom(service.observers())).toEqual([]);
+    expect(await firstValueFrom(service.latestSightings())).toEqual({ state: 'unavailable' });
   });
   it('does not initialize personal storage to consult mock observers', async () => {
     const personal = vi.fn(() => {
@@ -210,6 +300,9 @@ describe('Community service queries and local preview', () => {
     expect(
       (await firstValueFrom(TestBed.inject(CommunityService).profile('demo-brisa'))).state,
     ).toBe('public');
+    expect((await firstValueFrom(TestBed.inject(CommunityService).latestSightings())).state).toBe(
+      'ready',
+    );
     expect(personal).not.toHaveBeenCalled();
   });
 });

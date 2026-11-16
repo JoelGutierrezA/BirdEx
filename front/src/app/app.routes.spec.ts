@@ -17,13 +17,47 @@ describe('BirdEx navigation and catalog interaction', () => {
     });
   });
 
-  it('offers the four contextual entry points from the internal Home', async () => {
+  it('offers a single registration action from Home without duplicated quick links', async () => {
     const harness = await RouterTestingHarness.create('/home');
-    const element = harness.routeNativeElement!;
-    expect(element.querySelector('a.quick-card[href="/mapa"]')).toBeTruthy();
-    expect(element.querySelector('a.quick-card[href="/aves"]')).toBeTruthy();
-    expect(element.querySelector('a.quick-card[href="/mi-birdex"]')).toBeTruthy();
-    expect(element.querySelector('a.quick-card[href="/avistamientos/nuevo"]')).toBeTruthy();
+    const home = harness.routeNativeElement!.querySelector('app-home-page')!;
+    expect(home.querySelectorAll('.quick-card')).toHaveLength(0);
+    for (const path of ['/mapa', '/aves', '/mi-birdex'])
+      expect(home.querySelector('a[href="' + path + '"]')).toBeNull();
+    const register = home.querySelector<HTMLAnchorElement>(
+      '.register-highlight a[href="/avistamientos/nuevo"]',
+    )!;
+    expect(register).toBeTruthy();
+    register.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/avistamientos/nuevo');
+  });
+
+  it('navigates from Home community cards to the public observer and bird pages', async () => {
+    const harness = await RouterTestingHarness.create('/home');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    harness
+      .routeNativeElement!.querySelector<HTMLAnchorElement>(
+        'app-community-sighting-card a[href="/observadores/demo-horizonte"]',
+      )!
+      .click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/observadores/demo-horizonte');
+    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Horizonte Austral');
+    await harness.navigateByUrl('/home');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    harness
+      .routeNativeElement!.querySelector<HTMLAnchorElement>(
+        'app-community-sighting-card a[href="/aves/condor-andino"]',
+      )!
+      .click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/aves/condor-andino');
+    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Cóndor andino');
   });
 
   it('loads combined filters from a direct link', async () => {

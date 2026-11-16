@@ -1,6 +1,5 @@
 <div class="container home-page">
   <header class="home-heading">
-    <p class="eyebrow"><app-icon name="leaf" /> La naturaleza está más cerca de lo que crees</p>
     <h1>Hola, explorador.</h1>
     <p>
       Bienvenido a BirdEx. Descubre las aves de Chile y guarda los encuentros que hacen único tu
@@ -11,60 +10,31 @@
   @if (!collection.ready() || sightings.loading()) {
     <p role="status">Cargando tu progreso…</p>
   } @else {
+    <p class="eyebrow">Tu progreso personal</p>
     <app-collection-summary
       [progress]="collection.progress()"
       [sightingsCount]="sightings.records().length"
     />
   }
-  <section class="quick-access" aria-labelledby="quick-access-title">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">Tu punto de partida</p>
-        <h2 id="quick-access-title">Sigue tu curiosidad</h2>
-      </div>
+  <section class="register-highlight" aria-labelledby="register-title">
+    <span class="record-icon" aria-hidden="true"
+      ><img
+        src="assets/Iconos/Icono%20Avistamiento.png"
+        alt=""
+        width="1254"
+        height="1254"
+        decoding="async"
+    /></span>
+    <div>
+      <p class="eyebrow">Tu próximo encuentro</p>
+      <h2 id="register-title">Cada avistamiento cuenta</h2>
+      <p>Guarda la especie y la fecha. Añade una fotografía o ubicación si lo deseas.</p>
     </div>
-    <div class="quick-grid">
-      <a routerLink="/mapa" class="quick-card"
-        ><img
-          src="assets/Iconos/Icono%20Mapa.png"
-          alt=""
-          width="1387"
-          height="1134"
-          decoding="async" />
-        <h3>Explorar mapa</h3>
-        <p>Elige un lugar y conoce sus aves.</p>
-        <app-icon name="arrow"
-      /></a>
-      <a routerLink="/aves" class="quick-card"
-        ><img
-          src="assets/Iconos/Icono%20Catalogo.png"
-          alt=""
-          width="1387"
-          height="1134"
-          decoding="async" />
-        <h3>Buscar aves</h3>
-        <p>Nombres, colores y hábitats.</p>
-        <app-icon name="arrow"
-      /></a>
-      <a routerLink="/avistamientos/nuevo" class="quick-card"
-        ><span class="record-icon"><app-icon name="camera" /></span>
-        <h3>Registrar avistamiento</h3>
-        <p>Documenta tu próximo encuentro.</p>
-        <app-icon name="arrow"
-      /></a>
-      <a routerLink="/mi-birdex" class="quick-card"
-        ><img
-          src="assets/Iconos/Icono%20Mi%20BirdEx.png"
-          alt=""
-          width="1254"
-          height="1254"
-          decoding="async" />
-        <h3>Ver Mi BirdEx</h3>
-        <p>Tu álbum y tus listas personales.</p>
-        <app-icon name="arrow"
-      /></a>
-    </div>
+    <a routerLink="/avistamientos/nuevo" class="button button-primary"
+      >Registrar avistamiento <app-icon name="arrow"
+    /></a>
   </section>
+  <app-community-latest />
   <section class="recent-activity" aria-labelledby="recent-title">
     <div class="section-heading">
       <div>
@@ -86,9 +56,6 @@
             <p>
               Aún no tienes avistamientos. Solo necesitas una especie y una fecha para comenzar.
             </p>
-            <a routerLink="/avistamientos/nuevo" class="button button-primary"
-              >Registrar avistamiento <app-icon name="arrow"
-            /></a>
           </div>
         }
       </div>
