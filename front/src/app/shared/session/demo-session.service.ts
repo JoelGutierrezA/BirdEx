@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, InjectionToken, Signal, inject, signal } from '@angular/core';
+import { APP_ENVIRONMENT } from '../config/app-environment';
 
 export const DEMO_SESSION_KEY = 'birdex.demo-session.v1';
 export const DEMO_OBSERVER_NAME = 'Explorador BirdEx';
@@ -18,6 +19,8 @@ export const SESSION_ACCESS = new InjectionToken<SessionAccess>('SessionAccess',
 
 @Injectable({ providedIn: 'root' })
 export class DemoSessionService implements SessionAccess {
+  private readonly environment = inject(APP_ENVIRONMENT);
+  readonly adminDemoEnabled = !this.environment.production && this.environment.adminDemoEnabled;
   private readonly document = inject(DOCUMENT);
   private readonly active = signal(false);
   private readonly admin = signal(false);
@@ -31,14 +34,17 @@ export class DemoSessionService implements SessionAccess {
       const storage = this.document.defaultView?.sessionStorage;
       if (!storage) throw new Error('unavailable');
       const mode = storage.getItem(DEMO_SESSION_KEY);
-      this.active.set(mode === 'active' || mode === 'admin');
-      this.admin.set(mode === 'admin');
+      this.active.set(mode === 'active' || (mode === 'admin' && this.adminDemoEnabled));
+      this.admin.set(mode === 'admin' && this.adminDemoEnabled);
     } catch {
       this.available.set(false);
     }
   }
 
   start(mode: 'observer' | 'admin' = 'observer'): void {
+    if (mode === 'admin' && !this.adminDemoEnabled) {
+      throw new Error('El administrador de demostración no está disponible en producción.');
+    }
     this.active.set(true);
     this.admin.set(mode === 'admin');
     try {

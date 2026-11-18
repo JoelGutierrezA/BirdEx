@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { DEMO_SESSION_KEY, DemoSessionService } from './demo-session.service';
+import { APP_ENVIRONMENT } from '../config/app-environment';
 
 describe('Demonstration navigation session', () => {
   let data: Map<string, string>;
@@ -96,6 +97,28 @@ describe('Demonstration navigation session', () => {
     session.end();
     expect(session.isActive()).toBe(false);
     expect(session.storageAvailable()).toBe(false);
+  });
+  it('blocks stored and requested demo admin in production even with the flag enabled', () => {
+    TestBed.overrideProvider(APP_ENVIRONMENT, {
+      useValue: {
+        production: true,
+        mode: 'demo',
+        apiBaseUrl: '',
+        supabaseUrl: '',
+        supabasePublishableKey: '',
+        adminDemoEnabled: true,
+      },
+    });
+    data.set(DEMO_SESSION_KEY, 'admin');
+    const session = TestBed.inject(DemoSessionService);
+    expect(session.adminDemoEnabled).toBe(false);
+    expect(session.isActive()).toBe(false);
+    expect(session.isAdmin()).toBe(false);
+    expect(() => session.start('admin')).toThrow();
+    expect(storage.setItem).not.toHaveBeenCalled();
+    session.start();
+    expect(session.isActive()).toBe(true);
+    expect(session.isAdmin()).toBe(false);
   });
   it('handles a failed write without preventing demo navigation', () => {
     storage.setItem.mockImplementation(() => {

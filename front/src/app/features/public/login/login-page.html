@@ -31,14 +31,16 @@
         Entrar a BirdEx<app-icon name="arrow" />
       </button>
     </form>
-    <button
-      class="admin-entry"
-      type="button"
-      [disabled]="entering()"
-      (click)="enter($event, 'admin')"
-    >
-      Acceder como administrador
-    </button>
+    @if (adminDemoEnabled) {
+      <button
+        class="admin-entry"
+        type="button"
+        [disabled]="entering()"
+        (click)="enter($event, 'admin')"
+      >
+        Acceder como administrador
+      </button>
+    }
     <p class="register-note">
       <a routerLink="/registro" [queryParams]="{ returnTo: returnDestination() }"
         >¿No tienes cuenta? Regístrate</a

@@ -9,6 +9,7 @@ import { BirdImage } from '../../../shared/components/bird-image/bird-image';
 import { PhotoCredit } from '../../../shared/components/photo-credit/photo-credit';
 import { Icon } from '../../../shared/components/icon/icon';
 import { SkipToContent } from '../../../shared/directives/skip-to-content';
+import { APP_ENVIRONMENT } from '../../../shared/config/app-environment';
 @Component({
   selector: 'app-login-page',
   imports: [BirdImage, PhotoCredit, RouterLink, Icon, SkipToContent],
@@ -17,6 +18,9 @@ import { SkipToContent } from '../../../shared/directives/skip-to-content';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPage {
+  private readonly environment = inject(APP_ENVIRONMENT);
+  protected readonly adminDemoEnabled =
+    !this.environment.production && this.environment.adminDemoEnabled;
   protected readonly session = inject(DemoSessionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);

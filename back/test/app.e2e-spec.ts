@@ -48,4 +48,38 @@ describe('AppController (e2e)', () => {
   afterEach(async () => {
     await app.close();
   });
+
+  it('handles local preflight', () =>
+    request(app.getHttpServer())
+      .options('/api/health')
+      .set('Origin', 'http://localhost:4200')
+      .set('Access-Control-Request-Method', 'GET')
+      .expect(204)
+      .expect('Access-Control-Allow-Origin', 'http://localhost:4200'));
+
+  it('uses configured production origins and rejects lookalikes', async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    const productionApp = moduleFixture.createNestApplication();
+    configureApp(productionApp, {
+      port: 10000,
+      corsOrigins: ['https://pages.example.test'],
+    });
+    await productionApp.init();
+    try {
+      await request(productionApp.getHttpServer())
+        .get('/api/health')
+        .set('Origin', 'https://pages.example.test')
+        .expect(200)
+        .expect('Access-Control-Allow-Origin', 'https://pages.example.test');
+      const response = await request(productionApp.getHttpServer())
+        .get('/api/health')
+        .set('Origin', 'https://pages.example.test.attacker.test')
+        .expect(200);
+      expect(response.headers['access-control-allow-origin']).toBeUndefined();
+    } finally {
+      await productionApp.close();
+    }
+  });
 });
