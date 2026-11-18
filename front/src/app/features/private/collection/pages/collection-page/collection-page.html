@@ -5,6 +5,16 @@
       <h1>Mi BirdEx</h1>
       <p>Cada ave que reconoces es un nuevo descubrimiento. Guarda aquí tu recorrido.</p>
     </div>
+    <a routerLink="/avistamientos/nuevo" class="button button-primary register-button">
+      <img
+        src="assets/Iconos/Icono%20Avistamiento.png"
+        alt=""
+        width="1254"
+        height="1254"
+        decoding="async"
+      />
+      Registrar avistamiento
+    </a>
   </header>
 
   <app-collection-storage-notice />
@@ -17,7 +27,6 @@
     </div>
   } @else {
     <app-collection-summary [progress]="collection.progress()" />
-    <app-sighting-summary />
 
     <section class="album" aria-labelledby="album-title">
       <div class="section-heading">

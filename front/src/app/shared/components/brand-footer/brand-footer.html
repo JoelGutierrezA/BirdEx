@@ -1,26 +1,68 @@
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <div class="footer-brand">
-      <a routerLink="/" class="footer-name" aria-label="BirdEx, inicio">
-        <img
-          class="footer-icon"
-          src="assets/Icono%20BirdEx.png"
-          alt="BirdEx"
-          width="1312"
-          height="1199"
-          loading="lazy"
-        />
-      </a>
-      <div class="footer-socials" role="group" aria-label="Redes sociales">
-        <span class="social-icon" role="img" aria-label="Instagram" title="Instagram">
-          <app-icon name="instagram" />
-        </span>
-        <span class="social-icon" role="img" aria-label="Facebook" title="Facebook">
-          <app-icon name="facebook" />
-        </span>
+@if (legalLinks()) {
+  <footer class="site-footer public-footer">
+    <div class="container public-footer-inner">
+      <div class="public-footer-grid">
+        <div class="public-identity">
+          <a routerLink="/" class="public-logo" aria-label="BirdEx, inicio"
+            ><img
+              src="assets/Logo%20BirdEx%20S.png"
+              alt="BirdEx"
+              width="2170"
+              height="725"
+              loading="lazy"
+              decoding="async"
+          /></a>
+          <p class="public-slogan">Observa, registra y comparte.</p>
+          <div class="public-socials" role="group" aria-label="Redes sociales">
+            <span class="public-social-icon" role="img" aria-label="Instagram" title="Instagram"
+              ><app-icon name="instagram"
+            /></span>
+            <span class="public-social-icon" role="img" aria-label="Facebook" title="Facebook"
+              ><app-icon name="facebook"
+            /></span>
+          </div>
+        </div>
+        <nav class="public-footer-links" aria-labelledby="footer-access-title">
+          <h2 id="footer-access-title">Acceso</h2>
+          <a routerLink="/login">Iniciar sesión</a><a routerLink="/registro">Registrarse</a>
+        </nav>
+        <nav class="public-footer-links" aria-label="Documentación legal">
+          <h2>Información</h2>
+          <a routerLink="/terminos-y-condiciones">Términos y Condiciones</a
+          ><a routerLink="/politica-de-privacidad">Política de Privacidad</a>
+        </nav>
+      </div>
+      <div class="public-footer-bottom">
+        <p>© 2026 BirdEx. Todos los derechos reservados.</p>
+        <p>Desarrollado por <strong>MiraiTech</strong></p>
       </div>
     </div>
-    <p>Una invitación a conocer las aves de Chile.</p>
-    <span>Observa con respeto. Explora con curiosidad.</span>
-  </div>
-</footer>
+  </footer>
+} @else {
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a routerLink="/" class="footer-name" aria-label="BirdEx, inicio">
+          <img
+            class="footer-icon"
+            src="assets/Icono%20BirdEx.png"
+            alt="BirdEx"
+            width="1312"
+            height="1199"
+            loading="lazy"
+          />
+        </a>
+        <div class="footer-socials" role="group" aria-label="Redes sociales">
+          <span class="social-icon" role="img" aria-label="Instagram" title="Instagram">
+            <app-icon name="instagram" />
+          </span>
+          <span class="social-icon" role="img" aria-label="Facebook" title="Facebook">
+            <app-icon name="facebook" />
+          </span>
+        </div>
+      </div>
+      <p>Una invitación a conocer las aves de Chile.</p>
+      <span>Observa con respeto. Explora con curiosidad.</span>
+    </div>
+  </footer>
+}

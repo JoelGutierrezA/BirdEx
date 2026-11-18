@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Icon } from '../../../../../shared/components/icon/icon';
 import { CollectionBirdCard } from '../../components/collection-bird-card/collection-bird-card';
 import { CollectionCard } from '../../components/collection-card/collection-card';
@@ -12,7 +12,6 @@ import { CollectionProgress } from '../../components/collection-progress/collect
 import { StorageNotice } from '../../components/storage-notice/storage-notice';
 import { CollectionDraft, DiscoveryFilter, PersonalCollection } from '../../models/collection';
 import { CollectionService } from '../../services/collection.service';
-import { SightingSummary } from '../../../sightings/components/sighting-summary/sighting-summary';
 
 @Component({
   selector: 'app-collection-page',
@@ -25,7 +24,7 @@ import { SightingSummary } from '../../../sightings/components/sighting-summary/
     CollectionProgress,
     CollectionSummary,
     StorageNotice,
-    SightingSummary,
+    RouterLink,
   ],
   templateUrl: './collection-page.html',
   styleUrl: './collection-page.scss',

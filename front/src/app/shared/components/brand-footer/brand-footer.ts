@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
 @Component({
@@ -8,4 +8,6 @@ import { Icon } from '../icon/icon';
   styleUrl: './brand-footer.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BrandFooter {}
+export class BrandFooter {
+  readonly legalLinks = input(false);
+}

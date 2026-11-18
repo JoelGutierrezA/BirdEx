@@ -6,7 +6,7 @@ import { BrandFooter } from '../../shared/components/brand-footer/brand-footer';
   selector: 'app-public-layout',
   imports: [RouterOutlet, BrandFooter],
   template: `<div class="public-content"><router-outlet /></div>
-    <app-brand-footer />`,
+    <app-brand-footer [legalLinks]="true" />`,
   styles: `
     :host {
       display: flex;

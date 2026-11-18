@@ -49,6 +49,35 @@ describe('Public routes and separate application layouts', () => {
       ).toBeNull();
       expect(TestBed.inject(Router).url).toBe(url);
       expect(active()).toBe(false);
+      const footer = root.querySelector('.public-footer')!;
+      expect(footer.querySelector('.public-slogan')?.textContent).toBe(
+        'Observa, registra y comparte.',
+      );
+      expect(footer.querySelector('img')?.getAttribute('src')).toBe('assets/Logo%20BirdEx%20S.png');
+      expect(Array.from(footer.querySelectorAll('h2'), (heading) => heading.textContent)).toEqual([
+        'Acceso',
+        'Información',
+      ]);
+      expect(
+        footer.querySelectorAll(
+          '[role="img"][aria-label="Instagram"], [role="img"][aria-label="Facebook"]',
+        ),
+      ).toHaveLength(2);
+      expect(footer.querySelector('hr')).toBeNull();
+      expect(footer.textContent).toContain('© 2026 BirdEx. Todos los derechos reservados.');
+      expect(footer.querySelector('.public-footer-bottom strong')?.textContent).toBe('MiraiTech');
+      expect(footer.textContent).not.toContain('Observa con respeto');
+      for (const href of [
+        '/login',
+        '/registro',
+        '/terminos-y-condiciones',
+        '/politica-de-privacidad',
+      ])
+        expect(footer.querySelector('a[href="' + href + '"]')).toBeTruthy();
+      const destination = url === '/login' ? '/registro' : '/login';
+      footer.querySelector<HTMLAnchorElement>('a[href="' + destination + '"]')!.click();
+      await harness.fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe(destination);
     },
   );
   it.each([

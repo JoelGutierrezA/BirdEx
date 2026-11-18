@@ -127,6 +127,63 @@
           <p id="register-confirmation-error" class="field-error">{{ error }}</p>
         }
       </div>
+      <div class="legal-confirmations" aria-label="Confirmaciones de la demostración">
+        <div class="confirmation-field">
+          <div class="checkbox-row">
+            <input
+              id="register-terms"
+              name="terms"
+              type="checkbox"
+              formControlName="terms"
+              required
+              [attr.aria-invalid]="errorFor('terms') ? 'true' : null"
+              [attr.aria-describedby]="errorFor('terms') ? 'register-terms-error' : null"
+            /><label for="register-terms"
+              >He leído y acepto los
+              <a
+                routerLink="/terminos-y-condiciones"
+                [queryParams]="{ returnTo: returnDestination() }"
+                >Términos y Condiciones</a
+              >
+              de BirdEx.</label
+            >
+          </div>
+          @if (errorFor('terms'); as error) {
+            <p id="register-terms-error" class="field-error" role="alert">{{ error }}</p>
+          }
+        </div>
+        <div class="confirmation-field">
+          <div class="checkbox-row">
+            <input
+              id="register-privacy"
+              name="privacy"
+              type="checkbox"
+              formControlName="privacy"
+              required
+              [attr.aria-invalid]="errorFor('privacy') ? 'true' : null"
+              [attr.aria-describedby]="
+                errorFor('privacy')
+                  ? 'register-privacy-hint register-privacy-error'
+                  : 'register-privacy-hint'
+              "
+            /><label for="register-privacy"
+              >He leído y tomado conocimiento de la
+              <a
+                routerLink="/politica-de-privacidad"
+                [queryParams]="{ returnTo: returnDestination() }"
+                >Política de Privacidad y Tratamiento de Datos Personales</a
+              >.</label
+            >
+          </div>
+          @if (errorFor('privacy'); as error) {
+            <p id="register-privacy-error" class="field-error" role="alert">{{ error }}</p>
+          }
+        </div>
+        <p id="register-privacy-hint" class="form-hint">
+          Esta confirmación de lectura no es un consentimiento general para tratar datos ni autoriza
+          tratamientos opcionales. El formulario es de demostración: no crea una cuenta real.
+        </p>
+      </div>
       <button type="submit" class="button button-primary create-account">Crear cuenta</button>
     </form>
     @if (notice()) {
@@ -137,7 +194,8 @@
         aria-live="polite"
         tabindex="-1"
       >
-        Formulario validado.
+        Formulario de demostración validado. No se creó una cuenta ni se guardaron estas
+        confirmaciones.
       </div>
     }
     <p class="login-note">

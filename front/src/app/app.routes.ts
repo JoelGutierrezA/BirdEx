@@ -17,6 +17,25 @@ export const routes: Routes = [
   },
   {
     path: '',
+    loadComponent: () =>
+      import('./layouts/public-layout/public-layout').then((m) => m.PublicLayout),
+    children: [
+      {
+        path: 'terminos-y-condiciones',
+        title: 'Términos y Condiciones · BirdEx',
+        data: { legalDocument: 'terms' },
+        loadComponent: () => import('./features/public/legal/legal-page').then((m) => m.LegalPage),
+      },
+      {
+        path: 'politica-de-privacidad',
+        title: 'Política de Privacidad · BirdEx',
+        data: { legalDocument: 'privacy' },
+        loadComponent: () => import('./features/public/legal/legal-page').then((m) => m.LegalPage),
+      },
+    ],
+  },
+  {
+    path: '',
     canActivateChild: [demoGuestOnly],
     loadComponent: () =>
       import('./layouts/public-layout/public-layout').then((m) => m.PublicLayout),

@@ -137,9 +137,17 @@ describe('Personal sighting pages and forms', () => {
     expect(
       harness.routeNativeElement!.querySelector('[data-testid="discovered-total"]')?.textContent,
     ).toBe('2');
-    expect(
-      harness.routeNativeElement!.querySelector('app-sighting-summary .count')?.textContent,
-    ).toBe('1');
+    expect(harness.routeNativeElement!.querySelector('app-sighting-summary')).toBeNull();
+    const register = harness.routeNativeElement!.querySelector<HTMLAnchorElement>(
+      '.page-heading .register-button',
+    )!;
+    expect(register.textContent?.trim()).toBe('Registrar avistamiento');
+    expect(register.querySelector('img')?.getAttribute('src')).toBe(
+      'assets/Iconos/Icono%20Avistamiento.png',
+    );
+    register.click();
+    await settle(harness);
+    expect(TestBed.inject(Router).url).toBe('/avistamientos/nuevo');
     expect(locate).not.toHaveBeenCalled();
   });
 

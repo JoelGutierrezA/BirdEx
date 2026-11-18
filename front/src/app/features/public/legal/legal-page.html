@@ -1,0 +1,48 @@
+<a class="skip-link" href="#legal-content" appSkipToContent="legal-content">Saltar al contenido</a>
+<main id="legal-content" class="legal-page" tabindex="-1">
+  <a
+    class="legal-home-link"
+    routerLink="/login"
+    [queryParams]="{ returnTo: returnDestination() }"
+    title="Volver al login"
+  >
+    <img src="assets/Icono%20BirdEx.png" alt="" width="1312" height="1199" decoding="async" />
+    <span class="visually-hidden">BirdEx, volver al login</span>
+  </a>
+  <header>
+    <p class="document-state">Versión 0.1 · Borrador pendiente de revisión legal</p>
+    <h1>{{ document().title }}</h1>
+    <p>{{ document().introduction }}</p>
+    <p>No es una versión aprobada para una plataforma operativa ni asesoría jurídica definitiva.</p>
+  </header>
+  @for (section of document().sections; track section.title; let number = $index) {
+    <section [attr.aria-labelledby]="'legal-section-' + number">
+      <h2 [id]="'legal-section-' + number">{{ number + 1 }}. {{ section.title }}</h2>
+      @for (paragraph of section.paragraphs; track paragraph) {
+        <p>{{ paragraph }}</p>
+      }
+    </section>
+  }
+  @if (privacy()) {
+    <p class="legal-sources">
+      Referencias oficiales para revisión:
+      <a href="https://www.bcn.cl/leychile/navegar?idNorma=141599">Ley 19.628</a> y
+      <a href="https://www.bcn.cl/leychile/navegar?idNorma=1209272"
+        >Ley 21.719, Biblioteca del Congreso Nacional</a
+      >. La mención de estas normas no acredita cumplimiento de funciones todavía no implementadas.
+    </p>
+  }
+  <p>
+    <a
+      [routerLink]="privacy() ? '/terminos-y-condiciones' : '/politica-de-privacidad'"
+      [queryParams]="{ returnTo: returnDestination() }"
+      >{{ privacy() ? 'Consultar Términos y Condiciones' : 'Consultar Política de Privacidad' }}</a
+    >
+  </p>
+  <a
+    class="return-register"
+    routerLink="/registro"
+    [queryParams]="{ returnTo: returnDestination() }"
+    >Volver al registro</a
+  >
+</main>

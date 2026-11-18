@@ -134,3 +134,37 @@ input[aria-invalid='true'] {
     padding: 1.25rem;
   }
 }
+
+.legal-confirmations {
+  margin-block: 1.4rem;
+}
+.confirmation-field {
+  margin-block: 1rem;
+}
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+.checkbox-row input {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex: 0 0 20px;
+  margin-top: 0.25rem;
+  padding: 0;
+  accent-color: var(--color-primary);
+}
+.checkbox-row label {
+  margin: 0;
+  line-height: 1.7;
+}
+.checkbox-row a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+.checkbox-row input:focus-visible,
+.checkbox-row a:focus-visible {
+  outline: 3px solid #20b8b0;
+  outline-offset: 3px;
+}

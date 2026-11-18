@@ -15,12 +15,13 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
+import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { RegistrationDraftService } from './registration-draft.service';
 import { SkipToContent } from '../../../shared/directives/skip-to-content';
 import { demoReturnDestination } from '../../../shared/session/demo-session.guards';
 
-type RegistrationField = 'username' | 'email' | 'password' | 'confirmation';
+type RegistrationField = 'username' | 'email' | 'password' | 'confirmation' | 'terms' | 'privacy';
 
 function passwordsMatch(control: AbstractControl) {
   const password = control.get('password')?.value;
@@ -38,6 +39,7 @@ function passwordsMatch(control: AbstractControl) {
 export class RegisterPage {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly draft = inject(RegistrationDraftService);
   private readonly router = inject(Router);
   protected readonly returnDestination = toSignal(
     inject(ActivatedRoute).queryParamMap.pipe(
@@ -50,6 +52,8 @@ export class RegisterPage {
       email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
       password: ['', [Validators.required, Validators.minLength(8)]],
       confirmation: ['', Validators.required],
+      terms: [false, Validators.requiredTrue],
+      privacy: [false, Validators.requiredTrue],
     },
     { validators: passwordsMatch },
   );
@@ -59,6 +63,23 @@ export class RegisterPage {
   private readonly submitted = signal(false);
 
   constructor() {
+    const draft = this.draft.consume();
+    if (draft) this.form.patchValue(draft, { emitEvent: false });
+    this.router.events
+      .pipe(
+        filter(
+          (event): event is NavigationStart =>
+            event instanceof NavigationStart &&
+            /^\/(terminos-y-condiciones|politica-de-privacidad)(?:[?#]|$)/.test(event.url),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() =>
+        this.draft.save({
+          username: this.form.controls.username.value,
+          email: this.form.controls.email.value,
+        }),
+      );
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.notice.set(false));
     inject(DestroyRef).onDestroy(() => this.clearPasswords());
   }
@@ -72,6 +93,9 @@ export class RegisterPage {
         email: 'Escribe tu correo electrónico.',
         password: 'Escribe una contraseña.',
         confirmation: 'Confirma la contraseña.',
+        terms:
+          'Debes leer y aceptar los Términos y Condiciones para continuar con la demostración.',
+        privacy: 'Debes confirmar que leíste y tomaste conocimiento de la Política de Privacidad.',
       }[field];
     }
     if (control.hasError('pattern')) return 'El nombre de usuario no puede contener solo espacios.';

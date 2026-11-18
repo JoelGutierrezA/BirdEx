@@ -47,7 +47,7 @@ describe('Local registration form', () => {
     await fixture.whenStable();
     return event;
   }
-  async function validValues() {
+  async function validValues(includeLegal = true) {
     for (const [field, value] of [
       ['username', 'Exploradora de prueba'],
       ['email', 'exploradora@example.test'],
@@ -55,10 +55,15 @@ describe('Local registration form', () => {
       ['confirmation', 'SoloPrueba-123'],
     ])
       await fill(field, value);
+    if (includeLegal) {
+      input('terms').click();
+      input('privacy').click();
+      await fixture.whenStable();
+    }
   }
   it('labels all required inputs without showing a submission notice initially', () => {
     expect(fixture.nativeElement.querySelector('h1').textContent).toBe('Crea tu cuenta');
-    expect(fixture.nativeElement.querySelectorAll('input[required]')).toHaveLength(4);
+    expect(fixture.nativeElement.querySelectorAll('input[required]')).toHaveLength(6);
     for (const field of ['username', 'email', 'password', 'confirmation']) {
       expect(
         fixture.nativeElement.querySelector('label[for="register-' + field + '"]'),
@@ -67,9 +72,44 @@ describe('Local registration form', () => {
     }
     expect(fixture.nativeElement.querySelector('#registration-notice')).toBeNull();
   });
+  it('starts with independent unchecked legal confirmations and labeled legal links', () => {
+    expect(input('terms').checked).toBe(false);
+    expect(input('privacy').checked).toBe(false);
+    expect(
+      fixture.nativeElement.querySelector('label[for="register-terms"] a')?.getAttribute('href'),
+    ).toBe('/terminos-y-condiciones');
+    expect(
+      fixture.nativeElement.querySelector('label[for="register-privacy"] a')?.getAttribute('href'),
+    ).toBe('/politica-de-privacidad');
+  });
+  it('requires each confirmation independently and only validates the demo when both are checked', async () => {
+    await validValues(false);
+    await submit();
+    expect(input('terms').getAttribute('aria-invalid')).toBe('true');
+    expect(input('privacy').getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(input('terms'));
+    input('terms').click();
+    await fixture.whenStable();
+    await submit();
+    expect(fixture.nativeElement.querySelector('#registration-notice')).toBeNull();
+    expect(document.activeElement).toBe(input('privacy'));
+    input('terms').click();
+    input('privacy').click();
+    await fixture.whenStable();
+    await submit();
+    expect(fixture.nativeElement.querySelector('#registration-notice')).toBeNull();
+    expect(document.activeElement).toBe(input('terms'));
+    input('terms').click();
+    await fixture.whenStable();
+    await submit();
+    expect(fixture.nativeElement.querySelector('#registration-notice')?.textContent).toContain(
+      'No se creó una cuenta',
+    );
+    expect(startSession).not.toHaveBeenCalled();
+  });
   it('prevents native submission, associates required errors and focuses the first invalid input', async () => {
     expect((await submit()).defaultPrevented).toBe(true);
-    expect(fixture.nativeElement.querySelectorAll('input[aria-invalid="true"]')).toHaveLength(4);
+    expect(fixture.nativeElement.querySelectorAll('input[aria-invalid="true"]')).toHaveLength(6);
     expect(document.activeElement).toBe(input('username'));
     for (const field of ['username', 'email', 'password', 'confirmation']) {
       const errorId = input(field).getAttribute('aria-describedby')!.split(' ').at(-1);
@@ -148,7 +188,9 @@ describe('Local registration form', () => {
     input('confirmation').focus();
     await submit();
     const notice = fixture.nativeElement.querySelector('#registration-notice') as HTMLElement;
-    expect(notice.textContent?.trim()).toBe('Formulario validado.');
+    expect(notice.textContent?.trim()).toBe(
+      'Formulario de demostración validado. No se creó una cuenta ni se guardaron estas confirmaciones.',
+    );
     expect(notice.getAttribute('role')).toBe('status');
     expect(document.activeElement).toBe(notice);
     expect(input('password').value).toBe('');
