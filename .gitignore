@@ -43,6 +43,7 @@ front/src/environments/public-config.generated.ts
 .aws/
 *.pem
 *.key
+back/certs/
 
 # Editores y sistema operativo
 .idea/

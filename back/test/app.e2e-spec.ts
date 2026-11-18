@@ -9,6 +9,12 @@ describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
+    // Las pruebas HTTP no deben utilizar credenciales ni abrir una base real.
+    vi.stubEnv('DATABASE_URL', '');
+    vi.stubEnv('DB_REQUIRED', 'false');
+    vi.stubEnv('DB_SSL', 'true');
+    vi.stubEnv('DB_POOL_MAX', '3');
+    vi.stubEnv('NODE_TLS_REJECT_UNAUTHORIZED', '');
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -47,6 +53,7 @@ describe('AppController (e2e)', () => {
 
   afterEach(async () => {
     await app.close();
+    vi.unstubAllEnvs();
   });
 
   it('handles local preflight', () =>
