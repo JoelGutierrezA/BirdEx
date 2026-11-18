@@ -5,6 +5,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -18,6 +19,10 @@ import {
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { RegistrationDraftService } from './registration-draft.service';
+import { CatalogService } from '../../../shared/catalog/services/catalog.service';
+import { Icon } from '../../../shared/components/icon/icon';
+import { BirdImage } from '../../../shared/components/bird-image/bird-image';
+import { PhotoCredit } from '../../../shared/components/photo-credit/photo-credit';
 import { SkipToContent } from '../../../shared/directives/skip-to-content';
 import { demoReturnDestination } from '../../../shared/session/demo-session.guards';
 
@@ -31,7 +36,7 @@ function passwordsMatch(control: AbstractControl) {
 
 @Component({
   selector: 'app-register-page',
-  imports: [ReactiveFormsModule, RouterLink, SkipToContent],
+  imports: [ReactiveFormsModule, RouterLink, SkipToContent, BirdImage, PhotoCredit, Icon],
   templateUrl: './register-page.html',
   styleUrl: './register-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +50,10 @@ export class RegisterPage {
     inject(ActivatedRoute).queryParamMap.pipe(
       map((params) => demoReturnDestination(params.get('returnTo'), this.router)),
     ),
+  );
+  private readonly birds = toSignal(inject(CatalogService).search(), { initialValue: [] });
+  protected readonly featured = computed(
+    () => this.birds().find((bird) => bird.id === 'chucao') ?? this.birds()[0],
   );
   protected readonly form = inject(NonNullableFormBuilder).group(
     {

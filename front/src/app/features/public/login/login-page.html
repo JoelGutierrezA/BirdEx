@@ -1,17 +1,8 @@
 <a class="skip-link" href="#login-content" appSkipToContent="login-content">Saltar al contenido</a>
 <main id="login-content" class="login-page" tabindex="-1">
   <section class="welcome" aria-labelledby="welcome-title">
-    <div class="brand-row">
-      <img
-        class="brand-logo"
-        src="assets/Logo%20BirdEx%20S.png"
-        alt="BirdEx"
-        width="2170"
-        height="725"
-      />
-    </div>
     <p class="eyebrow">Bienvenido a BirdEx</p>
-    <h1 id="welcome-title">Descubre, captura<br />y colecciona aves</h1>
+    <h1 id="welcome-title">Observa, registra y comparte.</h1>
     <p class="intro">
       Una nueva mirada a la naturaleza. Explora las aves de Chile y guarda los encuentros que hacen
       especial tu recorrido.
@@ -30,6 +21,12 @@
           </div>
         </div>
       </fieldset>
+      <a
+        class="forgot-password"
+        routerLink="/recuperar-contrasena"
+        [queryParams]="{ returnTo: returnDestination() }"
+        >¿Olvidaste tu contraseña?</a
+      >
       <button class="button button-primary demo-entry" type="submit" [disabled]="entering()">
         Entrar a BirdEx<app-icon name="arrow" />
       </button>

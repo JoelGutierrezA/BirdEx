@@ -1,0 +1,33 @@
+<header class="public-header">
+  <div class="container header-inner">
+    <a routerLink="/" class="public-brand" aria-label="BirdEx, inicio"
+      ><img
+        class="brand-logo"
+        src="assets/Logo%20BirdEx%20S.png"
+        alt="BirdEx"
+        width="2170"
+        height="725"
+        decoding="async"
+    /></a>
+    <nav aria-label="Navegación pública">
+      <a
+        routerLink="/login"
+        [queryParams]="{ returnTo: destination() }"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        class="login-link"
+        >Iniciar sesión</a
+      >
+      <a
+        routerLink="/registro"
+        [queryParams]="{ returnTo: destination() }"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        class="register-link"
+        >Registrarse</a
+      >
+    </nav>
+  </div>
+</header>

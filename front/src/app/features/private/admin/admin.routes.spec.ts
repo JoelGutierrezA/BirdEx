@@ -62,12 +62,12 @@ describe('Administrative demonstration routing and layout separation', () => {
     expect(harness.routeNativeElement!.querySelector('app-admin-bird-form')).toBeTruthy();
     expect(harness.routeNativeElement!.querySelector('app-bottom-navigation')).toBeNull();
   });
-  it('redirects root, login and observer routes according to admin mode', async () => {
+  it('keeps the public landing accessible and redirects login and observer routes in admin mode', async () => {
     active.set(true);
     admin.set(true);
     const harness = await RouterTestingHarness.create('/');
     const router = TestBed.inject(Router);
-    expect(router.url).toBe('/admin/dashboard');
+    expect(router.url).toBe('/');
     await harness.navigateByUrl('/login');
     expect(router.url).toBe('/admin/dashboard');
     await harness.navigateByUrl('/perfil');

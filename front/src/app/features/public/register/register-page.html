@@ -2,28 +2,10 @@
   >Saltar al contenido</a
 >
 <main id="register-content" class="register-page" tabindex="-1">
-  <a
-    class="button back-to-login"
-    routerLink="/login"
-    [queryParams]="{ returnTo: returnDestination() }"
-  >
-    Volver al login
-  </a>
   <section class="register-card" aria-labelledby="register-title">
-    <div class="brand-row">
-      <img
-        class="brand-logo"
-        src="assets/Logo%20BirdEx%20S.png"
-        alt="BirdEx"
-        width="2170"
-        height="725"
-      />
-    </div>
-    <p class="eyebrow">Tu próxima aventura</p>
     <h1 id="register-title">Crea tu cuenta</h1>
     <p class="intro">Prepárate para descubrir y coleccionar las aves de Chile con BirdEx.</p>
     <form [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="register-title" novalidate>
-      <p class="form-hint">Todos los campos son obligatorios.</p>
       <div class="field">
         <label for="register-username">Nombre de usuario</label>
         <input
@@ -85,7 +67,7 @@
             [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
             (click)="showPassword.set(!showPassword())"
           >
-            {{ showPassword() ? 'Ocultar' : 'Mostrar' }}
+            <app-icon [name]="showPassword() ? 'eye-open' : 'eye-closed'" />
           </button>
         </div>
         <p id="register-password-hint" class="form-hint">Usa al menos 8 caracteres.</p>
@@ -120,7 +102,7 @@
             "
             (click)="showConfirmation.set(!showConfirmation())"
           >
-            {{ showConfirmation() ? 'Ocultar' : 'Mostrar' }}
+            <app-icon [name]="showConfirmation() ? 'eye-open' : 'eye-closed'" />
           </button>
         </div>
         @if (errorFor('confirmation'); as error) {
@@ -161,11 +143,7 @@
               formControlName="privacy"
               required
               [attr.aria-invalid]="errorFor('privacy') ? 'true' : null"
-              [attr.aria-describedby]="
-                errorFor('privacy')
-                  ? 'register-privacy-hint register-privacy-error'
-                  : 'register-privacy-hint'
-              "
+              [attr.aria-describedby]="errorFor('privacy') ? 'register-privacy-error' : null"
             /><label for="register-privacy"
               >He leído y tomado conocimiento de la
               <a
@@ -179,10 +157,6 @@
             <p id="register-privacy-error" class="field-error" role="alert">{{ error }}</p>
           }
         </div>
-        <p id="register-privacy-hint" class="form-hint">
-          Esta confirmación de lectura no es un consentimiento general para tratar datos ni autoriza
-          tratamientos opcionales. El formulario es de demostración: no crea una cuenta real.
-        </p>
       </div>
       <button type="submit" class="button button-primary create-account">Crear cuenta</button>
     </form>
@@ -203,8 +177,21 @@
         >¿Ya tienes cuenta? Inicia sesión</a
       >
     </p>
-    <a class="demo-link" routerLink="/login" [queryParams]="{ returnTo: returnDestination() }"
-      >Explorar BirdEx</a
-    >
   </section>
+  @if (featured(); as bird) {
+    <figure class="register-bird">
+      <div class="register-photo">
+        <app-bird-image [photo]="bird.photo" [name]="bird.commonName" [priority]="true" />
+        <div class="bird-caption">
+          <span>Un encuentro por descubrir</span><strong>{{ bird.commonName }}</strong
+          ><i>{{ bird.scientificName }}</i>
+        </div>
+      </div>
+      <figcaption>
+        <app-photo-credit [photo]="bird.photo" />
+        <p class="bird-family">Familia: {{ bird.family }}</p>
+        <p class="bird-description">{{ bird.description }}</p>
+      </figcaption>
+    </figure>
+  }
 </main>

@@ -166,3 +166,22 @@ figcaption {
 .admin-entry:hover {
   background: var(--color-primary-soft);
 }
+
+.forgot-password {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.35rem;
+  color: var(--color-primary);
+  font-size: var(--font-size-secondary);
+  text-underline-offset: 0.2em;
+}
+.forgot-password:hover {
+  color: var(--color-primary-hover);
+}
+.forgot-password:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 3px;
+}

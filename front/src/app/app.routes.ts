@@ -1,6 +1,4 @@
-import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { SESSION_ACCESS } from './shared/session/demo-session.service';
 import {
   demoGuestOnly,
   requireAdminDemo,
@@ -9,17 +7,24 @@ import {
 export const routes: Routes = [
   {
     path: '',
-    pathMatch: 'full',
-    redirectTo: () => {
-      const session = inject(SESSION_ACCESS);
-      return session.isAdmin?.() ? '/admin/dashboard' : session.isActive() ? '/home' : '/login';
-    },
-  },
-  {
-    path: '',
     loadComponent: () =>
       import('./layouts/public-layout/public-layout').then((m) => m.PublicLayout),
     children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'BirdEx · Descubre, explora y colecciona aves',
+        loadComponent: () =>
+          import('./features/public/landing/landing-page').then((m) => m.LandingPage),
+      },
+      {
+        path: 'recuperar-contrasena',
+        title: 'Recuperar contraseña · BirdEx',
+        loadComponent: () =>
+          import('./features/public/password-recovery/password-recovery-page').then(
+            (m) => m.PasswordRecoveryPage,
+          ),
+      },
       {
         path: 'terminos-y-condiciones',
         title: 'Términos y Condiciones · BirdEx',

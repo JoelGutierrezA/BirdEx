@@ -27,13 +27,13 @@ describe('Demo routing and return destinations', () => {
       ],
     });
   });
-  it('redirects the root to login or Home according to demo state', async () => {
+  it('keeps the landing public while preserving the login redirect for active sessions', async () => {
     const harness = await RouterTestingHarness.create('/');
     const router = TestBed.inject(Router);
-    expect(router.url).toBe('/login');
+    expect(router.url).toBe('/');
     active.set(true);
     await harness.navigateByUrl('/');
-    expect(router.url).toBe('/home');
+    expect(router.url).toBe('/');
     await harness.navigateByUrl('/login');
     expect(router.url).toBe('/home');
   });

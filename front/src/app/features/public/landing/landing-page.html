@@ -1,0 +1,150 @@
+<a class="skip-link" href="#landing-content" appSkipToContent="landing-content"
+  >Saltar al contenido</a
+>
+<main id="landing-content" class="landing-page" tabindex="-1">
+  <section class="container hero" aria-labelledby="landing-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Un nuevo encuentro con la naturaleza</p>
+      <h1 id="landing-title">Descubre, explora y colecciona aves.</h1>
+      <p class="hero-description">
+        Conoce las aves de Chile, registra tus encuentros y construye tu propia colección de
+        descubrimientos.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" routerLink="/registro">Comenzar a explorar</a
+        ><a class="secondary-action" routerLink="/login">Ya tengo una cuenta</a>
+      </div>
+      <p class="demo-note">
+        Conoce la demostración: tus registros son locales y los encuentros comunitarios son ejemplos
+        ficticios.
+      </p>
+    </div>
+    <figure class="hero-figure">
+      <div class="hero-photo">
+        <app-bird-image [photo]="chucao" name="Chucao, Scelorchilus rubecula" [priority]="true" />
+      </div>
+      <figcaption>
+        <div class="bird-name"><strong>Chucao</strong><i>Scelorchilus rubecula</i></div>
+        <app-photo-credit [photo]="chucao" />
+      </figcaption>
+    </figure>
+  </section>
+  <section class="container discover feature-section" aria-labelledby="discover-title">
+    <figure>
+      <div class="discover-photo">
+        <app-bird-image [photo]="sieteColores" name="Siete colores, Tachuris rubrigastra" />
+      </div>
+      <figcaption>
+        <div class="bird-name"><strong>Siete colores</strong><i>Tachuris rubrigastra</i></div>
+        <app-photo-credit [photo]="sieteColores" />
+      </figcaption>
+    </figure>
+    <div>
+      <p class="eyebrow">Descubre las aves</p>
+      <h2 id="discover-title">Conoce las aves que nos rodean</h2>
+      <p>
+        Aprende a reconocer especies por sus fotografías, hábitats y distribución geográfica. Una
+        guía de aves chilenas en desarrollo para acompañar tu curiosidad.
+      </p>
+      <p>Una selección para empezar a observar, no un catálogo exhaustivo.</p>
+    </div>
+  </section>
+  <section class="explore-band" aria-labelledby="explore-title">
+    <div class="container feature-section exploration">
+      <div>
+        <p class="eyebrow">Explora avistamientos</p>
+        <h2 id="explore-title">Explora cada descubrimiento</h2>
+        <p>
+          Consulta encuentros compartidos y sus ubicaciones públicas en el mapa. Descubre lugares y
+          especies sin perder de vista el cuidado de los ecosistemas.
+        </p>
+        <p>
+          Las ubicaciones sensibles se aproximan o se protegen. En la demostración, los observadores
+          y avistamientos comunitarios son ficticios.
+        </p>
+      </div>
+      <div class="exploration-visual" aria-label="Funciones de exploración de BirdEx">
+        <div class="exploration-row">
+          <img
+            src="assets/Iconos/Icono%20Mapa.png"
+            alt=""
+            width="1387"
+            height="1134"
+            loading="lazy"
+          />
+          <div>
+            <h3>Exploración geográfica</h3>
+            <p>Conoce el entorno de cada encuentro.</p>
+          </div>
+        </div>
+        <div class="exploration-row">
+          <img
+            src="assets/Iconos/Icono%20Avistamiento.png"
+            alt=""
+            width="1254"
+            height="1254"
+            loading="lazy"
+          />
+          <div>
+            <h3>Avistamientos compartidos</h3>
+            <p>Acércate a nuevas aves y lugares.</p>
+          </div>
+        </div>
+        <div class="protected-location">
+          <span class="protection-dot" aria-hidden="true"></span>Ubicación protegida cuando el lugar
+          lo requiere.
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="container collection-section" aria-labelledby="collection-title">
+    <div class="collection-copy">
+      <p class="eyebrow">Construye tu BirdEx</p>
+      <h2 id="collection-title">Cada encuentro cuenta</h2>
+      <p>
+        Registra las aves que encuentres, guarda tus fotografías y sigue tu progreso mientras
+        construyes tu propia colección.
+      </p>
+    </div>
+    <ul class="collection-features">
+      <li>
+        <img
+          src="assets/Iconos/Icono%20Avistamiento.png"
+          alt=""
+          width="1254"
+          height="1254"
+          loading="lazy"
+        />
+        <h3>Registra tus encuentros</h3>
+        <p>La especie y la fecha son el punto de partida.</p>
+      </li>
+      <li>
+        <img
+          src="assets/Iconos/Icono%20Mi%20BirdEx.png"
+          alt=""
+          width="1254"
+          height="1254"
+          loading="lazy"
+        />
+        <h3>Tu colección personal</h3>
+        <p>Reúne las aves que ya reconoces.</p>
+      </li>
+      <li>
+        <img
+          src="assets/Iconos/Icono%20Catalogo.png"
+          alt=""
+          width="1387"
+          height="1134"
+          loading="lazy"
+        />
+        <h3>Sigue tus descubrimientos</h3>
+        <p>Explora lo que todavía quieres encontrar.</p>
+      </li>
+    </ul>
+  </section>
+  <section class="container final-invitation" aria-labelledby="invitation-title">
+    <h2 id="invitation-title">Tu próxima aventura comienza aquí</h2>
+    <p>Empieza por las aves de tu entorno. Cada mirada puede ser un nuevo descubrimiento.</p>
+    <a class="button button-primary" routerLink="/registro">Crear mi cuenta</a>
+  </section>
+</main>
