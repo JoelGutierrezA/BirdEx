@@ -231,4 +231,40 @@ describe('Real Supabase session orchestration (mocked SDK; no external accounts)
     expect(sdk.auth['updateUser']).toHaveBeenCalledWith({ password: 'password123' });
     expect(auth.isActive()).toBe(false);
   });
+  it.each([
+    { status: 400, code: 'email_address_not_authorized' },
+    { status: 429, code: 'over_email_send_rate_limit' },
+    { status: 500, code: 'unexpected_failure' },
+  ])('does not imply successful delivery on SMTP/service error $code', async (failure) => {
+    const auth = TestBed.inject(AuthService);
+    await auth.ready;
+    sdk.auth['resetPasswordForEmail'].mockResolvedValue({ error: failure });
+    await expect(auth.recover('test@example.test')).rejects.toThrow('No se pudo procesar');
+  });
+  it('rejects a document version changed since the user saw the form', async () => {
+    const auth = TestBed.inject(AuthService);
+    await auth.ready;
+    const current = {
+      registrationEnabled: true,
+      reason: null,
+      documents: [
+        { id: 'terms', kind: 'terms' as const, version: '2', hash: 'new' },
+        { id: 'privacy', kind: 'privacy' as const, version: '2', hash: 'new' },
+      ],
+    };
+    request.mockImplementation(async () => new Response(JSON.stringify(current)));
+    await expect(
+      auth.register(
+        {
+          username: 'explorador',
+          email: 'test@example.test',
+          password: 'password123',
+          terms: true,
+          privacy: true,
+        },
+        { ...current, documents: current.documents.map((d) => ({ ...d, hash: 'old' })) },
+      ),
+    ).rejects.toThrow('cambiaron');
+    expect(sdk.auth['signUp']).not.toHaveBeenCalled();
+  });
 });

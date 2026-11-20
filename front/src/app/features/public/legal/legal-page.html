@@ -1,14 +1,16 @@
 <a class="skip-link" href="#legal-content" appSkipToContent="legal-content">Saltar al contenido</a>
 <main id="legal-content" class="legal-page" tabindex="-1">
-  <a
-    class="legal-home-link"
-    routerLink="/login"
-    [queryParams]="{ returnTo: returnDestination() }"
-    title="Volver al login"
-  >
-    <img src="assets/Icono%20BirdEx.png" alt="" width="1312" height="1199" decoding="async" />
-    <span class="visually-hidden">BirdEx, volver al login</span>
-  </a>
+  @if (privacy()) {
+    <a
+      class="legal-home-link"
+      routerLink="/login"
+      [queryParams]="{ returnTo: returnDestination() }"
+      title="Volver al login"
+    >
+      <img src="assets/Icono%20BirdEx.png" alt="" width="1312" height="1199" decoding="async" />
+      <span class="visually-hidden">BirdEx, volver al login</span>
+    </a>
+  }
   <header>
     <p class="document-state">
       @if (publishedVersion()) {

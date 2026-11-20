@@ -9,6 +9,7 @@ test('permite build desconectado y nunca copia secretos o permisos del entorno',
     apiBaseUrl: '',
     supabaseUrl: '',
     supabasePublishableKey: '',
+    authRedirectOrigin: '',
   });
 });
 
@@ -44,4 +45,26 @@ test('prepara Auth real con valores publicos y nunca copia credenciales privadas
   assert.equal(config.mode, 'real');
   assert.equal(config.apiBaseUrl, 'http://localhost:3000/api');
   assert.ok(!JSON.stringify(config).includes('must-not-be-copied'));
+});
+test('no permite publicar Pages real con localhost, origen ausente o comodines', () => {
+  const env = {
+    APP_MODE: 'real',
+    CF_PAGES: '1',
+    API_BASE_URL: 'https://api.example.test/api',
+    SUPABASE_URL: 'https://test.supabase.co',
+    SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+  };
+  assert.throws(() => parsePublicConfig(env));
+  assert.throws(() =>
+    parsePublicConfig({ ...env, AUTH_REDIRECT_ORIGIN: 'https://*.example.test' }),
+  );
+  assert.throws(() =>
+    parsePublicConfig({
+      ...env,
+      API_BASE_URL: 'http://localhost:3000/api',
+      AUTH_REDIRECT_ORIGIN: 'https://site.example.test',
+    }),
+  );
+  const result = parsePublicConfig({ ...env, AUTH_REDIRECT_ORIGIN: 'https://site.example.test' });
+  assert.equal(result.authRedirectOrigin, 'https://site.example.test');
 });

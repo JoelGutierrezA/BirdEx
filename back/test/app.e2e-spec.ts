@@ -89,4 +89,21 @@ describe('AppController (e2e)', () => {
       await productionApp.close();
     }
   });
+  it('keeps health reachable while explicit none denies browser CORS', async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    const closedApp = moduleFixture.createNestApplication();
+    configureApp(closedApp, { port: 10000, corsOrigins: [] });
+    await closedApp.init();
+    try {
+      const response = await request(closedApp.getHttpServer())
+        .get('/api/health')
+        .set('Origin', 'https://any.example.test')
+        .expect(200);
+      expect(response.headers['access-control-allow-origin']).toBeUndefined();
+    } finally {
+      await closedApp.close();
+    }
+  });
 });

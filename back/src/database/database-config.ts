@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 import { X509Certificate } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  SafeStartupError,
+  type StartupCode,
+} from '../config/startup-errors.js';
 
 type PostgresConnectionOptions = Extract<
   DataSourceOptions,
@@ -15,9 +19,9 @@ export interface DatabaseConfig {
   readonly ca?: string;
 }
 
-export class DatabaseConfigurationError extends Error {
-  constructor(message: string) {
-    super(message);
+export class DatabaseConfigurationError extends SafeStartupError {
+  constructor(message: string, code: StartupCode = 'DB_CONFIG_INVALID') {
+    super(code, message);
     this.name = 'DatabaseConfigurationError';
   }
 }
@@ -36,6 +40,7 @@ export function readDatabaseConfig(
   ) {
     throw new DatabaseConfigurationError(
       'PostgreSQL requiere TLS con verificación de certificado.',
+      'DB_TLS_REQUIRED',
     );
   }
   const pool = env.DB_POOL_MAX ?? '3';
@@ -47,7 +52,10 @@ export function readDatabaseConfig(
   const value = env.DATABASE_URL?.trim();
   if (!value) {
     if (required === 'true')
-      throw new DatabaseConfigurationError('DATABASE_URL es obligatoria.');
+      throw new DatabaseConfigurationError(
+        'DATABASE_URL es obligatoria.',
+        'DB_URL_REQUIRED',
+      );
     return { url: undefined, poolMax: Number(pool) };
   }
   try {
@@ -72,6 +80,7 @@ export function readDatabaseConfig(
   } catch {
     throw new DatabaseConfigurationError(
       'DATABASE_URL debe ser una conexión PostgreSQL Supavisor Session Mode, puerto 5432, sin query ni fragmento.',
+      'DB_URL_INVALID',
     );
   }
   let ca: string | undefined;
@@ -82,11 +91,23 @@ export function readDatabaseConfig(
         env.DB_SSL_CA_FILE.trim(),
       );
       ca = readFileSync(path, 'utf8');
+    } catch (error) {
+      const code =
+        (error as NodeJS.ErrnoException).code === 'ENOENT'
+          ? 'DB_CA_FILE_NOT_FOUND'
+          : 'DB_CA_FILE_UNREADABLE';
+      throw new DatabaseConfigurationError(
+        'DB_SSL_CA_FILE debe indicar un certificado CA PEM válido y legible.',
+        code,
+      );
+    }
+    try {
       if (ca.includes('PRIVATE KEY') || !new X509Certificate(ca).ca)
         throw new Error();
     } catch {
       throw new DatabaseConfigurationError(
         'DB_SSL_CA_FILE debe indicar un certificado CA PEM válido y legible.',
+        'DB_CA_INVALID',
       );
     }
   }

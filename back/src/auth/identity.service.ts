@@ -130,7 +130,14 @@ export class IdentityService {
     const documents: DocumentRow[] = await (runner ?? this.source)
       .query(`SELECT id,kind,version,content_hash,content FROM app.legal_documents
       WHERE status='published' AND effective_at<=now() AND locale='es-CL' ORDER BY kind`);
-    if (documents.some((d) => !validLegalContent(d.content)))
+    if (
+      documents.some(
+        (d) =>
+          !validLegalContent(d.content) ||
+          /draft|review|candidate|borrador/i.test(d.version) ||
+          /\{\{[^{}]*\}\}/.test(JSON.stringify(d.content)),
+      )
+    )
       throw new ServiceUnavailableException(
         'Los documentos legales publicados requieren un formato válido.',
       );

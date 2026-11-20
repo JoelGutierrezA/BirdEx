@@ -1,12 +1,13 @@
 import { DataSource, type DataSourceOptions } from 'typeorm';
+import { postgresFailure, SafeStartupError } from '../config/startup-errors.js';
 
 /** Los errores nativos pueden contener credenciales, SQL o datos del servidor. */
 class SanitizedPostgresDataSource extends DataSource {
   override async initialize(): Promise<this> {
     try {
       return await super.initialize();
-    } catch {
-      throw new Error('PostgreSQL connection: FAILED (TLS or connectivity).');
+    } catch (error) {
+      throw postgresFailure(error);
     }
   }
 
@@ -14,7 +15,10 @@ class SanitizedPostgresDataSource extends DataSource {
     try {
       await super.destroy();
     } catch {
-      throw new Error('PostgreSQL connection: FAILED (resource cleanup).');
+      throw new SafeStartupError(
+        'DB_CLEANUP_FAILED',
+        'PostgreSQL connection: FAILED (resource cleanup).',
+      );
     }
   }
 }
@@ -25,6 +29,9 @@ export function createPostgresDataSource(
   try {
     return new SanitizedPostgresDataSource(options);
   } catch {
-    throw new Error('PostgreSQL connection: FAILED (configuration).');
+    throw new SafeStartupError(
+      'DB_CONFIG_INVALID',
+      'PostgreSQL connection: FAILED (configuration).',
+    );
   }
 }

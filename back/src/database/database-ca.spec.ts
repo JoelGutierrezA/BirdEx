@@ -54,4 +54,18 @@ describe('Explicit trusted CA configuration', () => {
       'DB_SSL_CA_FILE debe indicar un certificado CA PEM válido y legible.',
     );
   });
+  it('distinguishes a missing Render Secret File without leaking its path', () => {
+    vi.mocked(readFileSync).mockImplementation(() => {
+      throw Object.assign(new Error('sentinel-private-path'), {
+        code: 'ENOENT',
+      });
+    });
+    try {
+      readDatabaseConfig(env);
+      throw new Error('expected failure');
+    } catch (error) {
+      expect(error).toHaveProperty('startupCode', 'DB_CA_FILE_NOT_FOUND');
+      expect(String(error)).not.toContain('sentinel');
+    }
+  });
 });

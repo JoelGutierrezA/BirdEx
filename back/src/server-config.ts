@@ -1,3 +1,4 @@
+import { SafeStartupError } from './config/startup-errors.js';
 export interface ServerConfig {
   readonly port: number;
   readonly corsOrigins: string[];
@@ -11,7 +12,7 @@ export function readServerConfig(
 ): ServerConfig {
   const nodeEnv = env.NODE_ENV ?? 'development';
   if (!['development', 'test', 'production'].includes(nodeEnv)) {
-    throw new Error('NODE_ENV debe ser development, test o production.');
+    throw new SafeStartupError('NODE_ENV_INVALID');
   }
   const rawPort = env.PORT ?? '3000';
   if (
@@ -19,9 +20,12 @@ export function readServerConfig(
     Number(rawPort) < 1 ||
     Number(rawPort) > 65535
   ) {
-    throw new Error('PORT debe ser un entero entre 1 y 65535.');
+    throw new SafeStartupError('PORT_INVALID');
   }
   const configured = env.CORS_ORIGINS;
+  // Explicit deny-all is useful while Render is provisioned before the frontend URL exists.
+  if (configured?.trim() === 'none')
+    return { port: Number(rawPort), corsOrigins: [] };
   const origins =
     configured === undefined
       ? nodeEnv === 'production'
@@ -32,16 +36,14 @@ export function readServerConfig(
           .map((origin) => origin.trim())
           .filter(Boolean);
   if (nodeEnv === 'production' && !origins.length) {
-    throw new Error('CORS_ORIGINS es obligatorio en producción.');
+    throw new SafeStartupError('CORS_REQUIRED');
   }
   for (const origin of origins) {
     let url: URL;
     try {
       url = new URL(origin);
     } catch {
-      throw new Error(
-        'CORS_ORIGINS debe contener orígenes HTTP(S) exactos separados por coma.',
-      );
+      throw new SafeStartupError('CORS_INVALID');
     }
     if (
       !['http:', 'https:'].includes(url.protocol) ||
@@ -49,9 +51,7 @@ export function readServerConfig(
       origin !== url.origin ||
       (nodeEnv === 'production' && url.protocol !== 'https:')
     ) {
-      throw new Error(
-        'CORS_ORIGINS no admite comodines, credenciales, rutas ni HTTP productivo.',
-      );
+      throw new SafeStartupError('CORS_INVALID');
     }
   }
   return { port: Number(rawPort), corsOrigins: [...new Set(origins)] };

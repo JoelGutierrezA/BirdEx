@@ -174,6 +174,74 @@ describe('Verified identity bootstrap and owner isolation', () => {
       ),
     ).toBe(false);
   });
+  it.each(['id', 'hash', 'accepted', 'owner'])(
+    'rejects falsified legal evidence: %s',
+    async (field) => {
+      const modified = structuredClone(identity);
+      const registration = modified.metadata['birdex_registration'] as Record<
+        string,
+        unknown
+      >;
+      const terms = registration['terms'] as Record<string, unknown>;
+      if (field === 'owner') registration['userId'] = 'another-user';
+      else
+        terms[field] =
+          field === 'accepted' ? false : 'not-the-published-document';
+      await expect(service.bootstrap(modified, {})).rejects.toBeDefined();
+      expect(
+        query.mock.calls.some(([sql]) =>
+          sql.startsWith('INSERT INTO app.user_document_events'),
+        ),
+      ).toBe(false);
+    },
+  );
+  it('does not accept a client date or user id for legal records', async () => {
+    await expect(
+      service.bootstrap(identity, {
+        userId: 'other',
+        occurredAt: '1990-01-01',
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    await service.bootstrap(identity, {});
+    const events = query.mock.calls.filter(([sql]) =>
+      sql.startsWith('INSERT INTO app.user_document_events'),
+    );
+    expect(events).toHaveLength(2);
+    expect(
+      events.every(
+        ([sql, params]) =>
+          !sql.includes('occurred_at') && params?.[0] === identity.id,
+      ),
+    ).toBe(true);
+  });
+  it.each(['placeholder', 'review-version'])(
+    'blocks unapproved published content: %s',
+    async (reason) => {
+      const original = query.getMockImplementation()!;
+      query.mockImplementation(async (sql: string, params?: unknown[]) => {
+        const rows = (await original(sql, params)) as Record<string, unknown>[];
+        if (sql.includes('FROM app.legal_documents'))
+          for (const row of rows) {
+            if (reason === 'review-version') row['version'] = '1.0.0-review';
+            else
+              row['content'] = {
+                title: '{{OPERATOR_NAME}}',
+                introduction: 'Text',
+                sections: [{ title: 'Section', paragraphs: ['Text'] }],
+              };
+          }
+        return rows;
+      });
+      await expect(service.bootstrap(identity, {})).rejects.toMatchObject({
+        status: 503,
+      });
+      expect(
+        query.mock.calls.some(([sql]) =>
+          sql.startsWith('INSERT INTO app.users'),
+        ),
+      ).toBe(false);
+    },
+  );
   it('binds the second identity transaction-locally without reusing the first owner', async () => {
     const other = { ...identity, id: '33333333-3333-4333-8333-333333333333' };
     await service.bootstrap(other, {});

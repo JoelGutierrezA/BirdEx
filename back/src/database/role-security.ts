@@ -1,4 +1,5 @@
 import type { DataSource } from 'typeorm';
+import { SafeStartupError } from '../config/startup-errors.js';
 
 export type ConnectionPurpose = 'runtime' | 'migrator';
 
@@ -14,7 +15,10 @@ export function assertRuntimeIdentity(url: string): void {
     )
       throw new Error();
   } catch {
-    throw new Error('Dedicated birdex_runtime identity is required.');
+    throw new SafeStartupError(
+      'DB_RUNTIME_IDENTITY',
+      'Dedicated birdex_runtime identity is required.',
+    );
   }
 }
 
@@ -81,7 +85,8 @@ export async function assertRoleSecurity(
     if (rows.length !== 1 || CHECKS.some((name) => rows[0][name] !== true))
       throw new Error();
   } catch {
-    throw new Error(
+    throw new SafeStartupError(
+      'DB_ROLE_SECURITY',
       'PostgreSQL role security: FAILED (privileges or identity).',
     );
   }

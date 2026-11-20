@@ -30,6 +30,17 @@ export function parsePublicConfig(env) {
   }
   const apiBaseUrl = publicUrl(env.API_BASE_URL?.trim() ?? '', 'API_BASE_URL', true);
   const supabaseUrl = publicUrl(env.SUPABASE_URL?.trim() ?? '', 'SUPABASE_URL');
+  const authRedirectOrigin = publicUrl(
+    env.AUTH_REDIRECT_ORIGIN?.trim() ?? '',
+    'AUTH_REDIRECT_ORIGIN',
+    true,
+  );
+  if (
+    authRedirectOrigin &&
+    (new URL(authRedirectOrigin).pathname !== '/' ||
+      new URL(authRedirectOrigin).hostname.includes('*'))
+  )
+    throw new Error('AUTH_REDIRECT_ORIGIN debe ser un origen exacto sin rutas ni comodines.');
   const supabasePublishableKey = env.SUPABASE_PUBLISHABLE_KEY?.trim() ?? '';
   if (supabasePublishableKey && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(supabasePublishableKey)) {
     throw new Error(
@@ -45,7 +56,17 @@ export function parsePublicConfig(env) {
   if (mode === 'real' && (!supabaseUrl || !supabasePublishableKey))
     throw new Error('Modo real requiere las claves publicas de Supabase.');
   if (mode === 'real' && !apiBaseUrl) throw new Error('Modo real requiere API_BASE_URL explicita.');
-  return { mode, apiBaseUrl, supabaseUrl, supabasePublishableKey };
+  if (
+    env.CF_PAGES === '1' &&
+    mode === 'real' &&
+    (!authRedirectOrigin ||
+      !apiBaseUrl.startsWith('https://') ||
+      !authRedirectOrigin.startsWith('https://') ||
+      ['localhost', '127.0.0.1'].includes(new URL(apiBaseUrl).hostname) ||
+      ['localhost', '127.0.0.1'].includes(new URL(authRedirectOrigin).hostname))
+  )
+    throw new Error('Cloudflare requiere API_BASE_URL y AUTH_REDIRECT_ORIGIN publicas HTTPS.');
+  return { mode, apiBaseUrl, supabaseUrl, supabasePublishableKey, authRedirectOrigin };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

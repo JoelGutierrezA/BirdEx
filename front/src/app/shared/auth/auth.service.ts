@@ -3,6 +3,7 @@ import { Injectable, InjectionToken, computed, inject, signal, DestroyRef } from
 import { Router } from '@angular/router';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { APP_ENVIRONMENT } from '../config/app-environment';
+import { authRedirectUrl } from './auth-redirects';
 
 export interface Identity {
   id: string;
@@ -222,7 +223,12 @@ export class AuthService {
       email: input.email.trim(),
       password: input.password,
       options: {
-        emailRedirectTo: `${this.document.location.origin}/auth/callback`,
+        emailRedirectTo: authRedirectUrl(
+          this.env.authRedirectOrigin,
+          this.document.location.origin,
+          'confirmation',
+          this.env.production,
+        ),
         data: {
           birdex_registration: {
             username: input.username,
@@ -275,11 +281,16 @@ export class AuthService {
   }
   async recover(email: string) {
     const { error } = await this.sdk().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${this.document.location.origin}/restablecer-contrasena`,
+      redirectTo: authRedirectUrl(
+        this.env.authRedirectOrigin,
+        this.document.location.origin,
+        'recovery',
+        this.env.production,
+      ),
     });
-    if (error && (error.status === undefined || error.status >= 500))
+    if (error && !['user_not_found', 'email_not_found'].includes(error.code ?? ''))
       throw new Error('No se pudo procesar la recuperación. Inténtalo nuevamente más tarde.');
-    // Same response for unknown account, rate limiting and accepted request.
+    // Unknown accounts stay neutral. SMTP, rate-limit and service errors never imply delivery.
   }
   async resetPassword(password: string) {
     await this.ensureReady();

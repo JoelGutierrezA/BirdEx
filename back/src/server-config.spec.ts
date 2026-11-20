@@ -1,6 +1,15 @@
 import { readServerConfig } from './server-config.js';
 
 describe('Deployment configuration', () => {
+  it('supports explicit deny-all CORS before a frontend domain exists', () => {
+    expect(
+      readServerConfig({
+        NODE_ENV: 'production',
+        CORS_ORIGINS: 'none',
+        PORT: '10000',
+      }),
+    ).toEqual({ port: 10000, corsOrigins: [] });
+  });
   it('preserves local defaults without future credentials', () => {
     expect(readServerConfig({})).toEqual({
       port: 3000,

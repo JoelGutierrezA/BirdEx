@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Confirma tu correo en BirdEx</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 24px;
+      background: #eff6f5;
+      color: #073f4b;
+      font-family: Arial, sans-serif;
+    "
+  >
+    <table
+      role="presentation"
+      style="
+        max-width: 560px;
+        width: 100%;
+        margin: auto;
+        background: #fff;
+        border-radius: 16px;
+      "
+    >
+      <tr>
+        <td style="padding: 32px">
+          <p style="font-size: 26px; font-weight: bold; margin-top: 0">
+            BirdEx
+          </p>
+          <h1 style="font-size: 24px">Confirma tu correo</h1>
+          <p>
+            Recibimos una solicitud de registro en BirdEx. Para verificar tu
+            dirección de correo, utiliza este enlace:
+          </p>
+          <p style="margin: 28px 0">
+            <a
+              href="{{ .ConfirmationURL }}"
+              style="
+                display: inline-block;
+                padding: 14px 20px;
+                background: #006f75;
+                color: #fff;
+                border-radius: 8px;
+                text-decoration: none;
+              "
+              >Confirmar mi correo</a
+            >
+          </p>
+          <p>
+            Abre el enlace en el mismo navegador donde comenzaste el registro.
+            Después podrás completar tu cuenta.
+          </p>
+          <p>
+            Si no solicitaste este registro, ignora este mensaje. No compartas
+            el enlace con otras personas.
+          </p>
+          <p>Observa, registra y comparte.</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

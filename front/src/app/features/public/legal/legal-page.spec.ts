@@ -67,11 +67,15 @@ describe('Legal documents and registration round trips', () => {
       element.querySelector<HTMLAnchorElement>('.skip-link')!.click();
       expect(document.activeElement).toBe(main);
       TestBed.inject(HttpTestingController).expectNone(() => true);
-      const login = element.querySelector<HTMLAnchorElement>('.legal-home-link')!;
-      expect(login.querySelector('img')?.getAttribute('src')).toBe('assets/Icono%20BirdEx.png');
-      login.click();
-      await settle(h);
-      expect(TestBed.inject(Router).url).toBe('/login');
+      const login = element.querySelector<HTMLAnchorElement>('.legal-home-link');
+      if (path === '/terminos-y-condiciones') {
+        expect(login).toBeNull();
+      } else {
+        expect(login!.querySelector('img')?.getAttribute('src')).toBe('assets/Icono%20BirdEx.png');
+        login!.click();
+        await settle(h);
+        expect(TestBed.inject(Router).url).toBe('/login');
+      }
     },
   );
   it('keeps legal documents public even with an active demo session', async () => {

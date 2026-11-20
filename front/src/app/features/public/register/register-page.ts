@@ -159,6 +159,7 @@ export class RegisterPage {
       return;
     }
     if (this.auth.real) {
+      this.notice.set(false);
       this.pending.set(true);
       this.authError.set('');
       try {

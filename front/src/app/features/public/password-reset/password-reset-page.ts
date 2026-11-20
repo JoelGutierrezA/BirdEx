@@ -57,6 +57,7 @@ export class PasswordResetPage {
   });
   protected async submit() {
     if (this.pending() || this.form.invalid) return;
+    this.error.set('');
     const v = this.form.getRawValue();
     if (v.password !== v.confirmation) {
       this.error.set('Las contraseñas no coinciden.');

@@ -25,7 +25,10 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "db:domain:verify": "npm run build && node scripts/database/verify-initial-domain.mjs",
-    "auth:check": "node scripts/auth/verify-config.mjs"
+    "auth:check": "node scripts/auth/verify-config.mjs",
+    "legal:review": "node scripts/legal/prepare-review.mjs",
+    "legal:stage": "npm run build && node scripts/legal/stage-documents.mjs",
+    "test:legal": "node --test scripts/legal/documents.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

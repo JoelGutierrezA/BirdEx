@@ -7,6 +7,7 @@ export interface AppEnvironment {
   readonly apiBaseUrl: string;
   readonly supabaseUrl: string;
   readonly supabasePublishableKey: string;
+  readonly authRedirectOrigin?: string;
   readonly adminDemoEnabled: boolean;
 }
 

@@ -3,6 +3,18 @@ import { createPostgresDataSource } from './postgres-data-source.js';
 import { postgresOptions, readDatabaseConfig } from './database-config.js';
 
 describe('Sanitized PostgreSQL lifecycle', () => {
+  it('retains a safe TLS diagnostic code through datasource initialization', async () => {
+    vi.spyOn(DataSource.prototype, 'initialize').mockRejectedValue(
+      Object.assign(new Error('sentinel-password'), {
+        code: 'SELF_SIGNED_CERT_IN_CHAIN',
+      }),
+    );
+    await expect(
+      createPostgresDataSource(
+        postgresOptions(readDatabaseConfig({})),
+      ).initialize(),
+    ).rejects.toMatchObject({ startupCode: 'DB_TLS_UNTRUSTED' });
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it.each(['initialize', 'destroy'] as const)(

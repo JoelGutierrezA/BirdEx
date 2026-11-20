@@ -7,6 +7,7 @@ import { signal } from '@angular/core';
 import { routes } from '../../../app.routes';
 import { SESSION_ACCESS } from '../../../shared/session/demo-session.service';
 import { PasswordRecoveryPage } from './password-recovery-page';
+import { AuthService } from '../../../shared/auth/auth.service';
 
 describe('Password recovery demo form', () => {
   let fixture: ComponentFixture<PasswordRecoveryPage>;
@@ -181,5 +182,33 @@ describe('Password recovery public navigation', () => {
       '/login',
     );
     expect(h.routeNativeElement!.querySelector('input[type="password"]')).toBeNull();
+  });
+});
+
+describe('Real recovery delivery errors', () => {
+  it('removes a previous neutral notice when a repeated request fails', async () => {
+    const recover = vi.fn().mockResolvedValue(undefined);
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: { real: true, recover } }],
+    });
+    const fixture = TestBed.createComponent(PasswordRecoveryPage);
+    await fixture.whenStable();
+    const email = fixture.nativeElement.querySelector('#recovery-email') as HTMLInputElement;
+    email.value = 'test@example.test';
+    email.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    const submit = async () => {
+      fixture.nativeElement
+        .querySelector('form')
+        .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    await submit();
+    expect(fixture.nativeElement.querySelector('#recovery-notice')).not.toBeNull();
+    recover.mockRejectedValue(new Error('SMTP unavailable'));
+    await submit();
+    expect(fixture.nativeElement.querySelector('#recovery-notice')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
   });
 });
