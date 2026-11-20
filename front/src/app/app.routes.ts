@@ -11,6 +11,22 @@ export const routes: Routes = [
       import('./layouts/public-layout/public-layout').then((m) => m.PublicLayout),
     children: [
       {
+        path: 'auth/callback',
+        title: 'Confirmar cuenta - BirdEx',
+        loadComponent: () =>
+          import('./features/public/auth-callback/auth-callback-page').then(
+            (m) => m.AuthCallbackPage,
+          ),
+      },
+      {
+        path: 'restablecer-contrasena',
+        title: 'Restablecer contrasena - BirdEx',
+        loadComponent: () =>
+          import('./features/public/password-reset/password-reset-page').then(
+            (m) => m.PasswordResetPage,
+          ),
+      },
+      {
         path: '',
         pathMatch: 'full',
         title: 'BirdEx · Descubre, explora y colecciona aves',

@@ -10,17 +10,27 @@ import { PhotoCredit } from '../../../shared/components/photo-credit/photo-credi
 import { Icon } from '../../../shared/components/icon/icon';
 import { SkipToContent } from '../../../shared/directives/skip-to-content';
 import { APP_ENVIRONMENT } from '../../../shared/config/app-environment';
+import { AuthService } from '../../../shared/auth/auth.service';
+import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
 @Component({
   selector: 'app-login-page',
-  imports: [BirdImage, PhotoCredit, RouterLink, Icon, SkipToContent],
+  imports: [BirdImage, PhotoCredit, RouterLink, Icon, SkipToContent, ReactiveFormsModule],
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPage {
+  protected readonly auth = inject(AuthService);
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required],
+  });
+  protected readonly error = signal('');
   private readonly environment = inject(APP_ENVIRONMENT);
   protected readonly adminDemoEnabled =
-    !this.environment.production && this.environment.adminDemoEnabled;
+    !this.environment.production &&
+    this.environment.mode === 'demo' &&
+    this.environment.adminDemoEnabled;
   protected readonly session = inject(DemoSessionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -38,6 +48,30 @@ export class LoginPage {
     event.preventDefault();
     if (this.entering()) return;
     this.entering.set(true);
+    this.error.set('');
+    if (this.auth.real) {
+      try {
+        if (this.form.invalid) {
+          this.form.markAllAsTouched();
+          return;
+        }
+        await this.auth.signIn(this.form.controls.email.value, this.form.controls.password.value);
+        this.form.controls.password.reset();
+        await this.router.navigateByUrl(this.auth.isAdmin() ? '/admin/dashboard' : '/home', {
+          replaceUrl: true,
+        });
+      } catch (error) {
+        this.error.set(error instanceof Error ? error.message : 'No se pudo iniciar sesión.');
+      } finally {
+        this.entering.set(false);
+      }
+      return;
+    }
+    if (this.environment.production) {
+      this.error.set('Configura Supabase Auth para iniciar sesión.');
+      this.entering.set(false);
+      return;
+    }
     this.session.start(mode);
     const requested = demoReturnDestination(
       this.route.snapshot.queryParamMap.get('returnTo'),

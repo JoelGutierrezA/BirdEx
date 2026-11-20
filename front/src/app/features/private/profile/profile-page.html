@@ -1,75 +1,114 @@
-<div class="container profile-page">
-  <section class="profile-hero" aria-labelledby="profile-name">
-    <span class="avatar" role="img" aria-label="Avatar de Explorador BirdEx"
-      ><img src="assets/Iconos/Icono%20Mi%20Perfil.png" alt="" width="1387" height="1134"
-    /></span>
-    <div>
-      <p class="eyebrow">Perfil</p>
-      <h1 id="profile-name">{{ name }}</h1>
-      <p>
-        {{ preferences.profileVisibility() === 'public' ? 'Perfil público' : 'Perfil privado' }} ·
-        Preferencia local; sin publicación real.
-      </p>
-      <a routerLink="/configuracion" fragment="privacidad">Configurar privacidad</a>
-      <p>Un espacio para tus descubrimientos y tus encuentros con aves.</p>
-    </div>
-  </section>
-  <section class="profile-options" aria-label="Opciones del perfil">
-    <a routerLink="/configuracion" class="settings-option">
-      <img src="assets/Iconos/Icono%20Configuracion.png" alt="" width="1254" height="1254" />
-      <span><strong>Configuración</strong><small>Preferencias y datos personales</small></span>
-      <app-icon name="arrow" />
-    </a>
-    <a routerLink="/perfil/vista-publica" class="settings-option"
-      ><span
-        ><strong>Vista previa de mi perfil público</strong
-        ><small>Consulta qué sería visible; no publica información</small></span
-      ><app-icon name="arrow"
-    /></a>
-  </section>
-  <app-collection-storage-notice /><app-sighting-storage-notice />
-  @if (!collection.ready() || sightings.loading()) {
-    <p role="status">Cargando tu resumen…</p>
-  } @else {
-    <dl class="profile-stats">
+@if (auth.real) {
+  <div class="container profile-page">
+    <section class="profile-hero">
       <div>
-        <dt>Especies descubiertas</dt>
-        <dd data-testid="profile-discovered">{{ collection.progress().discovered }}</dd>
-      </div>
-      <div>
-        <dt>Avistamientos</dt>
-        <dd data-testid="profile-sightings">{{ sightings.records().length }}</dd>
-      </div>
-      <div>
-        <dt>Colecciones personales</dt>
-        <dd data-testid="profile-collections">{{ lists().length }}</dd>
-      </div>
-    </dl>
-    <section class="personal-lists" aria-labelledby="profile-lists-title">
-      <div class="section-heading">
-        <h2 id="profile-lists-title">Tus colecciones</h2>
-        <a routerLink="/mi-birdex">Ir a Mi colección <app-icon name="arrow" /></a>
-      </div>
-      <div class="list-grid">
-        @for (list of lists(); track list.id) {
-          <a class="profile-list" routerLink="/mi-birdex" [queryParams]="{ collection: list.id }"
-            ><h3>{{ list.name }}</h3>
-            @if (list.description) {
-              <p>{{ list.description }}</p>
-            }
-            <app-collection-progress [progress]="list.progress" [label]="list.name"
-          /></a>
-        } @empty {
-          <div class="profile-empty">
-            <app-icon name="collection" />
-            <p>
-              Todavía no has creado listas personales. En Mi colección puedes reunir las aves que
-              quieras encontrar.
-            </p>
-            <a routerLink="/mi-birdex">Explorar mi colección</a>
-          </div>
-        }
+        <p class="eyebrow">Perfil</p>
+        <h1>{{ auth.identity()?.profile?.publicName }}</h1>
+        <p>
+          {{
+            auth.identity()?.profile?.visibility === 'private' ? 'Perfil privado' : 'Perfil publico'
+          }}
+          ? {{ auth.identity()?.username }}
+        </p>
       </div>
     </section>
-  }
-</div>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <label for="real-public-name">Nombre publico</label
+      ><input id="real-public-name" formControlName="publicName" maxlength="100" required /><label
+        for="real-bio"
+        >Biografia</label
+      ><textarea id="real-bio" formControlName="bio" maxlength="1000"></textarea
+      ><label for="real-visibility">Visibilidad</label
+      ><select id="real-visibility" formControlName="visibility">
+        <option value="private">Privado</option>
+        <option value="public">Publico</option>
+      </select>
+      <p>
+        La visibilidad no publica automaticamente tu perfil; la consulta comunitaria real aun no
+        esta habilitada.
+      </p>
+      <button class="button button-primary" [disabled]="saving() || form.invalid">
+        Guardar perfil
+      </button>
+    </form>
+    @if (message()) {
+      <p role="status">{{ message() }}</p>
+    }
+  </div>
+} @else {
+  <div class="container profile-page">
+    <section class="profile-hero" aria-labelledby="profile-name">
+      <span class="avatar" role="img" aria-label="Avatar de Explorador BirdEx"
+        ><img src="assets/Iconos/Icono%20Mi%20Perfil.png" alt="" width="1387" height="1134"
+      /></span>
+      <div>
+        <p class="eyebrow">Perfil</p>
+        <h1 id="profile-name">{{ name }}</h1>
+        <p>
+          {{ preferences.profileVisibility() === 'public' ? 'Perfil público' : 'Perfil privado' }} ·
+          Preferencia local; sin publicación real.
+        </p>
+        <a routerLink="/configuracion" fragment="privacidad">Configurar privacidad</a>
+        <p>Un espacio para tus descubrimientos y tus encuentros con aves.</p>
+      </div>
+    </section>
+    <section class="profile-options" aria-label="Opciones del perfil">
+      <a routerLink="/configuracion" class="settings-option">
+        <img src="assets/Iconos/Icono%20Configuracion.png" alt="" width="1254" height="1254" />
+        <span><strong>Configuración</strong><small>Preferencias y datos personales</small></span>
+        <app-icon name="arrow" />
+      </a>
+      <a routerLink="/perfil/vista-publica" class="settings-option"
+        ><span
+          ><strong>Vista previa de mi perfil público</strong
+          ><small>Consulta qué sería visible; no publica información</small></span
+        ><app-icon name="arrow"
+      /></a>
+    </section>
+    <app-collection-storage-notice /><app-sighting-storage-notice />
+    @if (!collection.ready() || sightings.loading()) {
+      <p role="status">Cargando tu resumen…</p>
+    } @else {
+      <dl class="profile-stats">
+        <div>
+          <dt>Especies descubiertas</dt>
+          <dd data-testid="profile-discovered">{{ collection.progress().discovered }}</dd>
+        </div>
+        <div>
+          <dt>Avistamientos</dt>
+          <dd data-testid="profile-sightings">{{ sightings.records().length }}</dd>
+        </div>
+        <div>
+          <dt>Colecciones personales</dt>
+          <dd data-testid="profile-collections">{{ lists().length }}</dd>
+        </div>
+      </dl>
+      <section class="personal-lists" aria-labelledby="profile-lists-title">
+        <div class="section-heading">
+          <h2 id="profile-lists-title">Tus colecciones</h2>
+          <a routerLink="/mi-birdex">Ir a Mi colección <app-icon name="arrow" /></a>
+        </div>
+        <div class="list-grid">
+          @for (list of lists(); track list.id) {
+            <a class="profile-list" routerLink="/mi-birdex" [queryParams]="{ collection: list.id }"
+              ><h3>{{ list.name }}</h3>
+              @if (list.description) {
+                <p>{{ list.description }}</p>
+              }
+              <app-collection-progress [progress]="list.progress" [label]="list.name"
+            /></a>
+          } @empty {
+            <div class="profile-empty">
+              <app-icon name="collection" />
+              <p>
+                Todavía no has creado listas personales. En Mi colección puedes reunir las aves que
+                quieras encontrar.
+              </p>
+              <a routerLink="/mi-birdex">Explorar mi colección</a>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+}

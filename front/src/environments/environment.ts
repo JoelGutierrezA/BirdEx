@@ -1,9 +1,7 @@
-/** Configuración pública local; no contiene credenciales de servidor. */
+import { publicConfig } from './public-config.generated';
 export const environment = {
+  ...publicConfig,
   production: false,
-  mode: 'demo',
-  apiBaseUrl: 'http://localhost:3000/api',
-  supabaseUrl: '',
-  supabasePublishableKey: '',
-  adminDemoEnabled: true,
+  apiBaseUrl: publicConfig.apiBaseUrl || 'http://localhost:3000/api',
+  adminDemoEnabled: (publicConfig.mode as string) === 'demo',
 } as const;

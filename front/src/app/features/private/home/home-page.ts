@@ -1,3 +1,4 @@
+import { AuthService } from '../../../shared/auth/auth.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CollectionService } from '../collection/services/collection.service';
@@ -27,6 +28,7 @@ import { Icon } from '../../../shared/components/icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePage {
+  protected readonly auth = inject(AuthService);
   protected readonly collection = inject(CollectionService);
   protected readonly sightings = inject(SightingsService);
   protected readonly recent = computed(() =>

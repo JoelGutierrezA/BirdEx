@@ -14,6 +14,7 @@ import { map } from 'rxjs';
 import { Icon } from '../../../shared/components/icon/icon';
 import { SkipToContent } from '../../../shared/directives/skip-to-content';
 import { demoReturnDestination } from '../../../shared/session/demo-session.guards';
+import { AuthService } from '../../../shared/auth/auth.service';
 @Component({
   selector: 'app-password-recovery-page',
   imports: [ReactiveFormsModule, RouterLink, Icon, SkipToContent],
@@ -22,6 +23,8 @@ import { demoReturnDestination } from '../../../shared/session/demo-session.guar
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PasswordRecoveryPage {
+  protected readonly auth = inject(AuthService);
+  protected readonly authError = signal('');
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly router = inject(Router);
@@ -51,7 +54,7 @@ export class PasswordRecoveryPage {
     if (email.hasError('maxlength')) return 'El correo electrónico admite hasta 254 caracteres.';
     return '';
   }
-  protected submit(): void {
+  protected async submit(): Promise<void> {
     if (this.pending()) return;
     const email = this.form.controls.email;
     email.setValue(email.value.trim(), { emitEvent: false });
@@ -64,6 +67,19 @@ export class PasswordRecoveryPage {
           this.element.nativeElement.querySelector<HTMLInputElement>('#recovery-email')?.focus(),
         { injector: this.injector },
       );
+      return;
+    }
+    if (this.auth.real) {
+      this.pending.set(true);
+      this.authError.set('');
+      try {
+        await this.auth.recover(email.value);
+        this.notice.set(true);
+      } catch {
+        this.authError.set('No se pudo procesar la solicitud. Inténtalo nuevamente más tarde.');
+      } finally {
+        this.pending.set(false);
+      }
       return;
     }
     this.showAvailability();

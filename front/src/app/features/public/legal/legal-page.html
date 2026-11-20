@@ -10,10 +10,20 @@
     <span class="visually-hidden">BirdEx, volver al login</span>
   </a>
   <header>
-    <p class="document-state">Versión 0.1 · Borrador pendiente de revisión legal</p>
+    <p class="document-state">
+      @if (publishedVersion()) {
+        Versión {{ publishedVersion() }}
+      } @else {
+        Versión 0.1 · Borrador pendiente de revisión legal
+      }
+    </p>
     <h1>{{ document().title }}</h1>
     <p>{{ document().introduction }}</p>
-    <p>No es una versión aprobada para una plataforma operativa ni asesoría jurídica definitiva.</p>
+    @if (!publishedVersion()) {
+      <p>
+        No es una versión aprobada para una plataforma operativa ni asesoría jurídica definitiva.
+      </p>
+    }
   </header>
   @for (section of document().sections; track section.title; let number = $index) {
     <section [attr.aria-labelledby]="'legal-section-' + number">

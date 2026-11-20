@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, PRIMARY_OUTLET, Router } from '@angular/router';
 import { SESSION_ACCESS } from './demo-session.service';
 import { APP_ENVIRONMENT } from '../config/app-environment';
+import { AuthService } from '../auth/auth.service';
 
 /** Solo destinos internos conocidos; conserva sus consultas y fragmentos. */
 export function demoReturnDestination(
@@ -54,8 +55,27 @@ export function demoReturnDestination(
 }
 
 export const requireDemoSession: CanActivateFn = (_route, state) => {
+  const env = inject(APP_ENVIRONMENT);
+  if (env.mode === 'real') {
+    const auth = inject(AuthService),
+      router = inject(Router);
+    return auth.ensureReady().then(() => {
+      if (!auth.isActive())
+        return router.createUrlTree(['/login'], {
+          queryParams: { returnTo: demoReturnDestination(state.url, router) },
+        });
+      // Local legacy data is never attributed to a real identity during transition.
+      if (!/^\/(home|perfil)(?:[?#]|$)/.test(state.url))
+        return router.createUrlTree(['/home'], { queryParams: { feature: 'pending' } });
+      return true;
+    });
+  }
   const session = inject(SESSION_ACCESS);
   const router = inject(Router);
+  if (env.production)
+    return router.createUrlTree(['/login'], {
+      queryParams: { returnTo: demoReturnDestination(state.url, router) },
+    });
   if (session.isAdmin?.()) return router.parseUrl('/admin/dashboard');
   if (session.isActive()) return true;
   return router.createUrlTree(['/login'], {
@@ -64,6 +84,13 @@ export const requireDemoSession: CanActivateFn = (_route, state) => {
 };
 
 export const demoGuestOnly: CanActivateFn = () => {
+  const env = inject(APP_ENVIRONMENT),
+    router = inject(Router);
+  if (env.mode === 'real') {
+    const auth = inject(AuthService);
+    return auth.ensureReady().then(() => (auth.isActive() ? router.parseUrl('/home') : true));
+  }
+  if (env.production) return true;
   const session = inject(SESSION_ACCESS);
   return session.isAdmin?.()
     ? inject(Router).parseUrl('/admin/dashboard')
@@ -74,6 +101,21 @@ export const demoGuestOnly: CanActivateFn = () => {
 
 /** Orienta la demo frontend; nunca sustituye permisos de servidor. */
 export const requireAdminDemo: CanActivateFn = (_route, state) => {
+  const env = inject(APP_ENVIRONMENT);
+  if (env.mode === 'real') {
+    const auth = inject(AuthService),
+      router = inject(Router);
+    return auth.ensureReady().then(async () => {
+      if (!auth.isActive()) return router.parseUrl('/login');
+      if (!auth.isAdmin()) return router.parseUrl('/home');
+      try {
+        await auth.api('admin-access');
+        return true;
+      } catch {
+        return router.parseUrl('/home');
+      }
+    });
+  }
   const session = inject(SESSION_ACCESS),
     router = inject(Router);
   const environment = inject(APP_ENVIRONMENT);

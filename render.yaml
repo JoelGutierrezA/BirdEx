@@ -17,3 +17,16 @@ services:
       # Completar con el origen HTTPS exacto de Pages; sin URL ficticia.
       - key: CORS_ORIGINS
         sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_REQUIRED
+        value: "true"
+      - key: DB_SSL
+        value: "true"
+      # Archivo CA oficial montado/configurado antes del despliegue.
+      - key: DB_SSL_CA_FILE
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

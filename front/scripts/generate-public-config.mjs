@@ -10,7 +10,8 @@ function publicUrl(value, name, api = false) {
     throw new Error(`${name}: debe ser una URL HTTPS pública sin credenciales.`);
   }
   if (
-    url.protocol !== 'https:' ||
+    (url.protocol !== 'https:' &&
+      !(api && url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) ||
     url.username ||
     url.password ||
     url.search ||
@@ -24,8 +25,8 @@ function publicUrl(value, name, api = false) {
 
 /** Lista permitida: nunca copiar process.env completo al bundle. */
 export function parsePublicConfig(env) {
-  if (env.APP_MODE && env.APP_MODE !== 'demo') {
-    throw new Error('APP_MODE: solo demo está implementado; modo real pendiente de otra etapa.');
+  if (env.APP_MODE && !['demo', 'real'].includes(env.APP_MODE)) {
+    throw new Error('APP_MODE debe ser demo o real.');
   }
   const apiBaseUrl = publicUrl(env.API_BASE_URL?.trim() ?? '', 'API_BASE_URL', true);
   const supabaseUrl = publicUrl(env.SUPABASE_URL?.trim() ?? '', 'SUPABASE_URL');
@@ -40,7 +41,11 @@ export function parsePublicConfig(env) {
       'Configurar SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY juntas, o dejar ambas vacías.',
     );
   }
-  return { mode: 'demo', apiBaseUrl, supabaseUrl, supabasePublishableKey };
+  const mode = env.APP_MODE || 'demo';
+  if (mode === 'real' && (!supabaseUrl || !supabasePublishableKey))
+    throw new Error('Modo real requiere las claves publicas de Supabase.');
+  if (mode === 'real' && !apiBaseUrl) throw new Error('Modo real requiere API_BASE_URL explicita.');
+  return { mode, apiBaseUrl, supabaseUrl, supabasePublishableKey };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -52,9 +57,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       new URL('public-config.generated.ts', directory),
       `// Generado por npm run build; solo valores públicos.\nexport const publicConfig = ${JSON.stringify(config, null, 2)} as const;\n`,
     );
-    console.log(
-      'Configuración pública preparada; modo demo, administrador productivo deshabilitado.',
-    );
+    console.log('Configuración pública preparada; claves privadas excluidas.');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

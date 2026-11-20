@@ -21,7 +21,7 @@ test('acepta configuración pública HTTPS explícita', () => {
   assert.equal(config.apiBaseUrl, 'https://api.example.test/api');
 });
 
-test('rechaza modo real sin implementar, claves privadas y URLs inseguras', () => {
+test('rechaza modo real incompleto, claves privadas y URLs inseguras', () => {
   for (const env of [
     { APP_MODE: 'real' },
     { API_BASE_URL: 'http://api.example.test/api' },
@@ -31,4 +31,17 @@ test('rechaza modo real sin implementar, claves privadas y URLs inseguras', () =
     { SUPABASE_URL: 'https://project.example.test' },
   ])
     assert.throws(() => parsePublicConfig(env));
+});
+
+test('prepara Auth real con valores publicos y nunca copia credenciales privadas', () => {
+  const config = parsePublicConfig({
+    APP_MODE: 'real',
+    API_BASE_URL: 'http://localhost:3000/api',
+    SUPABASE_URL: 'https://test.supabase.co',
+    SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+    SUPABASE_SERVICE_ROLE_KEY: 'must-not-be-copied',
+  });
+  assert.equal(config.mode, 'real');
+  assert.equal(config.apiBaseUrl, 'http://localhost:3000/api');
+  assert.ok(!JSON.stringify(config).includes('must-not-be-copied'));
 });

@@ -33,7 +33,9 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets",
-                "ignore": ["**/.DS_Store"]
+                "ignore": [
+                  "**/.DS_Store"
+                ]
               },
               {
                 "glob": "maplibre-gl-worker.mjs",
@@ -41,7 +43,10 @@
                 "output": "assets/maplibre"
               }
             ],
-            "styles": ["node_modules/maplibre-gl/dist/maplibre-gl.css", "src/styles.scss"]
+            "styles": [
+              "node_modules/maplibre-gl/dist/maplibre-gl.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
@@ -74,6 +79,17 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "testing": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.testing.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -91,7 +107,10 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "birdex:build:testing"
+          }
         }
       }
     }

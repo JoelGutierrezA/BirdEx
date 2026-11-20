@@ -1,0 +1,15 @@
+-- PLANTILLA SIN SENTENCIAS EJECUTABLES. No aplicar antes de existir objetos reales.
+-- Cada migración de dominio debe revisar columnas, operaciones, RLS y ownership.
+-- No convertir esta plantilla en GRANT ON ALL TABLES ni defaults para runtime.
+--
+-- GRANT USAGE ON SCHEMA app TO birdex_runtime;
+-- GRANT SELECT (<columnas_publicas_o_propias_revisadas>)
+--   ON app.<tabla_revisada> TO birdex_runtime;
+-- GRANT INSERT (<columnas_editables_revisadas>), UPDATE (<columnas_editables_revisadas>)
+--   ON app.<tabla_revisada> TO birdex_runtime;
+-- GRANT USAGE ON SEQUENCE app.<secuencia_necesaria> TO birdex_runtime;
+-- REVOKE <operacion_retirada> ON app.<tabla_revisada> FROM birdex_runtime;
+--
+-- private/audit: no USAGE/SELECT generales. Diseñar primero acceso interno acotado,
+-- autorización Nest, RLS donde corresponda y revisar el guard inicial de producción.
+-- No tocar auth/storage, no grants a anon/authenticated, no contraseña en esta plantilla.

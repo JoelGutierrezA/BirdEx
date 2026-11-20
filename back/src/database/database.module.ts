@@ -1,13 +1,17 @@
+import { DOMAIN_ENTITIES } from '../domain/domain.entities.js';
 import { Logger, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { postgresOptions, readDatabaseConfig } from './database-config.js';
 import { createPostgresDataSource } from './postgres-data-source.js';
+import { assertRoleSecurity, assertRuntimeIdentity } from './role-security.js';
 
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
       useFactory: () => {
         const config = readDatabaseConfig();
+        if (config.url && process.env.NODE_ENV === 'production')
+          assertRuntimeIdentity(config.url);
         if (!config.url) {
           new Logger('DatabaseModule').warn(
             'PostgreSQL connection: disabled (DATABASE_URL not configured).',
@@ -15,6 +19,7 @@ import { createPostgresDataSource } from './postgres-data-source.js';
         }
         return {
           ...postgresOptions(config),
+          entities: DOMAIN_ENTITIES,
           manualInitialization: !config.url,
           autoLoadEntities: false,
           retryAttempts: 1,
@@ -25,7 +30,29 @@ import { createPostgresDataSource } from './postgres-data-source.js';
       dataSourceFactory: async (options) => {
         if (!options)
           throw new Error('PostgreSQL connection: FAILED (configuration).');
-        return createPostgresDataSource(options);
+        const source = createPostgresDataSource(options);
+        // Una única inicialización: TypeOrmModule respeta isInitialized=true.
+        if (
+          options.type === 'postgres' &&
+          options.url &&
+          process.env.NODE_ENV === 'production'
+        ) {
+          try {
+            await source.initialize();
+            await assertRoleSecurity(source, 'runtime');
+          } catch {
+            if (source.isInitialized)
+              try {
+                await source.destroy();
+              } catch {
+                /* sanitizado */
+              }
+            throw new Error(
+              'Production PostgreSQL runtime role validation failed.',
+            );
+          }
+        }
+        return source;
       },
     }),
   ],

@@ -111,6 +111,8 @@ export function postgresOptions(
     connectTimeoutMS: 10_000,
     poolSize: config.poolMax,
     extra: {
+      // PostGIS lives in extensions; pg_catalog remains first for safe resolution.
+      options: '-c search_path=pg_catalog,extensions',
       max: config.poolMax,
       connectionTimeoutMillis: 10_000,
       idleTimeoutMillis: 10_000,

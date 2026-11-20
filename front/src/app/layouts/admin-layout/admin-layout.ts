@@ -1,3 +1,4 @@
+import { AuthService } from '../../shared/auth/auth.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { DemoSessionService } from '../../shared/session/demo-session.service';
+import { SESSION_ACCESS } from '../../shared/session/demo-session.service';
 import { CatalogNotice } from '../../features/private/catalog/components/catalog-notice/catalog-notice';
 import { Icon } from '../../shared/components/icon/icon';
 import { SkipToContent } from '../../shared/directives/skip-to-content';
@@ -20,7 +21,8 @@ import { AdminNavigation } from './admin-navigation';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLayout {
-  private readonly session = inject(DemoSessionService);
+  protected readonly auth = inject(AuthService);
+  private readonly session = inject(SESSION_ACCESS);
   private readonly router = inject(Router);
   private readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
   private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
@@ -55,7 +57,7 @@ export class AdminLayout {
   }
   protected async exit(): Promise<void> {
     this.closeMenu();
-    this.session.end();
+    await this.session.end();
     await this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }

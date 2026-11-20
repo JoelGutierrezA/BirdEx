@@ -8,6 +8,8 @@ Se auditaron los manifiestos, rutas, modelos, servicios, repositorios locales y 
 
 Se recomienda **Supabase Auth para identidades, NestJS como API de dominio, PostgreSQL con PostGIS, TypeORM con migraciones revisadas y Supabase Storage privado para fotografías**. Angular conservaría componentes y contratos de presentación, sustituyendo gradualmente sus fuentes locales por adaptadores HTTP.
 
+Decisión funcional aprobada posteriormente, reflejada en 10B.3A: perfiles y avistamientos privados por defecto; publicación voluntaria e inmediata cuando sea elegible, sin aprobación administrativa previa. Habrá moderación posterior para retirar incumplimientos y posible revisión automática de fotografías en el futuro. NestJS autoriza y aplica reglas; las ubicaciones públicas serán aproximadas u ocultas. Esta actualización no implementa esos módulos.
+
 | Existe actualmente | Se propone incorporar | Requiere aprobación |
 | --- | --- | --- |
 | Angular standalone con signals/RxJS y MapLibre | Adaptadores HTTP y sesión real | Manejo de sesiones y protección XSS |
@@ -126,7 +128,7 @@ Convenciones: snake_case; UUID generados por servidor como PK de entidades; cód
 | app.species_distribution | id, species_id, country_code, admin_area_id/place_id opcionales, source, checked_at. Distribución editorial, no prueba de observación |
 | app.conservation_assessments | id, species_id, label, scope global/national, country_code si nacional, source_url, checked_at; conservar procedencia |
 | app.species_privacy_policies | species_id PK/FK, minimum_location_mode, minimum_precision_degrees opcional, rationale restringida, policy_version, reviewed_by/at. No inferir sensibilidad automáticamente de conservación |
-| app.sightings | id, owner_id, species_id, observed_on, comments privado opcional, shared_comment opcional explícito, visibility private/public, requested_location_mode approximate/hidden, status active/deleted, moderation_status pending/approved/rejected, revision y timestamps/deleted_at |
+| app.sightings | id, owner_id, species_id, observed_on, comments privado opcional, shared_comment opcional explícito, visibility private/public, requested_location_mode approximate/hidden, status active/deleted, moderation_status not_reviewed/retained/removed, revision y timestamps/deleted_at; no se exige revisión previa para publicar |
 | private.sighting_locations | sighting_id PK/FK, original_point geography(Point,4326), private_place_name opcional, country_code/admin_area_id opcionales, accuracy_m opcional, provenance. Fila ausente si no hay ubicación |
 | app.sighting_public_locations | sighting_id PK/FK, mode approximate/hidden, public_point/precision_degrees/public_admin_area_id opcionales, policy_version, source_revision, derived_at. hidden obliga a NULL punto/región/precisión |
 | app.media_assets | id, owner_id opcional para material editorial, purpose, bucket/object_key o external_url mutuamente excluyentes, mime_type, bytes, width/height, checksum opcional, state pending/ready/rejected/deleting, author/source_url/license/license_url/title cuando procedan, created_at. UNIQUE(bucket,object_key); no guardar URL firmada como identidad |
@@ -215,7 +217,7 @@ El esquema físico debe añadir FK compuestas de país/área/lugar y referencias
 2. Al guardar, calcula una proyección según preferencias y política de especie; gana la regla más protectora. La UI no puede rebajar restricciones del servidor.
 3. Se recomienda **calcular en backend y persistir separadamente la representación pública**. Facilita estabilidad, versionado y revisión; evita serializar accidentalmente originales. No debe ser una segunda copia exacta en una tabla llamada pública.
 4. Cambios de coordenadas, preferencia o política invalidan la proyección anterior. Original/proyección/revision se actualizan en transacción. La lectura exige source_revision y policy_version vigentes; una reproyección masiva pendiente excluye resultados obsoletos.
-5. Cada lectura revalida cuenta activa, perfil público, registro público/no eliminado, especie visible, ubicación original válida y moderación admitida. Aprobar política de moderación antes de publicar; recomendación inicial: solo approved.
+5. Cada lectura revalida cuenta activa, perfil público, registro público/no eliminado, especie visible, ubicación original válida y ausencia de retirada por moderación. Un registro elegible se publica inmediatamente por decisión voluntaria del propietario; no exige aprobación administrativa previa. La moderación posterior puede retirarlo y revocar su representación pública.
 6. hidden devuelve location NULL y **Ubicación protegida**; approximate solo centro autorizado, precisionDegrees y **Ubicación aproximada**. No divulgar nombre privado, precisión GPS, originales, EXIF ni región exacta oculta.
 7. Filtros, mapas, conteos y detalles utilizan esa misma consulta. No filtrar registros hidden por una región obtenida del original: el resultado revelaría información protegida.
 
@@ -376,7 +378,7 @@ Los flujos Auth se consumirán mediante SDK y contrato oficial de [Supabase Auth
 | PUT /api/v1/admin/users/:id/roles | Cambiar roles, sin autoescalada | users.manage_roles |
 | POST/PATCH /api/v1/admin/geography/places y /admin-areas (con :id al editar) | Mantener directorio geográfico | geography.write |
 | GET /api/v1/admin/sightings | Cola mínima de moderación | sightings.moderate |
-| PATCH /api/v1/admin/sightings/:id/moderation | Aprobar/rechazar con motivo | sightings.moderate |
+| PATCH /api/v1/admin/sightings/:id/moderation | Revisar, retirar o restituir con motivo, después de publicar | sightings.moderate |
 | PATCH /api/v1/admin/species/:id/privacy-policy | Política y reproyección | Permiso específico auditado |
 
 Filtros comunitarios: q, speciesId, publicRegionId, from, to, order, page y pageSize. Validar rangos/tamaño y parametrizar SQL. Conservar fecha asc/desc con desempate owner_id/id; devolver items/page/pageSize/total. Home solicita cinco; explorador conserva tamaño diez. Abrir/cerrar modal no modifica filtros/página.
@@ -451,7 +453,7 @@ Objetivo inicial pendiente de presupuesto: RPO 24 h y RTO 48 h para piloto, expo
 | Bypass RLS/contexto perdido en pool | Rol mínimo y contexto transaccional probado | Diseño SQL y matriz ORM/pool |
 | Datos locales sin propietario | Importación voluntaria y namespace estable | Confirmación en dispositivos compartidos |
 | Catálogo/geografía demostrativos | Curación con fuentes/licencias | Proveedores taxonómicos/geográficos mundiales |
-| Publicación y moderación sin regla real | Estados separados; approved inicialmente | Flujo y capacidad de revisión |
+| Publicación inmediata con moderación posterior | Publicación voluntaria de registros elegibles; retirada posterior con revocación | Capacidad de revisión y futura automatización de fotografías |
 | Desfase BD/Storage | Estados y tareas durables idempotentes | Ejecutor viable en presupuesto gratuito |
 | Cambios mayores Node/TS/ORM | Fijar versiones, probar ESM/build/migraciones | ORM y matriz compatible |
 | Documentos describen demo | Versiones reales y eventos tipados | Revisión de textos, finalidades, retención y región de alojamiento |

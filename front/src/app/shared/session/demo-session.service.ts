@@ -1,3 +1,4 @@
+import { AuthService } from '../auth/auth.service';
 import { DOCUMENT } from '@angular/common';
 import { Injectable, InjectionToken, Signal, inject, signal } from '@angular/core';
 import { APP_ENVIRONMENT } from '../config/app-environment';
@@ -14,13 +15,17 @@ export interface SessionAccess {
 
 export const SESSION_ACCESS = new InjectionToken<SessionAccess>('SessionAccess', {
   providedIn: 'root',
-  factory: () => inject(DemoSessionService),
+  factory: () =>
+    inject(APP_ENVIRONMENT).mode === 'real' ? inject(AuthService) : inject(DemoSessionService),
 });
 
 @Injectable({ providedIn: 'root' })
 export class DemoSessionService implements SessionAccess {
   private readonly environment = inject(APP_ENVIRONMENT);
-  readonly adminDemoEnabled = !this.environment.production && this.environment.adminDemoEnabled;
+  readonly adminDemoEnabled =
+    !this.environment.production &&
+    this.environment.mode === 'demo' &&
+    this.environment.adminDemoEnabled;
   private readonly document = inject(DOCUMENT);
   private readonly active = signal(false);
   private readonly admin = signal(false);
@@ -30,6 +35,7 @@ export class DemoSessionService implements SessionAccess {
   readonly storageAvailable = this.available.asReadonly();
 
   constructor() {
+    if (this.environment.production || this.environment.mode !== 'demo') return;
     try {
       const storage = this.document.defaultView?.sessionStorage;
       if (!storage) throw new Error('unavailable');
@@ -42,6 +48,8 @@ export class DemoSessionService implements SessionAccess {
   }
 
   start(mode: 'observer' | 'admin' = 'observer'): void {
+    if (this.environment.production || this.environment.mode !== 'demo')
+      throw new Error('La sesion demo solo esta disponible en un entorno demo de desarrollo.');
     if (mode === 'admin' && !this.adminDemoEnabled) {
       throw new Error('El administrador de demostración no está disponible en producción.');
     }

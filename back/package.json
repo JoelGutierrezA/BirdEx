@@ -8,6 +8,11 @@
   "scripts": {
     "build": "nest build",
     "db:check": "npm run build && node dist/database/db-check.js",
+    "db:roles:check": "npm run build && node dist/database/role-check.js",
+    "db:rehearse:isolated": "npm run build && node scripts/database/rehearse-postgresql.mjs",
+    "db:migration:show": "npm run build && node dist/database/migration-cli.js show",
+    "db:migration:run": "npm run build && node dist/database/migration-cli.js run",
+    "db:migration:revert": "npm run build && node dist/database/migration-cli.js revert",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
@@ -18,13 +23,16 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "db:domain:verify": "npm run build && node scripts/database/verify-initial-domain.mjs",
+    "auth:check": "node scripts/auth/verify-config.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
     "@nestjs/platform-express": "^12.0.1",
     "@nestjs/typeorm": "12.0.3",
+    "jose": "6.2.18",
     "pg": "8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",

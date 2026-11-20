@@ -1,63 +1,78 @@
-<div class="container home-page">
-  <header class="home-heading">
-    <h1>Hola, explorador.</h1>
-    <a routerLink="/avistamientos/nuevo" class="button button-primary register-button">
-      <img
-        src="assets/Iconos/Icono%20Avistamiento.png"
-        alt=""
-        width="1254"
-        height="1254"
-        decoding="async"
-      />
-      Registrar avistamiento
-    </a>
-    <p>
-      Bienvenido a BirdEx. Descubre las aves de Chile y guarda los encuentros que hacen único tu
-      recorrido.
+@if (auth.real) {
+  <div class="container home-page">
+    <header class="home-heading">
+      <h1>Hola, {{ auth.identity()?.profile?.publicName }}.</h1>
+      <a routerLink="/perfil" class="button button-primary">Mi perfil</a>
+    </header>
+    <p>Tu identidad y perfil estan conectados a BirdEx.</p>
+    <p role="status">
+      Catalogo, mapas, colecciones y avistamientos todavia no estan vinculados a cuentas reales.
+      Puedes explorarlos en el entorno de demostracion separado; tus datos locales anteriores no se
+      importaron ni eliminaron.
     </p>
-  </header>
-  <app-collection-storage-notice /><app-sighting-storage-notice />
-  @if (!collection.ready() || sightings.loading()) {
-    <p role="status">Cargando tu progreso…</p>
-  } @else {
-    <app-collection-summary
-      [collapsible]="true"
-      [progress]="collection.progress()"
-      [sightingsCount]="sightings.records().length"
+  </div>
+} @else {
+  <div class="container home-page">
+    <header class="home-heading">
+      <h1>Hola, explorador.</h1>
+      <a routerLink="/avistamientos/nuevo" class="button button-primary register-button">
+        <img
+          src="assets/Iconos/Icono%20Avistamiento.png"
+          alt=""
+          width="1254"
+          height="1254"
+          decoding="async"
+        />
+        Registrar avistamiento
+      </a>
+      <p>
+        Bienvenido a BirdEx. Descubre las aves de Chile y guarda los encuentros que hacen único tu
+        recorrido.
+      </p>
+    </header>
+    <app-collection-storage-notice /><app-sighting-storage-notice />
+    @if (!collection.ready() || sightings.loading()) {
+      <p role="status">Cargando tu progreso…</p>
+    } @else {
+      <app-collection-summary
+        [collapsible]="true"
+        [progress]="collection.progress()"
+        [sightingsCount]="sightings.records().length"
+      />
+    }
+    <app-community-latest [explorerAvailable]="true" />
+    <section class="recent-activity" aria-labelledby="recent-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Un encuentro, una historia</p>
+          <h2 id="recent-title">Tu actividad reciente</h2>
+        </div>
+        <a routerLink="/mis-avistamientos">Ver historial <app-icon name="arrow" /></a>
+      </div>
+      @if (sightings.loading()) {
+        <p role="status">Cargando avistamientos…</p>
+      } @else {
+        <div class="recent-grid">
+          @for (record of recent(); track record.id) {
+            <app-sighting-card [record]="record" (remove)="deleting.set($event)" />
+          } @empty {
+            <div class="empty-state">
+              <app-icon name="binoculars" />
+              <h3>Tu próxima historia está por empezar</h3>
+              <p>
+                Aún no tienes avistamientos. Solo necesitas una especie y una fecha para comenzar.
+              </p>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+  @if (deleting(); as record) {
+    <app-delete-sighting
+      [record]="record"
+      (cancel)="deleting.set(null)"
+      (deleted)="deleting.set(null)"
     />
   }
-  <app-community-latest [explorerAvailable]="true" />
-  <section class="recent-activity" aria-labelledby="recent-title">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">Un encuentro, una historia</p>
-        <h2 id="recent-title">Tu actividad reciente</h2>
-      </div>
-      <a routerLink="/mis-avistamientos">Ver historial <app-icon name="arrow" /></a>
-    </div>
-    @if (sightings.loading()) {
-      <p role="status">Cargando avistamientos…</p>
-    } @else {
-      <div class="recent-grid">
-        @for (record of recent(); track record.id) {
-          <app-sighting-card [record]="record" (remove)="deleting.set($event)" />
-        } @empty {
-          <div class="empty-state">
-            <app-icon name="binoculars" />
-            <h3>Tu próxima historia está por empezar</h3>
-            <p>
-              Aún no tienes avistamientos. Solo necesitas una especie y una fecha para comenzar.
-            </p>
-          </div>
-        }
-      </div>
-    }
-  </section>
-</div>
-@if (deleting(); as record) {
-  <app-delete-sighting
-    [record]="record"
-    (cancel)="deleting.set(null)"
-    (deleted)="deleting.set(null)"
-  />
 }

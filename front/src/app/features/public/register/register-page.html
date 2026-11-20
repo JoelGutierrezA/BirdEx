@@ -15,7 +15,7 @@
           formControlName="username"
           autocomplete="username"
           required
-          maxlength="80"
+          [attr.maxlength]="auth.real ? 40 : 80"
           [attr.aria-invalid]="errorFor('username') ? 'true' : null"
           [attr.aria-describedby]="errorFor('username') ? 'register-username-error' : null"
         />
@@ -109,7 +109,7 @@
           <p id="register-confirmation-error" class="field-error">{{ error }}</p>
         }
       </div>
-      <div class="legal-confirmations" aria-label="Confirmaciones de la demostración">
+      <div class="legal-confirmations" aria-label="Confirmaciones legales independientes">
         <div class="confirmation-field">
           <div class="checkbox-row">
             <input
@@ -158,8 +158,22 @@
           }
         </div>
       </div>
-      <button type="submit" class="button button-primary create-account">Crear cuenta</button>
+      @if (auth.real) {
+        @for (doc of legalPolicy()?.documents; track doc.id) {
+          <p>{{ doc.kind === 'terms' ? 'Términos' : 'Privacidad' }} · Versión {{ doc.version }}</p>
+        }
+      }
+      <button
+        type="submit"
+        class="button button-primary create-account"
+        [disabled]="pending() || (auth.real && !registrationEnabled())"
+      >
+        Crear cuenta
+      </button>
     </form>
+    @if (authError()) {
+      <p role="alert">{{ authError() }}</p>
+    }
     @if (notice()) {
       <div
         id="registration-notice"
@@ -168,8 +182,13 @@
         aria-live="polite"
         tabindex="-1"
       >
-        Formulario de demostración validado. No se creó una cuenta ni se guardaron estas
-        confirmaciones.
+        @if (auth.real) {
+          Si la solicitud puede procesarse, recibirás instrucciones para confirmar tu correo. Revisa
+          tu bandeja antes de iniciar sesión.
+        } @else {
+          Formulario de demostración validado. No se creó una cuenta ni se guardaron estas
+          confirmaciones.
+        }
       </div>
     }
     <p class="login-note">

@@ -3,7 +3,7 @@ import { environment } from '../../../environments/environment';
 
 export interface AppEnvironment {
   readonly production: boolean;
-  readonly mode: 'demo';
+  readonly mode: 'demo' | 'real';
   readonly apiBaseUrl: string;
   readonly supabaseUrl: string;
   readonly supabasePublishableKey: string;

@@ -116,8 +116,8 @@ describe('Demonstration navigation session', () => {
     expect(session.isAdmin()).toBe(false);
     expect(() => session.start('admin')).toThrow();
     expect(storage.setItem).not.toHaveBeenCalled();
-    session.start();
-    expect(session.isActive()).toBe(true);
+    expect(() => session.start()).toThrow();
+    expect(session.isActive()).toBe(false);
     expect(session.isAdmin()).toBe(false);
   });
   it('handles a failed write without preventing demo navigation', () => {
