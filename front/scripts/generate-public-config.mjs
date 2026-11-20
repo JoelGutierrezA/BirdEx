@@ -53,6 +53,11 @@ export function parsePublicConfig(env) {
     );
   }
   const mode = env.APP_MODE || 'demo';
+  if (env.DEMO_ACCESS_ENABLED !== undefined && !['true', 'false'].includes(env.DEMO_ACCESS_ENABLED))
+    throw new Error('DEMO_ACCESS_ENABLED debe ser true o false.');
+  if (env.DEMO_ACCESS_ENABLED === 'true' && env.APP_MODE !== 'demo')
+    throw new Error('El acceso demo requiere APP_MODE=demo explicito.');
+  const demoAccessEnabled = env.APP_MODE === 'demo' && env.DEMO_ACCESS_ENABLED === 'true';
   if (mode === 'real' && (!supabaseUrl || !supabasePublishableKey))
     throw new Error('Modo real requiere las claves publicas de Supabase.');
   if (mode === 'real' && !apiBaseUrl) throw new Error('Modo real requiere API_BASE_URL explicita.');
@@ -66,7 +71,14 @@ export function parsePublicConfig(env) {
       ['localhost', '127.0.0.1'].includes(new URL(authRedirectOrigin).hostname))
   )
     throw new Error('Cloudflare requiere API_BASE_URL y AUTH_REDIRECT_ORIGIN publicas HTTPS.');
-  return { mode, apiBaseUrl, supabaseUrl, supabasePublishableKey, authRedirectOrigin };
+  return {
+    mode,
+    apiBaseUrl,
+    supabaseUrl,
+    supabasePublishableKey,
+    authRedirectOrigin,
+    demoAccessEnabled,
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

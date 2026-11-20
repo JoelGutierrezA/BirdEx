@@ -37,7 +37,7 @@ describe('BirdEx public and internal layouts', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('app-internal-layout')).toBeNull();
     expect(element.querySelector<HTMLImageElement>('.brand-logo')?.alt).toBe('BirdEx');
-    expect(element.querySelectorAll('input:disabled')).toHaveLength(2);
+    expect(element.querySelectorAll('input[type="email"], input[type="password"]')).toHaveLength(0);
     expect(element.textContent).toContain('Entrar a BirdEx');
   });
   it('enters the demo and offers five sections in each navigation presentation', async () => {

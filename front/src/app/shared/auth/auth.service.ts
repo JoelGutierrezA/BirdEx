@@ -112,7 +112,8 @@ export class AuthService {
       });
   }
   private sdk() {
-    if (!this.client) throw new Error('Supabase Auth no está configurado.');
+    if (!this.real || !this.client)
+      throw new Error('Supabase Auth no está configurado para este modo.');
     return this.client;
   }
   private clear() {
@@ -126,6 +127,8 @@ export class AuthService {
     if (this.expires) clearTimeout(this.expires);
   }
   async api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+    if (!this.real)
+      throw new Error('El modo demostración no utiliza las operaciones de cuentas reales.');
     const response = await fetch(`${this.env.apiBaseUrl.replace(/\/$/, '')}/auth/${path}`, {
       method,
       headers: {
@@ -149,6 +152,10 @@ export class AuthService {
     return response.json() as Promise<T>;
   }
   synchronize(session: Session | null): Promise<void> {
+    if (!this.real) {
+      this.clear();
+      return Promise.resolve();
+    }
     if (session && this.token === session.access_token && this.flight) return this.flight;
     const task = this.loadSession(session);
     this.flight = task;

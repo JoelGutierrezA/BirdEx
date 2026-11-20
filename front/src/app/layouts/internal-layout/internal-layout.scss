@@ -30,3 +30,9 @@ app-sidebar[hidden] {
     padding-bottom: calc(var(--internal-bottom-nav-height) + env(safe-area-inset-bottom) + 1rem);
   }
 }
+
+.demo-mode-label {
+  font-size: 0.8rem;
+  color: var(--color-primary, #006f75);
+  margin-block: 0.5rem;
+}

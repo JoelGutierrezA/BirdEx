@@ -2,6 +2,7 @@ import { AuthService } from '../auth/auth.service';
 import { DOCUMENT } from '@angular/common';
 import { Injectable, InjectionToken, Signal, inject, signal } from '@angular/core';
 import { APP_ENVIRONMENT } from '../config/app-environment';
+import { demoAccessAllowed } from './demo-access';
 
 export const DEMO_SESSION_KEY = 'birdex.demo-session.v1';
 export const DEMO_OBSERVER_NAME = 'Explorador BirdEx';
@@ -35,7 +36,7 @@ export class DemoSessionService implements SessionAccess {
   readonly storageAvailable = this.available.asReadonly();
 
   constructor() {
-    if (this.environment.production || this.environment.mode !== 'demo') return;
+    if (!demoAccessAllowed(this.environment)) return;
     try {
       const storage = this.document.defaultView?.sessionStorage;
       if (!storage) throw new Error('unavailable');
@@ -48,8 +49,8 @@ export class DemoSessionService implements SessionAccess {
   }
 
   start(mode: 'observer' | 'admin' = 'observer'): void {
-    if (this.environment.production || this.environment.mode !== 'demo')
-      throw new Error('La sesion demo solo esta disponible en un entorno demo de desarrollo.');
+    if (!demoAccessAllowed(this.environment))
+      throw new Error('El acceso de demostración no está habilitado en este entorno.');
     if (mode === 'admin' && !this.adminDemoEnabled) {
       throw new Error('El administrador de demostración no está disponible en producción.');
     }

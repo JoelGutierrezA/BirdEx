@@ -7,31 +7,36 @@
       Una nueva mirada a la naturaleza. Explora las aves de Chile y guarda los encuentros que hacen
       especial tu recorrido.
     </p>
+    @if (!auth.real) {
+      <p class="demo-mode-label">Modo demostración</p>
+    }
     <form [formGroup]="form" (submit)="enter($event)" aria-label="Acceso a BirdEx">
-      <fieldset [disabled]="!auth.real || entering()">
-        <legend>Inicio de sesión</legend>
-        <div class="future-fields">
-          <div>
-            <label for="demo-email">Correo electrónico</label
-            ><input id="demo-email" type="email" autocomplete="email" formControlName="email" />
+      @if (auth.real) {
+        <fieldset [disabled]="!auth.real || entering()">
+          <legend>Inicio de sesión</legend>
+          <div class="future-fields">
+            <div>
+              <label for="demo-email">Correo electrónico</label
+              ><input id="demo-email" type="email" autocomplete="email" formControlName="email" />
+            </div>
+            <div>
+              <label for="demo-password">Contraseña</label
+              ><input
+                id="demo-password"
+                type="password"
+                autocomplete="current-password"
+                formControlName="password"
+              />
+            </div>
           </div>
-          <div>
-            <label for="demo-password">Contraseña</label
-            ><input
-              id="demo-password"
-              type="password"
-              autocomplete="current-password"
-              formControlName="password"
-            />
-          </div>
-        </div>
-      </fieldset>
-      <a
-        class="forgot-password"
-        routerLink="/recuperar-contrasena"
-        [queryParams]="{ returnTo: returnDestination() }"
-        >¿Olvidaste tu contraseña?</a
-      >
+        </fieldset>
+        <a
+          class="forgot-password"
+          routerLink="/recuperar-contrasena"
+          [queryParams]="{ returnTo: returnDestination() }"
+          >¿Olvidaste tu contraseña?</a
+        >
+      }
       <button
         class="button button-primary demo-entry"
         type="submit"

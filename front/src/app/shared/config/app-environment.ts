@@ -9,6 +9,7 @@ export interface AppEnvironment {
   readonly supabasePublishableKey: string;
   readonly authRedirectOrigin?: string;
   readonly adminDemoEnabled: boolean;
+  readonly demoAccessEnabled?: boolean;
 }
 
 export const APP_ENVIRONMENT = new InjectionToken<AppEnvironment>('APP_ENVIRONMENT', {

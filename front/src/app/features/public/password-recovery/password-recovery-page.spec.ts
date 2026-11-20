@@ -8,6 +8,7 @@ import { routes } from '../../../app.routes';
 import { SESSION_ACCESS } from '../../../shared/session/demo-session.service';
 import { PasswordRecoveryPage } from './password-recovery-page';
 import { AuthService } from '../../../shared/auth/auth.service';
+import { APP_ENVIRONMENT } from '../../../shared/config/app-environment';
 
 describe('Password recovery demo form', () => {
   let fixture: ComponentFixture<PasswordRecoveryPage>;
@@ -145,7 +146,19 @@ describe('Password recovery public navigation', () => {
     await h.fixture.whenStable();
     h.detectChanges();
   }
-  it('links below the disabled credentials in login and retains the safe internal destination on returning', async () => {
+  it('retains password recovery and the safe internal destination when real login is enabled', async () => {
+    TestBed.overrideProvider(APP_ENVIRONMENT, {
+      useValue: { production: true, mode: 'real', adminDemoEnabled: false },
+    });
+    TestBed.overrideProvider(AuthService, {
+      useValue: {
+        real: true,
+        error: signal(''),
+        hasSession: signal(false),
+        isActive: signal(false),
+        ensureReady: async () => undefined,
+      },
+    });
     const h = await RouterTestingHarness.create('/login?returnTo=%2Faves%2Fchucao');
     await settle(h);
     const link = h.routeNativeElement!.querySelector<HTMLAnchorElement>('.forgot-password')!;
@@ -165,7 +178,7 @@ describe('Password recovery public navigation', () => {
     ).toBe('/aves/chucao');
     expect(TestBed.inject(Router).url).toContain('/login?');
     expect(h.routeNativeElement!.querySelector('button.demo-entry')).toBeTruthy();
-    expect(h.routeNativeElement!.querySelector('button.admin-entry')).toBeTruthy();
+    expect(h.routeNativeElement!.querySelector('button.admin-entry')).toBeNull();
   });
   it('opens directly in the shared layout with keyboard-accessible skip and return links', async () => {
     const h = await RouterTestingHarness.create('/recuperar-contrasena');

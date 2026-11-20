@@ -10,6 +10,7 @@ test('permite build desconectado y nunca copia secretos o permisos del entorno',
     supabaseUrl: '',
     supabasePublishableKey: '',
     authRedirectOrigin: '',
+    demoAccessEnabled: false,
   });
 });
 
@@ -67,4 +68,22 @@ test('no permite publicar Pages real con localhost, origen ausente o comodines',
   );
   const result = parsePublicConfig({ ...env, AUTH_REDIRECT_ORIGIN: 'https://site.example.test' });
   assert.equal(result.authRedirectOrigin, 'https://site.example.test');
+});
+test('demo publicado requiere habilitacion explicita y no copia permisos administrativos', () => {
+  assert.equal(parsePublicConfig({ CF_PAGES: '1', APP_MODE: 'demo' }).demoAccessEnabled, false);
+  const config = parsePublicConfig({
+    CF_PAGES: '1',
+    APP_MODE: 'demo',
+    DEMO_ACCESS_ENABLED: 'true',
+    ADMIN_DEMO_ENABLED: 'true',
+  });
+  assert.equal(config.mode, 'demo');
+  assert.equal(config.demoAccessEnabled, true);
+  assert.equal(config.adminDemoEnabled, undefined);
+  for (const env of [
+    { DEMO_ACCESS_ENABLED: 'true' },
+    { APP_MODE: 'real', DEMO_ACCESS_ENABLED: 'true' },
+    { APP_MODE: 'demo', DEMO_ACCESS_ENABLED: 'yes' },
+  ])
+    assert.throws(() => parsePublicConfig(env));
 });

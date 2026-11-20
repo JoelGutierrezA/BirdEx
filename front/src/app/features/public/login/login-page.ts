@@ -12,6 +12,7 @@ import { SkipToContent } from '../../../shared/directives/skip-to-content';
 import { APP_ENVIRONMENT } from '../../../shared/config/app-environment';
 import { AuthService } from '../../../shared/auth/auth.service';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
+import { demoAccessAllowed } from '../../../shared/session/demo-access';
 @Component({
   selector: 'app-login-page',
   imports: [BirdImage, PhotoCredit, RouterLink, Icon, SkipToContent, ReactiveFormsModule],
@@ -67,12 +68,20 @@ export class LoginPage {
       }
       return;
     }
-    if (this.environment.production) {
-      this.error.set('Configura Supabase Auth para iniciar sesión.');
+    if (!demoAccessAllowed(this.environment)) {
+      this.error.set('El acceso de demostración no está habilitado.');
       this.entering.set(false);
       return;
     }
-    this.session.start(mode);
+    try {
+      this.session.start(mode);
+    } catch (error) {
+      this.error.set(
+        error instanceof Error ? error.message : 'No se pudo iniciar la demostración.',
+      );
+      this.entering.set(false);
+      return;
+    }
     const requested = demoReturnDestination(
       this.route.snapshot.queryParamMap.get('returnTo'),
       this.router,

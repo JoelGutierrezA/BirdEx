@@ -131,4 +131,32 @@ describe('Demonstration navigation session', () => {
     session.end();
     expect(session.isActive()).toBe(false);
   });
+  it('allows explicitly enabled production observer demo but never administrator', () => {
+    TestBed.overrideProvider(APP_ENVIRONMENT, {
+      useValue: { production: true, mode: 'demo', demoAccessEnabled: true, adminDemoEnabled: true },
+    });
+    data.set(DEMO_SESSION_KEY, 'admin');
+    const session = TestBed.inject(DemoSessionService);
+    expect(session.isAdmin()).toBe(false);
+    expect(session.isActive()).toBe(false);
+    expect(() => session.start('admin')).toThrow();
+    session.start();
+    expect(session.isActive()).toBe(true);
+    expect(session.isAdmin()).toBe(false);
+    session.end();
+    expect(session.isActive()).toBe(false);
+    expect(data.get('unrelated')).toBe('preserved');
+  });
+  it('restores an explicitly enabled production observer session', () => {
+    TestBed.overrideProvider(APP_ENVIRONMENT, {
+      useValue: {
+        production: true,
+        mode: 'demo',
+        demoAccessEnabled: true,
+        adminDemoEnabled: false,
+      },
+    });
+    data.set(DEMO_SESSION_KEY, 'active');
+    expect(TestBed.inject(DemoSessionService).isActive()).toBe(true);
+  });
 });
