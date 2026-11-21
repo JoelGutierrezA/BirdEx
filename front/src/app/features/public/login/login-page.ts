@@ -12,7 +12,10 @@ import { SkipToContent } from '../../../shared/directives/skip-to-content';
 import { APP_ENVIRONMENT } from '../../../shared/config/app-environment';
 import { AuthService } from '../../../shared/auth/auth.service';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { demoAccessAllowed } from '../../../shared/session/demo-access';
+import {
+  demoAccessAllowed,
+  publishedDemoUsersPreviewAllowed,
+} from '../../../shared/session/demo-access';
 @Component({
   selector: 'app-login-page',
   imports: [BirdImage, PhotoCredit, RouterLink, Icon, SkipToContent, ReactiveFormsModule],
@@ -88,7 +91,10 @@ export class LoginPage {
     );
     const adminDestination = requested === '/admin' || requested?.startsWith('/admin/');
     const destination =
-      requested && (mode === 'admin' ? adminDestination : !adminDestination)
+      requested &&
+      (mode === 'admin'
+        ? adminDestination
+        : !adminDestination || publishedDemoUsersPreviewAllowed(this.environment, requested))
         ? requested
         : mode === 'admin'
           ? '/admin/dashboard'

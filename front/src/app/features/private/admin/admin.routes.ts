@@ -1,5 +1,7 @@
-import { Routes } from '@angular/router';
-export const ADMIN_ROUTES: Routes = [
+import { Routes, Router } from '@angular/router';
+import { inject } from '@angular/core';
+import { AuthService } from '../../../shared/auth/auth.service';
+const sections: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'dashboard',
@@ -53,3 +55,20 @@ export const ADMIN_ROUTES: Routes = [
       import('../../../shared/pages/not-found-page/not-found-page').then((m) => m.NotFoundPage),
   },
 ];
+// Other admin sections remain demo-only until their own real integration.
+export const ADMIN_ROUTES: Routes = sections.map((route) =>
+  route.redirectTo
+    ? route
+    : {
+        ...route,
+        canActivate: [
+          () => {
+            const auth = inject(AuthService),
+              router = inject(Router);
+            return auth.real && !route.path?.startsWith('usuarios')
+              ? router.parseUrl('/admin/usuarios')
+              : true;
+          },
+        ],
+      },
+);

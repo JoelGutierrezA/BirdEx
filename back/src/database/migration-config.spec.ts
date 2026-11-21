@@ -48,7 +48,7 @@ describe('Dedicated migration configuration', () => {
       ssl: { rejectUnauthorized: true },
       entities: [],
     });
-    expect(options.migrations).toHaveLength(4);
+    expect(options.migrations).toHaveLength(5);
     expect(fingerprint).toMatch(/^[a-f0-9]{64}$/);
   });
   it.each(['run', 'revert'] as const)(

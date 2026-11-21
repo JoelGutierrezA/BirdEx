@@ -14,13 +14,13 @@ import { Icon } from '../../shared/components/icon/icon';
           ariaCurrentWhenActive="page"
           (click)="navigate.emit()"
         >
-          @if (item.path === '/admin/dashboard') {
+          @if (item.image) {
             <img
-              class="dashboard-icon"
-              src="assets/Iconos/Icono%20Dashboard.png"
+              [class.dashboard-icon]="item.path === '/admin/dashboard'"
+              [src]="item.image"
               alt=""
-              width="1536"
-              height="1024"
+              width="28"
+              height="28"
             />
           } @else {
             <app-icon [name]="item.icon" />
@@ -85,9 +85,14 @@ import { Icon } from '../../shared/components/icon/icon';
       height: 28px;
       object-fit: contain;
     }
-    .dashboard-icon {
-      width: 36px;
-      height: 24px;
+    nav img {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    nav .dashboard-icon {
+      width: 54px;
+      height: 36px;
       flex-shrink: 0;
     }
   `,
@@ -97,10 +102,30 @@ export class AdminNavigation {
   readonly navigate = output<void>();
   readonly exitRequested = output<void>();
   protected readonly items = [
-    { path: '/admin/dashboard', label: 'Dashboard', icon: 'collection' },
-    { path: '/admin/aves', label: 'Catálogo de aves', icon: 'book' },
-    { path: '/admin/usuarios', label: 'Usuarios', icon: 'binoculars' },
-    { path: '/admin/avistamientos', label: 'Avistamientos', icon: 'camera' },
-    { path: '/admin/ubicaciones', label: 'Ubicaciones', icon: 'map' },
+    {
+      path: '/admin/dashboard',
+      label: 'Dashboard',
+      icon: 'collection',
+      image: 'assets/Iconos/Icono%20Dashboard.png',
+    },
+    {
+      path: '/admin/aves',
+      label: 'Catálogo de aves',
+      icon: 'book',
+      image: 'assets/Iconos/Icono%20Catalogo.png',
+    },
+    {
+      path: '/admin/usuarios',
+      label: 'Usuarios',
+      icon: 'binoculars',
+      image: 'assets/Iconos/Icono%20Usuarios.png',
+    },
+    { path: '/admin/avistamientos', label: 'Avistamientos', icon: 'camera', image: '' },
+    {
+      path: '/admin/ubicaciones',
+      label: 'Ubicaciones',
+      icon: 'map',
+      image: 'assets/Iconos/Icono%20Mapa.png',
+    },
   ] as const;
 }

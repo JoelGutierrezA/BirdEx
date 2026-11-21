@@ -251,4 +251,20 @@ describe('Verified identity bootstrap and owner isolation', () => {
     expect(context?.[1]).toEqual([other.id]);
     expect(hooks.release).toHaveBeenCalled();
   });
+  it('rejects tokens issued before account suspension even after later reactivation', async () => {
+    const original = query.getMockImplementation()!;
+    query.mockImplementation(async (sql: string, params?: unknown[]) =>
+      sql.includes('app.session_cutoff_revoked')
+        ? [{ revoked: true }]
+        : original(sql, params),
+    );
+    await expect(
+      service.me({ ...identity, issuedAt: 1795219200 }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(hooks.rollbackTransaction).toHaveBeenCalled();
+    expect(query).toHaveBeenCalledWith(
+      'SELECT app.session_cutoff_revoked($1) AS revoked',
+      [1795219200],
+    );
+  });
 });

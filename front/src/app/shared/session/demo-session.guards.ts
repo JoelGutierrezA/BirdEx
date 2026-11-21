@@ -3,7 +3,7 @@ import { CanActivateFn, PRIMARY_OUTLET, Router } from '@angular/router';
 import { SESSION_ACCESS } from './demo-session.service';
 import { APP_ENVIRONMENT } from '../config/app-environment';
 import { AuthService } from '../auth/auth.service';
-import { demoAccessAllowed } from './demo-access';
+import { demoAccessAllowed, publishedDemoUsersPreviewAllowed } from './demo-access';
 
 /** Solo destinos internos conocidos; conserva sus consultas y fragmentos. */
 export function demoReturnDestination(
@@ -120,6 +120,12 @@ export const requireAdminDemo: CanActivateFn = (_route, state) => {
   const session = inject(SESSION_ACCESS),
     router = inject(Router);
   const environment = inject(APP_ENVIRONMENT);
+  if (publishedDemoUsersPreviewAllowed(environment, state.url))
+    return session.isActive()
+      ? true
+      : router.createUrlTree(['/login'], {
+          queryParams: { returnTo: demoReturnDestination(state.url, router) },
+        });
   if (environment.production || !environment.adminDemoEnabled) return router.parseUrl('/login');
   if (session.isAdmin?.()) return true;
   if (session.isActive()) return router.parseUrl('/home');

@@ -5,6 +5,7 @@ import {
   Injectable,
   ServiceUnavailableException,
   UnauthorizedException,
+  NotFoundException,
 } from '@nestjs/common';
 import { DataSource, type QueryRunner } from 'typeorm';
 import { UUID, type AuthIdentity } from './jwt-verifier.js';
@@ -102,6 +103,16 @@ export class IdentityService {
       );
       if (revocation.revoked)
         throw new UnauthorizedException('La sesión fue cerrada.');
+      if (identity.issuedAt !== undefined) {
+        const [cutoff]: { revoked: boolean }[] = await runner.query(
+          'SELECT app.session_cutoff_revoked($1) AS revoked',
+          [identity.issuedAt],
+        );
+        if (cutoff.revoked)
+          throw new UnauthorizedException(
+            'Inicia una sesión nueva para continuar.',
+          );
+      }
       const result = await operation(runner);
       await runner.commitTransaction();
       return result;
@@ -112,7 +123,8 @@ export class IdentityService {
         error instanceof ForbiddenException ||
         error instanceof ConflictException ||
         error instanceof UnauthorizedException ||
-        error instanceof ServiceUnavailableException
+        error instanceof ServiceUnavailableException ||
+        error instanceof NotFoundException
       )
         throw error;
       if ((error as { code?: string })?.code === '23505')

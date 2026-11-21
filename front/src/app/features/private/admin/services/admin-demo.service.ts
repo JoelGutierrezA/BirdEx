@@ -1,10 +1,14 @@
-import { Injectable, computed, signal } from '@angular/core';
-import { DEMO_SIGHTINGS, DEMO_USERS } from '../data/admin-demo.mock';
+import { Injectable, computed, signal, inject } from '@angular/core';
+import { DEMO_SIGHTINGS } from '../data/admin-demo.mock';
+import { DemoAdminUsersService } from './demo-admin-users.service';
 import { DemoSighting, REVIEW_LABELS, ReviewStatus } from '../models/admin-demo';
 import { BIRDS } from '../../../../shared/catalog/data/birds.mock';
 @Injectable({ providedIn: 'root' })
 export class AdminDemoService {
-  readonly users = DEMO_USERS;
+  private readonly userData = inject(DemoAdminUsersService);
+  get users() {
+    return this.userData.legacyUsers();
+  }
   private readonly state = signal<readonly DemoSighting[]>(
     DEMO_SIGHTINGS.map((record) => ({ ...record })),
   );

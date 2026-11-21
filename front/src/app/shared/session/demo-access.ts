@@ -7,3 +7,15 @@ export function demoAccessAllowed(environment: AppEnvironment): boolean {
     (!environment.production || environment.demoAccessEnabled === true)
   );
 }
+
+/** Local-only users preview; never changes identity, roles, JWT or server permissions. */
+export function publishedDemoUsersPreviewAllowed(
+  environment: AppEnvironment,
+  url: string,
+): boolean {
+  return (
+    environment.production &&
+    demoAccessAllowed(environment) &&
+    /^\/admin\/usuarios(?:\/[A-Za-z0-9_-]{1,100})?(?:[?#]|$)/.test(url)
+  );
+}

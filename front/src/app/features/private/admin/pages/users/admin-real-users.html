@@ -1,0 +1,296 @@
+<header class="page-heading">
+  <div>
+    <h1>{{ id() ? 'Detalle de usuario' : 'Usuarios' }}</h1>
+    <p class="muted">
+      {{
+        auth.real
+          ? 'Cuentas reales de BirdEx'
+          : 'Usuarios de prueba · cambios simulados solo en este navegador'
+      }}
+    </p>
+  </div>
+  @if (!id()) {
+    <div class="actions">
+      <button class="button button-primary" (click)="open('new')" [disabled]="busy()">
+        Nuevo usuario
+      </button>
+      @if (!auth.real) {
+        <button
+          type="button"
+          class="action"
+          [disabled]="busy()"
+          (click)="actionError.set(''); resetting.set(true)"
+        >
+          Restablecer datos de prueba
+        </button>
+      }
+    </div>
+  } @else {
+    <a routerLink="/admin/usuarios">Volver a usuarios</a>
+  }
+</header>
+@if (notice()) {
+  <p class="notice" role="status">{{ notice() }}</p>
+}
+@if (storageIssue()) {
+  <p class="notice" role="status">{{ storageIssue() }}</p>
+}
+@if (error() && !editing()) {
+  <p class="notice" role="alert">{{ error() }}</p>
+  <button (click)="load(data().page)" [disabled]="loading()">Reintentar</button>
+}
+@if (editing(); as editing) {
+  <app-admin-confirm
+    [title]="editing === 'new' ? 'Nuevo usuario' : 'Editar usuario'"
+    description=""
+    [showActions]="false"
+    [busy]="busy()"
+    [error]="error()"
+    (cancelled)="this.editing.set(null)"
+  >
+    <form class="user-form" [formGroup]="form" (ngSubmit)="save()">
+      <fieldset [disabled]="busy()">
+        <label
+          >Nombre de usuario<input
+            formControlName="username"
+            autocomplete="off"
+            maxlength="40"
+            required
+        /></label>
+        <label>Nombre público<input formControlName="publicName" maxlength="100" required /></label>
+        @if (editing === 'new') {
+          <label
+            >Correo electrónico<input
+              type="email"
+              formControlName="email"
+              autocomplete="off"
+              maxlength="254"
+              required /></label
+          ><label
+            >Estado inicial<select formControlName="status">
+              <option value="active">
+                {{ auth.real ? 'Habilitada para completar registro' : 'Activa' }}
+              </option>
+              <option value="suspended">Desactivada</option>
+            </select></label
+          >
+          @if (auth.real) {
+            <p>
+              Se enviará una invitación por correo. La persona elige su contraseña; debe confirmar
+              los documentos legales vigentes.
+            </p>
+          } @else {
+            <p>Operación simulada. No se enviará correo ni se creará una cuenta en Supabase.</p>
+          }
+        }
+        <label
+          >Rol<select formControlName="role">
+            <option value="usuario">Usuario</option>
+            <option value="administrador">Administrador</option>
+          </select></label
+        >
+        @if (form.invalid && form.touched) {
+          <p role="alert">
+            Completa los campos: usuario de 3–40 letras, números o guion bajo, nombre público de
+            hasta 100 caracteres y correo válido para invitaciones.
+          </p>
+        }
+        <div class="actions">
+          <button class="button button-primary" [disabled]="busy() || form.invalid">
+            {{ busy() ? 'Guardando…' : 'Guardar' }}</button><button
+            type="button"
+            (click)="this.editing.set(null)"
+            [disabled]="busy()"
+          >
+            Cancelar
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  </app-admin-confirm>
+}
+@if (loading()) {
+  <p role="status">Cargando usuarios…</p>
+}
+@if (!id()) {
+  <section class="card">
+    <form class="filters" [formGroup]="filters" (ngSubmit)="load(1)">
+      <label
+        >Buscar por nombre o identificador<input
+          formControlName="q"
+          maxlength="100"
+          type="search" /></label
+      ><label
+        >Estado<select formControlName="status">
+          <option value="">Todos</option>
+          <option value="active">Activos</option>
+          <option value="suspended">Inactivos</option>
+        </select></label
+      ><label
+        >Rol<select formControlName="role">
+          <option value="">Todos</option>
+          <option value="usuario">Usuario</option>
+          <option value="administrador">Administrador</option>
+        </select></label
+      ><button class="button" [disabled]="loading()">Buscar</button>
+    </form>
+    @if (!loading() && !error()) {
+      @if (!data().items.length) {
+        <p>No se encontraron usuarios para estos filtros.</p>
+      } @else {
+        <div class="table-scroll">
+          <table
+            [attr.aria-label]="
+              auth.real ? 'Usuarios reales de BirdEx' : 'Usuarios de prueba de BirdEx'
+            "
+          >
+            <thead>
+              <tr>
+                <th scope="col">Nombre público y usuario</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Especies descubiertas</th>
+                <th scope="col">Avistamientos</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of data().items; track user.id) {
+                <tr>
+                  <td data-label="Usuario">
+                    {{ user.publicName }}<small>{{ user.username }}</small>
+                  </td>
+                  <td data-label="Estado">{{ state(user.status) }}</td>
+                  <td data-label="Rol">
+                    {{ user.role === 'administrador' ? 'Administrador' : 'Usuario' }}
+                  </td>
+                  <td data-label="Descubrimientos">
+                    {{ user.discoveredCount ?? 'No disponible' }}
+                  </td>
+                  <td data-label="Avistamientos">{{ user.sightingCount ?? 'No disponible' }}</td>
+                  <td data-label="Acciones">
+                    <div class="actions">
+                      <a class="action" [routerLink]="['/admin/usuarios', user.id]">Ver detalle</a>
+                      @if (managed(user)) {
+                        <button (click)="open(user)" [disabled]="busy()">Editar</button
+                        ><button
+                          [disabled]="busy() || actorId() === user.id"
+                          (click)="
+                            confirm(user, user.status === 'suspended' ? 'active' : 'suspended')
+                          "
+                        >
+                          {{ user.status === 'suspended' ? 'Activar' : 'Desactivar' }}</button
+                        ><button
+                          [disabled]="busy() || actorId() === user.id"
+                          (click)="confirm(user, 'delete')"
+                        >
+                          Eliminar usuario
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <nav class="pagination" aria-label="Paginación de usuarios">
+        <button (click)="load(data().page - 1)" [disabled]="data().page === 1 || loading()">
+          Anterior</button
+        ><span>Página {{ data().page }} · {{ data().total }} usuarios</span
+        ><button
+          (click)="load(data().page + 1)"
+          [disabled]="data().page * data().limit >= data().total || loading()"
+        >
+          Siguiente
+        </button>
+      </nav>
+    }
+  </section>
+} @else if (!loading() && !error()) {
+  @if (selected(); as user) {
+    <section class="card">
+      <h2>{{ user.publicName }}</h2>
+      <dl>
+        <dt>Identificador</dt>
+        <dd>{{ user.id }}</dd>
+        <dt>Nombre de usuario</dt>
+        <dd>{{ user.username }}</dd>
+        <dt>Estado</dt>
+        <dd>{{ state(user.status) }}</dd>
+        <dt>Rol</dt>
+        <dd>{{ user.role === 'administrador' ? 'Administrador' : 'Usuario' }}</dd>
+        <dt>Fecha de creación</dt>
+        <dd>
+          {{ user.createdAt ? (user.createdAt | date: 'dd/MM/yyyy HH:mm') : 'No disponible' }}
+        </dd>
+        <dt>Especies descubiertas</dt>
+        <dd>{{ user.discoveredCount ?? 'No disponible' }}</dd>
+        <dt>Avistamientos</dt>
+        <dd>{{ user.sightingCount ?? 'No disponible' }}</dd>
+      </dl>
+      @if (managed(user)) {
+        <div class="actions">
+          <button (click)="open(user)" [disabled]="busy()">Editar usuario</button
+          ><button
+            (click)="confirm(user, user.status === 'suspended' ? 'active' : 'suspended')"
+            [disabled]="busy() || actorId() === user.id"
+          >
+            {{ user.status === 'suspended' ? 'Activar cuenta' : 'Desactivar cuenta' }}</button
+          ><button (click)="confirm(user, 'delete')" [disabled]="busy() || actorId() === user.id">
+            Eliminar usuario
+          </button>
+        </div>
+      }
+      @if (!auth.real) {
+        <h3>Descubrimientos</h3>
+        <p>{{ discoveries().join(', ') || 'Sin descubrimientos de prueba.' }}</p>
+      }
+    </section>
+  }
+}
+@if (action(); as action) {
+  <app-admin-confirm
+    [title]="
+      action.kind === 'delete'
+        ? 'Eliminar usuario'
+        : action.kind === 'active'
+          ? 'Activar cuenta'
+          : 'Desactivar cuenta'
+    "
+    [description]="
+      action.kind === 'delete'
+        ? !auth.real
+          ? 'Se eliminará únicamente el registro de prueba ' +
+            action.user.username +
+            ' en este navegador.'
+          : 'La cuenta ' +
+            action.user.username +
+            ' se bloqueará y quedará pendiente de eliminación. Se conservarán sus datos vinculados hasta completar una limpieza controlada.'
+        : 'Confirma el cambio de estado de ' + action.user.username + '.'
+    "
+    [confirmLabel]="
+      action.kind === 'delete'
+        ? 'Confirmar eliminación'
+        : action.kind === 'active'
+          ? 'Activar cuenta'
+          : 'Desactivar cuenta'
+    "
+    [busy]="busy()"
+    [error]="actionError()"
+    (confirmed)="execute()"
+    (cancelled)="this.action.set(null)"
+  />
+}
+@if (resetting() && !auth.real) {
+  <app-admin-confirm
+    title="Restablecer datos de prueba"
+    description="Se descartarán únicamente los cambios de usuarios ficticios de este navegador. No se modificarán avistamientos ni cuentas reales."
+    confirmLabel="Restablecer"
+    [busy]="busy()"
+    [error]="actionError()"
+    (confirmed)="restore()"
+    (cancelled)="resetting.set(false)"
+  />
+}

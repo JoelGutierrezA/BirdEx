@@ -8,6 +8,6 @@ import { AuthGuard, AdministratorGuard } from './auth.guard.js';
   imports: [DatabaseModule],
   controllers: [AuthController],
   providers: [IdentityService, JwtVerifier, AuthGuard, AdministratorGuard],
-  exports: [IdentityService, AuthGuard, AdministratorGuard],
+  exports: [IdentityService, AuthGuard, AdministratorGuard, JwtVerifier],
 })
 export class AuthModule {}

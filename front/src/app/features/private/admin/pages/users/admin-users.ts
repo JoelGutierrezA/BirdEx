@@ -1,30 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AdminDemoService } from '../../services/admin-demo.service';
-import { CatalogService } from '../../../../../shared/catalog/services/catalog.service';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { AdminRealUsers } from './admin-real-users';
 @Component({
   selector: 'app-admin-users',
-  imports: [RouterLink],
-  templateUrl: './admin-users.html',
+  imports: [AdminRealUsers],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<app-admin-real-users />`,
 })
-export class AdminUsers {
-  protected readonly demo = inject(AdminDemoService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly params = toSignal(this.route.paramMap, {
-    initialValue: this.route.snapshot.paramMap,
-  });
-  protected readonly id = computed(() => this.params().get('id'));
-  protected readonly user = computed(() => this.demo.users.find((user) => user.id === this.id()));
-  private readonly birds = toSignal(inject(CatalogService).allBirds(), { initialValue: [] });
-  protected discoveredNames(): string {
-    return (
-      this.user()
-        ?.discoveredBirdIds.map(
-          (id) => this.birds().find((bird) => bird.id === id)?.commonName ?? id,
-        )
-        .join(', ') ?? ''
-    );
-  }
-}
+export class AdminUsers {}

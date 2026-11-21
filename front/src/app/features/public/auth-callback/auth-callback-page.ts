@@ -24,6 +24,16 @@ import { AuthService, type RegistrationPolicy } from '../../../shared/auth/auth.
           maxlength="40"
           required
         />
+        <label for="complete-password">Contraseña para tu cuenta (opcional si ya tienes una)</label>
+        <input
+          id="complete-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          minlength="8"
+          maxlength="128"
+        />
+        <p>Si recibiste una invitación, puedes definir aquí tu contraseña. Solo tú la conocerás.</p>
         <label
           ><input type="checkbox" formControlName="terms" />Acepto los
           <a routerLink="/terminos-y-condiciones" target="_blank" rel="noopener"
@@ -62,6 +72,7 @@ export class AuthCallbackPage {
     username: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9_]{3,40}$/)]],
     terms: [false, Validators.requiredTrue],
     privacy: [false, Validators.requiredTrue],
+    password: ['', [Validators.minLength(8), Validators.maxLength(128)]],
   });
   constructor() {
     void this.finish();
@@ -102,6 +113,7 @@ export class AuthCallbackPage {
         v.terms,
         v.privacy,
         this.policy() ?? undefined,
+        v.password || undefined,
       );
       await this.router.navigateByUrl('/home', { replaceUrl: true });
     } catch (error) {

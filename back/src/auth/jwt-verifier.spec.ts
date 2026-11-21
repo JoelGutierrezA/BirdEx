@@ -1,5 +1,7 @@
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
-import { JwtVerifier } from './jwt-verifier.js';
+import { JwtVerifier, isVerifiedIdentity } from './jwt-verifier.js';
+import { AdminRequestSigner } from './admin-request-signer.js';
+import { createHmac } from 'node:crypto';
 
 const subject = '11111111-1111-4111-8111-111111111111';
 const session = '22222222-2222-4222-8222-222222222222';
@@ -62,6 +64,60 @@ describe('Supabase JWT verification without external accounts', () => {
     expect(identity.id).toBe(subject);
     expect(identity.sessionId).toBe(session);
     expect(identity).not.toHaveProperty('role');
+  });
+  it('signs administrative requests only from immutable, verified JWT identities', async () => {
+    const identity = await new JwtVerifier().verify(await token());
+    vi.stubEnv('ADMIN_DATABASE_SIGNING_KEY', 'ab'.repeat(32));
+    expect(isVerifiedIdentity(identity)).toBe(true);
+    expect(Object.isFrozen(identity)).toBe(true);
+    const signed = new AdminRequestSigner().sign(
+      identity,
+      '123',
+      'get',
+      subject,
+      '{}',
+    );
+    expect(signed.signature).toBe(
+      createHmac('sha256', Buffer.from('ab'.repeat(32), 'hex'))
+        .update(signed.assertion)
+        .digest('hex'),
+    );
+    expect(JSON.parse(signed.assertion)).toMatchObject({
+      sub: subject,
+      sid: session,
+      tx: '123',
+      operation: 'get',
+      target: subject,
+    });
+    expect(() =>
+      new AdminRequestSigner().sign(
+        { ...identity },
+        '123',
+        'get',
+        subject,
+        '{}',
+      ),
+    ).toThrow('identidad verificada');
+    expect(() => Object.assign(identity, { id: session })).toThrow();
+  });
+  it('does not allow raw headers, metadata or a fabricated identity to acquire a database capability', () => {
+    const fake = {
+      id: subject,
+      sessionId: session,
+      expiresAt: Math.floor(Date.now() / 1000) + 600,
+      issuedAt: 1,
+      metadata: { role: 'administrador' },
+    };
+    expect(() =>
+      new AdminRequestSigner().sign(fake, '123', 'delete', session, '{}'),
+    ).toThrow('identidad verificada');
+  });
+  it('fails closed when the signing key is absent without logging it', async () => {
+    const identity = await new JwtVerifier().verify(await token());
+    vi.stubEnv('ADMIN_DATABASE_SIGNING_KEY', '');
+    expect(() =>
+      new AdminRequestSigner().sign(identity, '123', 'get', subject, '{}'),
+    ).toThrow('ADMIN_DATABASE_SIGNING_KEY');
   });
   it.each([
     'issuer',

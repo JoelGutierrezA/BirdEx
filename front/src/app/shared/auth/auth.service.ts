@@ -127,9 +127,20 @@ export class AuthService {
     if (this.expires) clearTimeout(this.expires);
   }
   async api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+    return this.request<T>(`auth/${path}`, method, body);
+  }
+  async adminUsersApi<T>(path = '', method = 'GET', body?: unknown): Promise<T> {
+    await this.ensureReady();
+    if (!this.real || !this.isAdmin())
+      throw new Error('Se requiere una cuenta administradora real.');
+    if (!/^(?:\?[A-Za-z0-9_%=&+.-]*|\/[0-9a-f-]{36}(?:\/status)?)?$/.test(path))
+      throw new Error('Ruta administrativa inválida.');
+    return this.request<T>(`admin/users${path}`, method, body);
+  }
+  private async request<T>(path: string, method: string, body?: unknown): Promise<T> {
     if (!this.real)
       throw new Error('El modo demostración no utiliza las operaciones de cuentas reales.');
-    const response = await fetch(`${this.env.apiBaseUrl.replace(/\/$/, '')}/auth/${path}`, {
+    const response = await fetch(`${this.env.apiBaseUrl.replace(/\/$/, '')}/${path}`, {
       method,
       headers: {
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
@@ -338,7 +349,10 @@ export class AuthService {
     terms: boolean,
     privacy: boolean,
     presented?: RegistrationPolicy,
+    password?: string,
   ) {
+    if (password && (password.length < 8 || password.length > 128))
+      throw new Error('La contraseña debe tener entre 8 y 128 caracteres.');
     if (!/^[A-Za-z0-9_]{3,40}$/.test(username) || !terms || !privacy)
       throw new Error('Completa el nombre y ambas confirmaciones.');
     const policy = await this.policy();
@@ -350,6 +364,7 @@ export class AuthService {
       return { id: doc.id, hash: doc.hash, accepted: true };
     };
     const { error } = await this.sdk().auth.updateUser({
+      ...(password ? { password } : {}),
       data: {
         birdex_registration: {
           username,

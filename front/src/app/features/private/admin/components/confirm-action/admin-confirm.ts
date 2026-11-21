@@ -24,12 +24,15 @@ import {
     @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>
     }
-    <div class="actions">
-      <button type="button" [disabled]="busy()" (click)="dismiss()">Cancelar</button
-      ><button type="button" class="confirm" [disabled]="busy()" (click)="confirmed.emit()">
-        {{ busy() ? 'Eliminando…' : 'Eliminar especie' }}
-      </button>
-    </div>
+    <ng-content />
+    @if (showActions()) {
+      <div class="actions">
+        <button type="button" [disabled]="busy()" (click)="dismiss()">Cancelar</button
+        ><button type="button" class="confirm" [disabled]="busy()" (click)="confirmed.emit()">
+          {{ busy() ? 'Procesando…' : confirmLabel() }}
+        </button>
+      </div>
+    }
   </dialog>`,
   styles: `
     dialog {
@@ -79,6 +82,8 @@ export class AdminConfirm {
   readonly description = input.required<string>();
   readonly busy = input(false);
   readonly error = input('');
+  readonly confirmLabel = input('Eliminar especie');
+  readonly showActions = input(true);
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
@@ -91,7 +96,9 @@ export class AdminConfirm {
       openedDialog = d;
       if (typeof d.showModal === 'function') d.showModal();
       else d.setAttribute('open', '');
-      d.querySelector('button')?.focus();
+      d.querySelector<HTMLElement>(
+        'input:not(:disabled),select:not(:disabled),button:not(:disabled)',
+      )?.focus();
     });
     inject(DestroyRef).onDestroy(() => {
       if (openedDialog?.open && typeof openedDialog.close === 'function') openedDialog.close();
@@ -110,7 +117,9 @@ export class AdminConfirm {
   protected trap(event: KeyboardEvent): void {
     if (event.key !== 'Tab') return;
     const d = this.dialog().nativeElement,
-      b = d.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+      b = d.querySelectorAll<HTMLElement>(
+        'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],button:not(:disabled)',
+      ),
       first = b[0],
       last = b[b.length - 1],
       active = this.document.activeElement;

@@ -12,7 +12,13 @@ export interface AuthIdentity {
   id: string;
   sessionId: string;
   expiresAt: number;
+  issuedAt?: number;
   metadata: Record<string, unknown>;
+}
+// Provenance is process-local and cannot be manufactured by JSON, headers or SQL.
+const verifiedIdentities = new WeakSet<AuthIdentity>();
+export function isVerifiedIdentity(identity: AuthIdentity): boolean {
+  return verifiedIdentities.has(identity);
 }
 
 @Injectable()
@@ -37,7 +43,8 @@ export class JwtVerifier {
         typeof payload.session_id !== 'string' ||
         !UUID.test(payload.session_id) ||
         payload.role !== 'authenticated' ||
-        typeof payload.exp !== 'number'
+        typeof payload.exp !== 'number' ||
+        typeof payload.iat !== 'number'
       )
         throw Error();
       let response: Response;
@@ -62,12 +69,15 @@ export class JwtVerifier {
         user_metadata?: Record<string, unknown>;
       };
       if (user.id !== payload.sub || !user.email_confirmed_at) throw Error();
-      return {
+      const identity: AuthIdentity = Object.freeze({
         id: payload.sub,
         sessionId: payload.session_id,
         expiresAt: payload.exp,
+        issuedAt: payload.iat,
         metadata: user.user_metadata ?? {},
-      };
+      });
+      verifiedIdentities.add(identity);
+      return identity;
     } catch (error) {
       if (error instanceof ServiceUnavailableException) throw error;
       throw new UnauthorizedException(
