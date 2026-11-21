@@ -7,7 +7,6 @@ import { BottomNavigation } from './bottom-navigation/bottom-navigation';
 import { InternalHeader } from './internal-header/internal-header';
 import { SkipToContent } from '../../shared/directives/skip-to-content';
 import { CatalogNotice } from '../../features/private/catalog/components/catalog-notice/catalog-notice';
-import { APP_ENVIRONMENT } from '../../shared/config/app-environment';
 @Component({
   selector: 'app-internal-layout',
   imports: [
@@ -24,7 +23,6 @@ import { APP_ENVIRONMENT } from '../../shared/config/app-environment';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InternalLayout {
-  protected readonly demoMode = inject(APP_ENVIRONMENT).mode === 'demo';
   private readonly session = inject(SESSION_ACCESS);
   private readonly router = inject(Router);
   protected readonly ending = signal(false);

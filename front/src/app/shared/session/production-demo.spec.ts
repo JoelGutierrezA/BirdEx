@@ -69,13 +69,13 @@ describe('Explicitly enabled published observer demonstration', () => {
     expect(
       harness.routeNativeElement!.querySelector('input[type="email"],input[type="password"]'),
     ).toBeNull();
-    expect(harness.routeNativeElement!.textContent).toContain('Modo demostración');
+    expect(harness.routeNativeElement!.textContent).not.toContain('Modo demostración');
     harness.routeNativeElement!.querySelector<HTMLButtonElement>('.demo-entry')!.click();
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/home'));
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(TestBed.inject(DemoSessionService).isActive()).toBe(true);
-    expect(harness.routeNativeElement!.textContent).toContain('Modo demostración');
+    expect(harness.routeNativeElement!.textContent).not.toContain('Modo demostración');
     harness.routeNativeElement!.querySelector<HTMLButtonElement>('.logout-button')!.click();
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
     expect(TestBed.inject(DemoSessionService).isActive()).toBe(false);

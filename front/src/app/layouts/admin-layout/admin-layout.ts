@@ -13,6 +13,8 @@ import { CatalogNotice } from '../../features/private/catalog/components/catalog
 import { Icon } from '../../shared/components/icon/icon';
 import { SkipToContent } from '../../shared/directives/skip-to-content';
 import { AdminNavigation } from './admin-navigation';
+import { APP_ENVIRONMENT } from '../../shared/config/app-environment';
+import { publishedDemoUsersPreviewAllowed } from '../../shared/session/demo-access';
 @Component({
   selector: 'app-admin-layout',
   imports: [RouterLink, RouterOutlet, AdminNavigation, Icon, SkipToContent, CatalogNotice],
@@ -21,6 +23,10 @@ import { AdminNavigation } from './admin-navigation';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminLayout {
+  protected readonly usersDemoPreview = publishedDemoUsersPreviewAllowed(
+    inject(APP_ENVIRONMENT),
+    '/admin/usuarios',
+  );
   protected readonly auth = inject(AuthService);
   private readonly session = inject(SESSION_ACCESS);
   private readonly router = inject(Router);

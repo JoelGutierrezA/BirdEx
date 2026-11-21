@@ -35,6 +35,14 @@ export class LoginPage {
     !this.environment.production &&
     this.environment.mode === 'demo' &&
     this.environment.adminDemoEnabled;
+  protected readonly usersDemoPreviewEnabled = publishedDemoUsersPreviewAllowed(
+    this.environment,
+    '/admin/usuarios',
+  );
+  protected readonly adminDemoLabel =
+    this.environment.demoAccessEnabled === true
+      ? 'Ver administración (demo)'
+      : 'Acceder como administrador';
   protected readonly session = inject(DemoSessionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -48,11 +56,19 @@ export class LoginPage {
     this.birds().find((bird) => bird.id === 'condor-andino'),
   );
   protected readonly entering = signal(false);
-  protected async enter(event: Event, mode: 'observer' | 'admin' = 'observer'): Promise<void> {
+  protected async enter(
+    event: Event,
+    mode: 'observer' | 'admin' | 'preview' = 'observer',
+  ): Promise<void> {
     event.preventDefault();
     if (this.entering()) return;
     this.entering.set(true);
     this.error.set('');
+    if (mode === 'preview' && !this.usersDemoPreviewEnabled) {
+      this.error.set('La vista de administración demo no está habilitada.');
+      this.entering.set(false);
+      return;
+    }
     if (this.auth.real) {
       try {
         if (this.form.invalid) {
@@ -77,7 +93,7 @@ export class LoginPage {
       return;
     }
     try {
-      this.session.start(mode);
+      this.session.start(mode === 'preview' ? 'observer' : mode);
     } catch (error) {
       this.error.set(
         error instanceof Error ? error.message : 'No se pudo iniciar la demostración.',
@@ -91,14 +107,18 @@ export class LoginPage {
     );
     const adminDestination = requested === '/admin' || requested?.startsWith('/admin/');
     const destination =
-      requested &&
-      (mode === 'admin'
-        ? adminDestination
-        : !adminDestination || publishedDemoUsersPreviewAllowed(this.environment, requested))
-        ? requested
-        : mode === 'admin'
-          ? '/admin/dashboard'
-          : '/home';
+      mode === 'preview'
+        ? requested && publishedDemoUsersPreviewAllowed(this.environment, requested)
+          ? requested
+          : '/admin/usuarios'
+        : requested &&
+            (mode === 'admin'
+              ? adminDestination
+              : !adminDestination || publishedDemoUsersPreviewAllowed(this.environment, requested))
+          ? requested
+          : mode === 'admin'
+            ? '/admin/dashboard'
+            : '/home';
     try {
       await this.router.navigateByUrl(destination, { replaceUrl: true });
     } finally {

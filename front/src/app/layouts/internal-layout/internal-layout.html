@@ -13,9 +13,6 @@
     (exitRequested)="exit()"
   />
   <main id="contenido" class="route-content" tabindex="-1">
-    @if (demoMode) {
-      <div class="container"><p class="demo-mode-label">Modo demostración</p></div>
-    }
     <div class="container"><app-catalog-notice /></div>
     <router-outlet />
   </main>

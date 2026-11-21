@@ -2,6 +2,16 @@
 
 La ruta `/admin/usuarios` y su detalle utilizan ahora **una sola interfaz** para modo real y demostración. Se retiraron la tabla y el componente demo de solo lectura; se reutilizó el panel CRUD ya implementado. Los datos y las operaciones se seleccionan por modo, sin respaldo ficticio ante errores de la API.
 
+## Entrada desde el login publicado
+
+El login mantiene **Entrar a BirdEx** y muestra un segundo botón **Ver administración (demo)** cuando el despliegue está en `APP_MODE=demo` con `DEMO_ACCESS_ENABLED=true`. En producción, el segundo botón abre exclusivamente `/admin/usuarios` o un detalle permitido solicitado previamente. Inicia la sesión demo de observador existente: `isAdmin` sigue siendo falso y no se genera una identidad, JWT o autorización real.
+
+En producción demo, tanto el sidebar de escritorio como el menú móvil muestran únicamente Usuarios. El logo también vuelve a Usuarios; no se ofrecen enlaces a Dashboard, Catálogo, Avistamientos o Ubicaciones, y sus guards conservan el bloqueo. El CRUD utiliza el adaptador local existente, sin inicializar el servicio administrativo real.
+
+En desarrollo se conserva el acceso administrativo demo completo. Con la bandera explícita el botón utiliza la nueva etiqueta; sin esa bandera mantiene la opción local anterior cuando está habilitada. En modo real el botón demo permanece oculto y siguen siendo obligatorias la autenticación y autorización existentes. No se modificaron servicios Auth reales, JWT, permisos de NestJS, Supabase, variables de Cloudflare ni la configuración de despliegue.
+
+Pruebas específicas en `features/public/login/login-demo-preview.spec.ts`: ambos botones, entrada normal a Home, acceso publicado a Usuarios y detalle, rechazo de destinos bloqueados, filtrado de ambos sidebars y logo, bandera deshabilitada, conservación del acceso local y ocultación/protección en modo real. El código requiere un nuevo build/despliegue del frontend para aparecer en Cloudflare; no se realizó commit ni push automático.
+
 ## Componentes y servicios
 
 - `pages/users/admin-users.ts`: entrada única del panel compartido.
@@ -51,7 +61,7 @@ Los errores no inicializan ni muestran mocks. Una creación real solo muestra in
 
 ## Verificación y pendientes
 
-Resultado final: **442 pruebas Angular aprobadas en 52 archivos**, compilación de producción exitosa y Prettier correcto en todos los archivos modificados. No se añadieron dependencias para esta interfaz.
+Resultado actualizado con el acceso desde login publicado: **454 pruebas Angular aprobadas en 53 archivos**, compilación de producción exitosa, verificación de recursos correcta y Prettier correcto en todos los archivos modificados. No se añadieron dependencias para esta interfaz. Continúa la advertencia de tamaño del bundle inicial indicada abajo.
 
 Las pruebas incluyen CRUD local, validación y unicidad, filtros combinados, paginación y ajuste de página, persistencia/restauración, copia corrupta o vencida, fallo de almacenamiento, protección de cuenta operadora/último administrador, detalle y descubrimientos. La integración verifica el modal, confirmaciones, cierre por Escape, Tab/Shift+Tab, recuperación del foco y regreso desde login sin credenciales. También comprueba ausencia de inicialización del servicio real, llamadas fetch o uso del SDK Auth desde demo; rechazo de usuarios reales sin autorización y ausencia de fallback ficticio al fallar la API.
 

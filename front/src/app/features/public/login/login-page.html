@@ -7,9 +7,6 @@
       Una nueva mirada a la naturaleza. Explora las aves de Chile y guarda los encuentros que hacen
       especial tu recorrido.
     </p>
-    @if (!auth.real) {
-      <p class="demo-mode-label">Modo demostración</p>
-    }
     <form [formGroup]="form" (submit)="enter($event)" aria-label="Acceso a BirdEx">
       @if (auth.real) {
         <fieldset [disabled]="!auth.real || entering()">
@@ -45,14 +42,14 @@
         Entrar a BirdEx<app-icon name="arrow" />
       </button>
     </form>
-    @if (adminDemoEnabled) {
+    @if (usersDemoPreviewEnabled || adminDemoEnabled) {
       <button
         class="admin-entry"
         type="button"
         [disabled]="entering()"
-        (click)="enter($event, 'admin')"
+        (click)="enter($event, usersDemoPreviewEnabled ? 'preview' : 'admin')"
       >
-        Acceder como administrador
+        {{ adminDemoLabel }}
       </button>
     }
     @if (error() || auth.error()) {
