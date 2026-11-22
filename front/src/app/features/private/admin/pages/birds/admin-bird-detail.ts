@@ -27,7 +27,12 @@ import { PhotoCredit } from '../../../../../shared/components/photo-credit/photo
     }
   `,
   template: `<a class="back" routerLink="/admin/aves">Volver al catálogo administrativo</a>
-    @if (entry(); as entry) {
+    @if (catalog.loading()) {
+      <p role="status">Cargando catálogo…</p>
+    } @else if (catalog.error()) {
+      <p role="alert">{{ catalog.error() }}</p>
+      <button class="action" (click)="catalog.reload()">Reintentar</button>
+    } @else if (entry(); as entry) {
       <header class="page-heading">
         <div>
           <h1>{{ entry.bird.commonName }}</h1>
@@ -55,7 +60,7 @@ import { PhotoCredit } from '../../../../../shared/components/photo-credit/photo
             <dd>{{ entry.bird.id }}</dd>
             <dt>Origen</dt>
             <dd>
-              {{ entry.original ? 'Especie original · no se puede eliminar' : 'Especie añadida' }}
+              {{ entry.original ? 'Especie original' : 'Especie añadida' }}
             </dd>
             <dt>Familia</dt>
             <dd>{{ entry.bird.family }}</dd>
@@ -79,7 +84,7 @@ import { PhotoCredit } from '../../../../../shared/components/photo-credit/photo
 })
 export class AdminBirdDetail {
   private readonly route = inject(ActivatedRoute);
-  private readonly catalog = inject(AdminCatalogService);
+  protected readonly catalog = inject(AdminCatalogService);
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
   });
@@ -87,12 +92,14 @@ export class AdminBirdDetail {
     this.catalog.entries().find((entry) => entry.bird.id === this.params().get('id')),
   );
   protected readonly habitats = computed(() =>
-    HABITATS.filter((h) => this.entry()?.bird.habitatIds.includes(h.id))
+    (this.catalog.real() ? this.catalog.options().habitats : HABITATS)
+      .filter((h) => this.entry()?.bird.habitatIds.includes(h.id))
       .map((h) => h.name)
       .join(', '),
   );
   protected readonly regions = computed(() =>
-    CHILE_REGIONS.filter((r) => this.entry()?.bird.locations.some((p) => p.regionId === r.id))
+    (this.catalog.real() ? this.catalog.options().regions : CHILE_REGIONS)
+      .filter((r) => this.entry()?.bird.locations.some((p) => p.regionId === r.id))
       .map((r) => r.name)
       .join(', '),
   );

@@ -23,7 +23,9 @@ import { AdminConfirm } from '../../components/confirm-action/admin-confirm';
 })
 export class AdminBirds {
   protected readonly catalog = inject(AdminCatalogService);
-  protected readonly regions = CHILE_REGIONS;
+  protected get regions() {
+    return this.catalog.real() ? this.catalog.options().regions : CHILE_REGIONS;
+  }
   protected query = '';
   protected family = '';
   protected region = '';
@@ -60,6 +62,18 @@ export class AdminBirds {
       await this.catalog.setVisibility(entry.bird.id, !entry.visible);
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : 'No pudimos cambiar la visibilidad.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  protected async status(entry: CatalogEntry, value: string): Promise<void> {
+    if (this.busy() || !['active', 'hidden', 'archived'].includes(value)) return;
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      await this.catalog.setStatus(entry.bird.id, value as 'active' | 'hidden' | 'archived');
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : 'No se pudo actualizar el estado.');
     } finally {
       this.busy.set(false);
     }

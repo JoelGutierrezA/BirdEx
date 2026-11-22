@@ -20,7 +20,7 @@ import { CatalogService } from '../../../../../shared/catalog/services/catalog.s
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogPage {
-  private readonly catalog = inject(CatalogService);
+  protected readonly catalog = inject(CatalogService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly filters$ = this.route.queryParamMap.pipe(

@@ -1,89 +1,112 @@
 export interface LegalDocument {
   readonly title: string;
+  readonly draftVersion?: string;
   readonly introduction: string;
   readonly sections: readonly { readonly title: string; readonly paragraphs: readonly string[] }[];
 }
 export const TERMS: LegalDocument = {
   title: 'Términos y Condiciones de Uso de BirdEx',
-  introduction:
-    'Borrador para la demostración de BirdEx. Requiere revisión jurídica y completar los datos del responsable antes de poner en operación una plataforma con cuentas y publicación real.',
+  introduction: 'Borrador para revisión. Estado: No aprobado ni publicado. Ámbito inicial: Chile.',
   sections: [
     {
-      title: 'Introducción',
+      title: 'Identificación del operador',
       paragraphs: [
-        'BirdEx es una plataforma de observación, registro, aprendizaje y exploración de aves. Permite consultar especies y organizar descubrimientos y encuentros personales, promoviendo una relación respetuosa con la naturaleza.',
+        'BirdEx es una plataforma digital de exploración, observación y registro de aves.',
+        'El servicio será administrado por JG Soluciones Digitales SpA, con domicilio y canal de contacto que se informarán antes de habilitar el registro público.',
       ],
     },
     {
-      title: 'Naturaleza del servicio',
+      title: 'Descripción del servicio',
       paragraphs: [
-        'Actualmente funcionan el catálogo, mapas, colecciones y registros personales locales. Los perfiles y avistamientos comunitarios son ejemplos ficticios identificados como demostración. El registro valida un formulario, pero no crea una cuenta real.',
-        'No hay autenticación real, base de datos de usuarios ni publicación remota efectiva de tus avistamientos. La sincronización, gestión centralizada de cuentas y publicación autorizada son funciones futuras, sujetas a condiciones y avisos actualizados.',
+        'BirdEx tiene como objetivo facilitar el conocimiento de las aves, la exploración geográfica y la organización de observaciones personales.',
+        'Durante su desarrollo, algunas funcionalidades podrán utilizar datos demostrativos o almacenarse exclusivamente en el dispositivo del usuario.',
+        'Las funcionalidades experimentales se identificarán cuando corresponda. BirdEx no garantiza que todos los servicios anunciados estén disponibles desde el registro inicial.',
       ],
     },
     {
       title: 'Registro y cuentas',
       paragraphs: [
-        'En la demostración puedes completar el formulario y explorar la aplicación sin que se cree una cuenta. No uses una contraseña que utilices en otros servicios. Las contraseñas se vacían al validar correctamente el formulario o abandonar la página; no se guardan como credenciales.',
-        'Cuando existan cuentas reales, se informarán sus requisitos de habilitación, verificación, seguridad y cierre. Se exigirá información apropiada y el uso legítimo de la cuenta. Los requisitos de edad y representación que correspondan deberán definirse y revisarse antes de habilitar ese servicio.',
+        'Para crear una cuenta real, el usuario deberá proporcionar información válida, verificar su correo electrónico y cumplir los requisitos de registro.',
+        'Cada usuario es responsable de proteger sus credenciales y comunicar oportunamente cualquier acceso no autorizado.',
+        'Queda prohibida la suplantación de identidad y la creación de cuentas destinadas a evadir restricciones o perjudicar a terceros.',
+        '[PENDIENTE: DEFINIR EDAD MÍNIMA Y CONDICIONES DE REGISTRO PARA MENORES]',
       ],
     },
     {
-      title: 'Uso permitido',
+      title: 'Uso permitido de BirdEx',
       paragraphs: [
-        'Utiliza BirdEx de forma respetuosa, responsable y conforme a la legislación aplicable. No ingreses contenido ilícito, engañoso, discriminatorio o que vulnere derechos de otras personas. No intentes acceder a información ajena, interferir con el servicio ni evadir sus medidas de seguridad.',
+        'Los usuarios deberán utilizar la plataforma de manera legal, respetuosa y responsable.',
+        'Se prohíbe:',
+        '- Intentar acceder sin autorización a cuentas o sistemas.',
+        '- Introducir contenido ilícito, fraudulento o que infrinja derechos de terceros.',
+        '- Utilizar automatizaciones abusivas que afecten la disponibilidad del servicio.',
+        '- Manipular deliberadamente información para perjudicar a otras personas.',
+        '- Utilizar BirdEx para facilitar actividades que dañen la fauna o sus hábitats.',
       ],
     },
     {
-      title: 'Registro de avistamientos',
+      title: 'Fotografías, observaciones y propiedad intelectual',
       paragraphs: [
-        'Revisa la especie, fecha, ubicación y fotografías que ingresas y corrige los errores que detectes. No atribuyas observaciones inventadas a personas reales. La especie y la fecha son obligatorias; la fotografía es opcional. Puedes conservar registros privados sin ubicación.',
-        'La preferencia pública exige una ubicación válida y las demás condiciones de privacidad. Configurar esa preferencia en esta demostración no equivale a publicar ni compartir información con otras personas.',
+        'El usuario conservará los derechos que le correspondan sobre las fotografías y demás contenido original que genere.',
+        'Antes de publicar contenido deberá contar con los derechos o autorizaciones necesarios.',
+        'Cuando se habiliten publicaciones reales, BirdEx establecerá una licencia limitada para almacenar y mostrar el contenido autorizado dentro del servicio, sin transferir la propiedad intelectual del usuario.',
+        'La plataforma podrá retirar o restringir contenido cuando existan fundamentos razonables para considerar que infringe derechos, vulnera estas condiciones o representa un riesgo.',
       ],
     },
     {
-      title: 'Fotografías y propiedad intelectual',
+      title: 'Privacidad y ubicaciones',
       paragraphs: [
-        'Debes contar con los derechos o autorizaciones necesarios para utilizar y, en el futuro, publicar imágenes. Conservas los derechos sobre tus fotografías originales: estos términos no establecen una cesión automática de propiedad intelectual.',
-        'Cuando se habilite la publicación real y autorices compartir un contenido, se deberá formalizar una licencia limitada y no exclusiva para alojarlo y mostrarlo exclusivamente en las funciones autorizadas de BirdEx. Su alcance, duración y efectos de retirar el contenido deberán informarse antes de esa publicación. Esta demostración no activa una licencia de publicación de tus archivos locales.',
-        'Las fotografías de referencia del catálogo conservan sus atribuciones y licencias propias. Su presencia en BirdEx no autoriza usos ajenos a esas licencias.',
+        'Los datos personales se tratarán conforme a la Política de Privacidad de BirdEx y a la legislación aplicable.',
+        'Las ubicaciones relacionadas con avistamientos podrán requerir mecanismos de ocultamiento o aproximación para proteger tanto a los usuarios como a especies vulnerables.',
+        'El registro de una cuenta no implica autorizar automáticamente la publicación de fotografías, ubicaciones o información personal.',
       ],
     },
     {
-      title: 'Privacidad y visibilidad',
+      title: 'Observación responsable de la naturaleza',
       paragraphs: [
-        'El perfil y cada avistamiento tienen preferencias de visibilidad independientes y son privados por defecto. Un perfil público no convierte automáticamente en públicos los registros, ni publica tus listas personales.',
-        'Las futuras vistas comunitarias solo podrán mostrar datos autorizados conforme a la Política de Privacidad. Las ubicaciones públicas pueden ser aproximadas u ocultas; las coordenadas originales permanecen en el registro personal local. Consulta la política enlazada al final de este documento.',
+        'BirdEx promueve la observación respetuosa de las aves y sus ecosistemas.',
+        'Los usuarios deberán respetar las restricciones de acceso a áreas protegidas, propiedades privadas y zonas ambientalmente sensibles.',
+        'No se debe alterar el comportamiento de las aves, intervenir nidos ni divulgar información que pueda facilitar su captura, persecución o perturbación.',
       ],
     },
     {
-      title: 'Protección de aves y ecosistemas',
+      title: 'Disponibilidad y exactitud de la información',
       paragraphs: [
-        'Observa a distancia y respeta restricciones de acceso y conservación. Evita perturbar nidos, alterar hábitats o acercarte indebidamente a especies vulnerables. No divulgues ubicaciones sensibles. Utiliza la opción de ubicación protegida cuando la difusión pueda dañar a las aves, su entorno o a las personas.',
+        'BirdEx podrá realizar labores de mantenimiento, corregir errores o modificar funcionalidades durante su desarrollo.',
+        'La información del catálogo tiene fines educativos y de consulta. Su exactitud puede variar y deberá contrastarse con fuentes especializadas cuando resulte necesario.',
+        'Los datos almacenados únicamente en el navegador podrían perderse al eliminar la información local o cambiar de dispositivo.',
+        'Nada de lo indicado limita derechos irrenunciables ni excluye responsabilidades que legalmente correspondan al operador.',
       ],
     },
     {
-      title: 'Calidad de la información',
+      title: 'Suspensión y eliminación de cuentas',
       paragraphs: [
-        'Las identificaciones, fechas, ubicaciones y asociaciones geográficas pueden contener errores. La distribución potencial del catálogo no confirma un avistamiento. Los ejemplos comunitarios actuales son ficticios y no constituyen evidencia científica verificada.',
-        'La información orienta la exploración y el aprendizaje; no reemplaza la comprobación en terreno ni recomendaciones profesionales cuando sean necesarias.',
+        'BirdEx podrá restringir temporalmente una cuenta cuando existan indicios razonables de uso indebido, riesgos de seguridad o incumplimientos de estas condiciones.',
+        'En casos graves o reiterados, podrá proceder a su suspensión o cierre, respetando la legislación aplicable.',
+        'Los usuarios podrán solicitar el cierre de su cuenta mediante el canal de contacto oficial.',
+        'La eliminación de una cuenta y la conservación de determinados registros se regirán por la Política de Privacidad y las obligaciones legales aplicables.',
       ],
     },
     {
-      title: 'Responsabilidades y limitaciones',
+      title: 'Modificaciones de las condiciones',
       paragraphs: [
-        'Eres responsable de tus decisiones de observación y del contenido que ingresas. Considera los riesgos del terreno, las normas de acceso y la seguridad de otras personas. El almacenamiento local puede perderse al borrar datos del navegador, cambiar de dispositivo o fallar el almacenamiento; actualmente no hay respaldo centralizado.',
-        'BirdEx deberá asumir las obligaciones que legalmente le correspondan. Este borrador no pretende excluir derechos irrenunciables ni responsabilidades que imponga la ley. No garantiza disponibilidad continua, exactitud absoluta o ausencia de fallos.',
+        'BirdEx podrá actualizar estos términos para reflejar cambios legales, técnicos o funcionales.',
+        'Las modificaciones relevantes serán comunicadas de manera apropiada. Cuando corresponda, se solicitará una nueva aceptación antes de continuar utilizando las funcionalidades afectadas.',
+        'Se conservará la identificación de las versiones legales aceptadas por cada cuenta real.',
       ],
     },
     {
-      title: 'Modificaciones y contacto',
+      title: 'Contacto y legislación aplicable',
       paragraphs: [
-        'Las modificaciones futuras se identificarán mediante una nueva versión y un aviso accesible. Los cambios relevantes para una operación real deberán informarse antes de su aplicación y recabarse las confirmaciones que correspondan; no se presume una aceptación de tratamientos opcionales por el mero uso del sitio.',
-        'Pendiente de definición antes de una operación real: nombre o razón social del responsable, RUT cuando corresponda, domicilio y canal oficial de contacto. No hay datos jurídicos ni correo oficial confirmados en este borrador.',
+        'Estas condiciones se interpretarán conforme a la legislación chilena que resulte aplicable, sin perjuicio de las normas imperativas que protejan los derechos de los usuarios.',
+        'Las consultas, reclamaciones y solicitudes relacionadas con el servicio podrán enviarse al canal oficial:',
+        '[CORREO DE CONTACTO POR DEFINIR]',
+        '[DOMICILIO DEL OPERADOR POR CONFIRMAR]',
+        'Documento de trabajo. Su publicación definitiva requiere completar los datos pendientes, verificar su correspondencia con las funcionalidades reales y efectuar una revisión jurídica.',
       ],
     },
   ],
+  draftVersion: '1.0.0',
 };
 export const PRIVACY: LegalDocument = {
   title: 'Política de Privacidad y Tratamiento de Datos Personales',
@@ -100,7 +123,7 @@ export const PRIVACY: LegalDocument = {
     {
       title: 'Responsable del tratamiento',
       paragraphs: [
-        'Pendiente de definición: identidad o razón social del responsable, RUT cuando corresponda, domicilio y representante o contacto habilitado. Esos datos deberán completarse antes de operar con cuentas reales. Este espacio no identifica una empresa ni una persona jurídica inexistente.',
+        'El responsable de BirdEx es JG Soluciones Digitales SpA. El domicilio y el canal oficial de contacto siguen pendientes de definición y deberán completarse antes de habilitar el registro público.',
       ],
     },
     {
@@ -191,7 +214,7 @@ export const PRIVACY: LegalDocument = {
     {
       title: 'Contacto',
       paragraphs: [
-        'Canal oficial de consultas de privacidad: pendiente de definición. Deben completarse el responsable y los medios de contacto y ejercicio de derechos antes de poner en operación el servicio real. Este borrador no inventa un correo electrónico, domicilio ni identidad jurídica.',
+        'Canal oficial de consultas de privacidad: pendiente de definición. Deben completarse los medios de contacto y ejercicio de derechos de JG Soluciones Digitales SpA antes de poner en operación el servicio real. Este borrador no inventa un correo electrónico ni un domicilio.',
       ],
     },
   ],

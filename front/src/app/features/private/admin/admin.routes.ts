@@ -65,7 +65,9 @@ export const ADMIN_ROUTES: Routes = sections.map((route) =>
           () => {
             const auth = inject(AuthService),
               router = inject(Router);
-            return auth.real && !route.path?.startsWith('usuarios')
+            return auth.usingRealSession() &&
+              !route.path?.startsWith('usuarios') &&
+              !route.path?.startsWith('aves')
               ? router.parseUrl('/admin/usuarios')
               : true;
           },

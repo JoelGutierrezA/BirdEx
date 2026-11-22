@@ -28,7 +28,11 @@
     "auth:check": "node scripts/auth/verify-config.mjs",
     "legal:review": "node scripts/legal/prepare-review.mjs",
     "legal:stage": "npm run build && node scripts/legal/stage-documents.mjs",
-    "test:legal": "node --test scripts/legal/documents.test.mjs"
+    "test:legal": "node --test scripts/legal/documents.test.mjs",
+    "catalog:prepare": "node scripts/catalog/prepare-initial.mjs",
+    "catalog:review": "node scripts/catalog/load-initial.mjs",
+    "catalog:load": "npm run build && node scripts/catalog/load-initial.mjs",
+    "test:catalog-seed": "node --test scripts/catalog/initial-catalog.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

@@ -61,7 +61,7 @@
         name="family"
         [(ngModel)]="draft.family"
         required
-        maxlength="120"
+        [attr.maxlength]="catalog.real() ? 100 : 120"
         [disabled]="busy()"
       />
     </div>
@@ -93,7 +93,7 @@
       <p class="hint">Selecciona al menos un hábitat.</p>
     </fieldset>
     <fieldset class="wide" [disabled]="busy()">
-      <legend>Regiones de Chile *</legend>
+      <legend>Regiones de Chile{{ catalog.real() ? '' : ' *' }}</legend>
       <div class="checks">
         @for (region of regions; track region.id) {
           <label
@@ -105,8 +105,36 @@
           >
         }
       </div>
-      <p class="hint">Selecciona al menos una región de referencia.</p>
+      <p class="hint">
+        {{
+          catalog.real()
+            ? 'Asocia solo regiones con respaldo editorial.'
+            : 'Selecciona al menos una región de referencia.'
+        }}
+      </p>
     </fieldset>
+    @if (catalog.real()) {
+      <div class="field wide">
+        <label for="bird-distribution-source">Fuente de las asociaciones regionales</label>
+        <input
+          id="bird-distribution-source"
+          name="distributionSource"
+          [(ngModel)]="draft.distributionSource"
+          maxlength="1000"
+          [required]="draft.distributionApproved === true"
+          [disabled]="busy()"
+        />
+        <label
+          ><input
+            type="checkbox"
+            name="distributionApproved"
+            [(ngModel)]="draft.distributionApproved"
+            [disabled]="busy()"
+          />He revisado la fuente y autorizo mostrar estas asociaciones en el catálogo
+          público.</label
+        >
+      </div>
+    }
     <div class="field wide">
       <label for="bird-reference">Fotografía de referencia</label
       ><select

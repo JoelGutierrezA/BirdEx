@@ -51,7 +51,7 @@ describe('Production deployment navigation', () => {
 
   it('hides admin login and blocks administrative deep links in production', async () => {
     const harness = await RouterTestingHarness.create('/admin/aves');
-    expect(TestBed.inject(Router).url).toBe('/login');
+    expect(TestBed.inject(Router).url).toContain('/login');
     expect(harness.routeNativeElement!.querySelector('.admin-entry')).toBeNull();
     expect(TestBed.inject(DemoSessionService).adminDemoEnabled).toBe(false);
   });

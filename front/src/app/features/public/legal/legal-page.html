@@ -16,7 +16,7 @@
       @if (publishedVersion()) {
         Versión {{ publishedVersion() }}
       } @else {
-        Versión 0.1 · Borrador pendiente de revisión legal
+        Versión {{ document().draftVersion ?? '0.1' }} · Borrador pendiente de revisión legal
       }
     </p>
     <h1>{{ document().title }}</h1>

@@ -1,9 +1,19 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, InjectionToken, computed, inject, signal, DestroyRef } from '@angular/core';
+import {
+  Injectable,
+  InjectionToken,
+  computed,
+  effect,
+  inject,
+  signal,
+  DestroyRef,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { APP_ENVIRONMENT } from '../config/app-environment';
 import { authRedirectUrl } from './auth-redirects';
+import { realAuthAllowed } from '../session/demo-access';
+import { DemoSessionService } from '../session/demo-session.service';
 
 export interface Identity {
   id: string;
@@ -35,7 +45,7 @@ export const SUPABASE_CLIENT = new InjectionToken<SupabaseClient | null>('Supaba
   factory: () => {
     const env = inject(APP_ENVIRONMENT);
     if (
-      env.mode !== 'real' ||
+      !realAuthAllowed(env) ||
       !env.supabaseUrl ||
       !/^sb_publishable_/.test(env.supabasePublishableKey)
     )
@@ -58,22 +68,35 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly destroy = inject(DestroyRef);
+  private readonly demo = inject(DemoSessionService);
   private token: string | null = null;
   private epoch = 0;
   private authEventVersion = 0;
   private flight?: Promise<void>;
   private expires?: ReturnType<typeof setTimeout>;
-  readonly real = this.env.mode === 'real';
+  readonly real = realAuthAllowed(this.env);
+  readonly usingRealSession = computed(() => this.real && !this.demo.isActive());
   readonly identity = signal<Identity | null>(null);
   readonly loading = signal(this.real);
   readonly error = signal('');
   readonly recovery = signal(false);
   readonly hasSession = signal(false);
-  readonly isActive = computed(() => !!this.identity() && !this.loading() && !this.recovery());
+  readonly isActive = computed(
+    () => this.usingRealSession() && !!this.identity() && !this.loading() && !this.recovery(),
+  );
   readonly isAdmin = computed(() => this.isActive() && this.identity()?.role === 'administrador');
   readonly storageAvailable = signal(true);
   readonly ready: Promise<void>;
   constructor() {
+    // A confirmation/recovery link explicitly selects the real Auth flow.
+    if (
+      this.real &&
+      /^\/(auth\/callback|restablecer-contrasena)\/?$/.test(this.document.location.pathname)
+    )
+      this.demo.end();
+    effect(() => {
+      if (this.demo.isActive()) this.clear();
+    });
     if (!this.real || !this.client) {
       this.loading.set(false);
       this.ready = Promise.resolve();
@@ -81,6 +104,7 @@ export class AuthService {
     }
     // Never await a Supabase API from inside its auth-state callback.
     const subscription = this.client.auth.onAuthStateChange((event, session) => {
+      if (this.demo.isActive()) return;
       if (event === 'INITIAL_SESSION') return;
       const version = ++this.authEventVersion;
       if (event === 'PASSWORD_RECOVERY') this.recovery.set(true);
@@ -98,21 +122,23 @@ export class AuthService {
       subscription.data.subscription.unsubscribe();
       if (this.expires) clearTimeout(this.expires);
     });
-    this.ready = this.client.auth
-      .getSession()
-      .then(async ({ data, error }) => {
-        if (this.authEventVersion !== 0) return;
-        if (error) throw error;
-        await this.synchronize(data.session);
-      })
-      .catch(() => {
-        if (this.authEventVersion !== 0) return;
-        this.clear();
-        this.error.set('No se pudo recuperar la sesión. Inicia sesión nuevamente.');
-      });
+    this.ready = this.demo.isActive()
+      ? Promise.resolve().then(() => this.clear())
+      : this.client.auth
+          .getSession()
+          .then(async ({ data, error }) => {
+            if (this.authEventVersion !== 0) return;
+            if (error) throw error;
+            await this.synchronize(data.session);
+          })
+          .catch(() => {
+            if (this.authEventVersion !== 0) return;
+            this.clear();
+            this.error.set('No se pudo recuperar la sesión. Inicia sesión nuevamente.');
+          });
   }
   private sdk() {
-    if (!this.real || !this.client)
+    if (!this.real || !this.client || this.demo.isActive())
       throw new Error('Supabase Auth no está configurado para este modo.');
     return this.client;
   }
@@ -137,8 +163,19 @@ export class AuthService {
       throw new Error('Ruta administrativa inválida.');
     return this.request<T>(`admin/users${path}`, method, body);
   }
+  async adminCatalogApi<T>(path = '', method = 'GET', body?: unknown): Promise<T> {
+    await this.ensureReady();
+    if (!this.usingRealSession() || !this.isAdmin())
+      throw new Error('Se requiere una cuenta administradora real.');
+    if (!/^(?:\?[A-Za-z0-9_%=&+.-]*|\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/status)?)?$/.test(path))
+      throw new Error('Ruta editorial inválida.');
+    return this.request<T>(`admin/species${path}`, method, body);
+  }
   private async request<T>(path: string, method: string, body?: unknown): Promise<T> {
-    if (!this.real)
+    if (
+      !this.real ||
+      (this.demo.isActive() && !/^auth\/(registration-policy|legal\/(terms|privacy))$/.test(path))
+    )
       throw new Error('El modo demostración no utiliza las operaciones de cuentas reales.');
     const response = await fetch(`${this.env.apiBaseUrl.replace(/\/$/, '')}/${path}`, {
       method,
@@ -176,7 +213,7 @@ export class AuthService {
     return task;
   }
   private async loadSession(session: Session | null): Promise<void> {
-    if (!session) {
+    if (!session || this.demo.isActive()) {
       this.clear();
       return;
     }
@@ -199,7 +236,7 @@ export class AuthService {
     try {
       if (!this.recovery()) {
         const identity = await this.api<Identity>('bootstrap', 'POST', {});
-        if (epoch === this.epoch) this.identity.set(identity);
+        if (epoch === this.epoch && !this.demo.isActive()) this.identity.set(identity);
       }
     } catch (error) {
       if (epoch === this.epoch)
@@ -214,6 +251,13 @@ export class AuthService {
     await this.ready;
     while (this.loading()) await new Promise((resolve) => setTimeout(resolve, 20));
   }
+  async restoreCallbackSession() {
+    await this.ready;
+    this.demo.end();
+    const { data, error } = await this.sdk().auth.getSession();
+    if (error) throw new Error('No se pudo verificar el enlace de confirmación.');
+    await this.synchronize(data.session);
+  }
   policy() {
     return this.api<RegistrationPolicy>('registration-policy');
   }
@@ -223,7 +267,9 @@ export class AuthService {
   ) {
     if (
       !/^[A-Za-z0-9_]{3,40}$/.test(input.username) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim()) ||
       input.password.length < 8 ||
+      input.password.length > 128 ||
       !input.terms ||
       !input.privacy
     )
@@ -232,12 +278,14 @@ export class AuthService {
     if (!policy.registrationEnabled)
       throw new Error(policy.reason ?? 'Registro pendiente de documentos definitivos.');
     this.checkPresentedVersions(policy, presented);
+    await this.ready;
+    this.demo.end();
     const confirmation = (kind: 'terms' | 'privacy') => {
       const doc = policy.documents.find((d) => d.kind === kind);
       if (!doc) throw new Error('Falta una versión legal definitiva.');
       return { id: doc.id, hash: doc.hash, accepted: true };
     };
-    const { error } = await this.sdk().auth.signUp({
+    const { data, error } = await this.sdk().auth.signUp({
       email: input.email.trim(),
       password: input.password,
       options: {
@@ -258,13 +306,26 @@ export class AuthService {
     });
     if (error)
       throw new Error(
-        error.code === 'weak_password'
-          ? 'La contraseña no cumple las reglas de seguridad del servicio.'
-          : 'No se pudo procesar el registro. Inténtalo nuevamente más tarde.',
+        ['user_already_exists', 'email_exists'].includes(error.code ?? '')
+          ? 'Ya existe una cuenta con ese correo. Inicia sesión o recupera tu contraseña.'
+          : error.code === 'weak_password'
+            ? 'La contraseña no cumple las reglas de seguridad del servicio.'
+            : 'No se pudo procesar el registro. Inténtalo nuevamente más tarde.',
       );
+    if (!data.user?.id || data.user.identities?.length === 0)
+      throw new Error(
+        'No se pudo crear una cuenta con ese correo. Inicia sesión o recupera tu contraseña.',
+      );
+    if (data.session) {
+      await this.end();
+      throw new Error(
+        'El servicio debe exigir confirmación de correo antes de habilitar el registro.',
+      );
+    }
   }
   async signIn(email: string, password: string) {
     await this.ready;
+    this.demo.end();
     this.error.set('');
     const { data, error } = await this.sdk().auth.signInWithPassword({
       email: email.trim(),
@@ -298,6 +359,8 @@ export class AuthService {
     }
   }
   async recover(email: string) {
+    await this.ready;
+    this.demo.end();
     const { error } = await this.sdk().auth.resetPasswordForEmail(email.trim(), {
       redirectTo: authRedirectUrl(
         this.env.authRedirectOrigin,

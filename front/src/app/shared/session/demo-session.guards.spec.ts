@@ -19,6 +19,7 @@ describe('Demo routing and return destinations', () => {
           provide: DemoSessionService,
           useValue: {
             isActive: active.asReadonly(),
+            isAdmin: signal(false),
             storageAvailable: signal(true),
             start: () => active.set(true),
             end: () => active.set(false),
@@ -59,9 +60,7 @@ describe('Demo routing and return destinations', () => {
     const target = '/aves?q=colores&region=CL-RM&habitat=humedales&family=Tyrannidae';
     const harness = await RouterTestingHarness.create(target);
     const router = TestBed.inject(Router);
-    harness
-      .routeNativeElement!.querySelector('form')!
-      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.demo-entry')!.click();
     await vi.waitFor(() => expect(router.url).toBe(target));
     await harness.fixture.whenStable();
     harness.detectChanges();

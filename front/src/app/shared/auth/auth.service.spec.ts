@@ -2,6 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { Session, SupabaseClient, AuthChangeEvent } from '@supabase/supabase-js';
 import { AuthService, SUPABASE_CLIENT, type Identity } from './auth.service';
+import {
+  DemoSessionService,
+  DEMO_SESSION_KEY,
+  SESSION_ACCESS,
+} from '../session/demo-session.service';
 import { APP_ENVIRONMENT } from '../config/app-environment';
 
 const first = '11111111-1111-4111-8111-111111111111';
@@ -37,6 +42,7 @@ describe('Real Supabase session orchestration (mocked SDK; no external accounts)
   let event: (name: AuthChangeEvent, value: Session | null) => void;
   let request: ReturnType<typeof vi.fn>;
   beforeEach(() => {
+    sessionStorage.removeItem(DEMO_SESSION_KEY);
     sdk = {
       auth: {
         getSession: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
@@ -61,17 +67,21 @@ describe('Real Supabase session orchestration (mocked SDK; no external accounts)
           useValue: {
             production: false,
             mode: 'real',
+            demoAccessEnabled: true,
             apiBaseUrl: 'https://api.test/api',
             supabaseUrl: 'https://test.supabase.co',
             supabasePublishableKey: 'sb_publishable_test',
-            adminDemoEnabled: false,
+            adminDemoEnabled: true,
           },
         },
         { provide: SUPABASE_CLIENT, useValue: sdk as unknown as SupabaseClient },
       ],
     });
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    sessionStorage.removeItem(DEMO_SESSION_KEY);
+    vi.unstubAllGlobals();
+  });
   it('does not authenticate from a demonstration storage flag', async () => {
     const auth = TestBed.inject(AuthService);
     await auth.ready;
@@ -170,7 +180,10 @@ describe('Real Supabase session orchestration (mocked SDK; no external accounts)
           }),
         ),
     );
-    sdk.auth['signUp'].mockResolvedValue({ data: { session: null }, error: null });
+    sdk.auth['signUp'].mockResolvedValue({
+      data: { user: { id: first, identities: [{ id: first }] }, session: null },
+      error: null,
+    });
     await auth.register(
       {
         username: 'explorador',
@@ -202,6 +215,101 @@ describe('Real Supabase session orchestration (mocked SDK; no external accounts)
     finish(new Response(JSON.stringify(dto(second))));
     await pending;
     expect(auth.identity()?.id).toBe(second);
+  });
+  it.each(['duplicate-error', 'obfuscated-user', 'missing-user'])(
+    'never reports a successful registration for %s',
+    async (reason) => {
+      const auth = TestBed.inject(AuthService);
+      await auth.ready;
+      const policy = {
+        registrationEnabled: true,
+        reason: null,
+        documents: [
+          { id: 'terms', kind: 'terms' as const, version: '1', hash: 'terms-hash' },
+          { id: 'privacy', kind: 'privacy' as const, version: '1', hash: 'privacy-hash' },
+        ],
+      };
+      request.mockImplementation(async () => new Response(JSON.stringify(policy)));
+      sdk.auth['signUp'].mockResolvedValue({
+        data: {
+          user: reason === 'obfuscated-user' ? { id: first, identities: [] } : null,
+          session: null,
+        },
+        error: reason === 'duplicate-error' ? { code: 'user_already_exists' } : null,
+      });
+      await expect(
+        auth.register(
+          {
+            username: 'explorador',
+            email: 'test@example.test',
+            password: 'password123',
+            terms: true,
+            privacy: true,
+          },
+          policy,
+        ),
+      ).rejects.toThrow();
+      expect(auth.isActive()).toBe(false);
+      expect(auth.identity()).toBeNull();
+    },
+  );
+  it('isolates demo admin from a previously verified real administrator and blocks every private transport', async () => {
+    const auth = TestBed.inject(AuthService),
+      demo = TestBed.inject(DemoSessionService);
+    await auth.ready;
+    request.mockResolvedValue(new Response(JSON.stringify({ ...dto(), role: 'administrador' })));
+    await auth.synchronize(session());
+    expect(auth.isAdmin()).toBe(true);
+    request.mockClear();
+    demo.start('admin');
+    expect(TestBed.inject(SESSION_ACCESS).type?.()).toBe('demo-admin');
+    expect(auth.usingRealSession()).toBe(false);
+    expect(auth.isAdmin()).toBe(false);
+    for (const method of ['GET', 'POST', 'PATCH', 'DELETE']) {
+      await expect(auth.adminUsersApi('', method, {})).rejects.toThrow();
+      await expect(auth.adminCatalogApi('', method, {})).rejects.toThrow();
+      await expect(auth.api('bootstrap', method, {})).rejects.toThrow('demostración');
+    }
+    event('TOKEN_REFRESHED', session());
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(request).not.toHaveBeenCalled();
+    expect(auth.identity()).toBeNull();
+    await TestBed.inject(SESSION_ACCESS).end();
+    expect(TestBed.inject(SESSION_ACCESS).type?.()).toBeNull();
+    expect(sdk.auth['signOut']).not.toHaveBeenCalled();
+  });
+  it('restores a demo selection without bootstrapping a persisted real session', async () => {
+    sessionStorage.setItem(DEMO_SESSION_KEY, 'admin');
+    sdk.auth['getSession'].mockResolvedValue({ data: { session: session() }, error: null });
+    const auth = TestBed.inject(AuthService);
+    await auth.ready;
+    expect(TestBed.inject(SESSION_ACCESS).type?.()).toBe('demo-admin');
+    expect(auth.isAdmin()).toBe(false);
+    expect(sdk.auth['getSession']).not.toHaveBeenCalled();
+    expect(request).not.toHaveBeenCalled();
+  });
+  it('switches from demo to real only after authenticating and verifying the role', async () => {
+    const auth = TestBed.inject(AuthService),
+      demo = TestBed.inject(DemoSessionService);
+    await auth.ready;
+    demo.start('admin');
+    sdk.auth['signInWithPassword'].mockResolvedValue({ data: { session: session() }, error: null });
+    await auth.signIn('test@example.test', 'password');
+    expect(TestBed.inject(SESSION_ACCESS).type?.()).toBe('real');
+    expect(demo.isActive()).toBe(false);
+    expect(auth.isAdmin()).toBe(false);
+  });
+  it('lets a confirmation callback explicitly leave demo and verify the Supabase session', async () => {
+    const auth = TestBed.inject(AuthService),
+      demo = TestBed.inject(DemoSessionService);
+    await auth.ready;
+    demo.start('admin');
+    sdk.auth['getSession'].mockResolvedValue({ data: { session: session() }, error: null });
+    await auth.restoreCallbackSession();
+    expect(demo.isActive()).toBe(false);
+    expect(TestBed.inject(SESSION_ACCESS).type?.()).toBe('real');
+    expect(auth.identity()?.id).toBe(first);
+    expect(auth.isAdmin()).toBe(false);
   });
   it('revokes the current backend session then signs out without clearing legacy local data', async () => {
     const auth = TestBed.inject(AuthService);

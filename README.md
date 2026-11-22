@@ -20,15 +20,16 @@ gestión local del catálogo, usuarios ficticios, revisión simulada de avistami
 y consulta de las 29 ubicaciones. Los cambios del catálogo se reflejan también
 en BirdEx y conservan las referencias históricas personales.
 
-La etapa 6D separa páginas **públicas** (`/login`, `/registro`) e **internas**,
-con layouts independientes para acceso, observador y administración. Registro
-valida los campos localmente y explica que las cuentas reales aún no están
-disponibles: no crea usuarios, no envía ni persiste datos y no inicia una sesión.
+BirdEx admite **autenticación híbrida**: cuentas Supabase verificadas por NestJS,
+observador demo y administrador demo. Los dos accesos sin credenciales utilizan
+datos locales; las cinco secciones administrativas demo también funcionan en el
+build de producción. El CRUD de cuentas reales exige un administrador auténtico.
 
-**No hay cuentas ni autenticación real:** la sesión demo solo organiza la navegación
-frontend. Las colecciones, avistamientos y fotos pertenecen al navegador; salir de
-la demo no los elimina. No hay publicaciones ni sincronización. El backend conserva
-su endpoint de salud sin cambios.
+El registro público permanece bloqueado hasta publicar documentos legales
+definitivos, verificar SMTP y habilitar las altas en Supabase. Las colecciones,
+avistamientos y fotos demo siguen perteneciendo al navegador y no se atribuyen a
+cuentas reales. Configuración y validación: [acceso híbrido en Cloudflare](docs/acceso-demo-cloudflare.md)
+y [preparación del registro real](docs/registro-real-preparado.md).
 
 ## Tecnologías
 

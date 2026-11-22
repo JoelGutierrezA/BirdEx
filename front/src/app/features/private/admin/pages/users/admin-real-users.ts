@@ -106,13 +106,13 @@ export class AdminRealUsers {
   private readonly api = inject(ADMIN_USERS_DATA);
   protected readonly auth = inject(AuthService);
   protected readonly actorId = computed(() =>
-    this.auth.real ? this.auth.identity()?.id : DEMO_ADMIN_ACTOR,
+    this.auth.usingRealSession() ? this.auth.identity()?.id : DEMO_ADMIN_ACTOR,
   );
   protected readonly storageIssue = computed(() => this.api.storageIssue?.() ?? '');
   protected readonly resetting = signal(false);
   protected readonly discoveries = computed(() => {
     const id = this.selected()?.id;
-    return !this.auth.real && id ? (this.api.discoveredNames?.(id) ?? []) : [];
+    return !this.auth.usingRealSession() && id ? (this.api.discoveredNames?.(id) ?? []) : [];
   });
   private readonly route = inject(ActivatedRoute);
   private readonly params = toSignal(this.route.paramMap, {
@@ -232,10 +232,10 @@ export class AdminRealUsers {
       this.editing.set(null);
       this.notice.set(
         editing === 'new'
-          ? this.auth.real
+          ? this.auth.usingRealSession()
             ? 'Invitación enviada. La cuenta debe completar su aceptación legal.'
             : 'Usuario de prueba creado en este navegador. No se envió ningún correo.'
-          : this.auth.real
+          : this.auth.usingRealSession()
             ? 'Usuario actualizado.'
             : 'Usuario de prueba actualizado en este navegador.',
       );
@@ -257,7 +257,7 @@ export class AdminRealUsers {
     this.busy.set(true);
     this.actionError.set('');
     try {
-      let message = this.auth.real
+      let message = this.auth.usingRealSession()
         ? 'Estado actualizado.'
         : 'Estado del usuario de prueba actualizado en este navegador.';
       if (action.kind === 'delete') {
@@ -281,7 +281,7 @@ export class AdminRealUsers {
     return !['deleting', 'deleted'].includes(user.status);
   }
   protected async restore() {
-    if (this.auth.real || !this.api.reset || this.busy()) return;
+    if (this.auth.usingRealSession() || !this.api.reset || this.busy()) return;
     this.busy.set(true);
     this.actionError.set('');
     try {

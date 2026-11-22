@@ -65,7 +65,7 @@ describe('Users preview never grants real administrative access', () => {
       ),
     );
     expect(TestBed.inject(Router).serializeUrl(result as ReturnType<Router['parseUrl']>)).toBe(
-      '/login',
+      '/login?returnTo=%2Fadmin%2Fusuarios',
     );
   });
 });

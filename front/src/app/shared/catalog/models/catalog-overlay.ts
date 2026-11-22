@@ -12,6 +12,9 @@ export interface BirdDraft {
   habitatIds: readonly string[];
   regionIds: readonly string[];
   photoReferenceId: string;
+  distributionSource?: string;
+  distributionApproved?: boolean;
+  expectedUpdatedAt?: string;
 }
 export interface CatalogChange {
   readonly bird: Bird;
@@ -77,7 +80,16 @@ export function draftFromBird(bird: Bird): BirdDraft {
     habitatIds: [...bird.habitatIds],
     regionIds: [...new Set(bird.locations.map((place) => place.regionId))],
     photoReferenceId:
-      BIRDS.find((base) => base.photo?.src === bird.photo?.src && bird.photo !== null)?.id ?? '',
+      bird.photoReferenceId ??
+      BIRDS.find((base) => base.photo?.src === bird.photo?.src && bird.photo !== null)?.id ??
+      '',
+    ...(bird.updatedAt ? { expectedUpdatedAt: bird.updatedAt } : {}),
+    ...(bird.distributionSource !== undefined
+      ? { distributionSource: bird.distributionSource }
+      : {}),
+    ...(bird.distributionApproved !== undefined
+      ? { distributionApproved: bird.distributionApproved }
+      : {}),
   };
 }
 

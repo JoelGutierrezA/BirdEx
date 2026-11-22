@@ -10,7 +10,9 @@
       <p class="scientific">
         <i>{{ bird().scientificName }}</i>
       </p>
-      <app-discovery-status [birdId]="bird().id" />
+      @if (!real()) {
+        <app-discovery-status [birdId]="bird().id" />
+      }
       <p class="regions" [title]="regionNames().join(', ')">
         <app-icon name="pin" />
         <span

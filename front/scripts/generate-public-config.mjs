@@ -55,15 +55,17 @@ export function parsePublicConfig(env) {
   const mode = env.APP_MODE || 'demo';
   if (env.DEMO_ACCESS_ENABLED !== undefined && !['true', 'false'].includes(env.DEMO_ACCESS_ENABLED))
     throw new Error('DEMO_ACCESS_ENABLED debe ser true o false.');
-  if (env.DEMO_ACCESS_ENABLED === 'true' && env.APP_MODE !== 'demo')
-    throw new Error('El acceso demo requiere APP_MODE=demo explicito.');
-  const demoAccessEnabled = env.APP_MODE === 'demo' && env.DEMO_ACCESS_ENABLED === 'true';
-  if (mode === 'real' && (!supabaseUrl || !supabasePublishableKey))
+  if (env.REAL_AUTH_ENABLED !== undefined && !['true', 'false'].includes(env.REAL_AUTH_ENABLED))
+    throw new Error('REAL_AUTH_ENABLED debe ser true o false.');
+  const realAuthEnabled =
+    env.REAL_AUTH_ENABLED === undefined ? mode === 'real' : env.REAL_AUTH_ENABLED === 'true';
+  const demoAccessEnabled = env.DEMO_ACCESS_ENABLED === 'true';
+  if (realAuthEnabled && (!supabaseUrl || !supabasePublishableKey))
     throw new Error('Modo real requiere las claves publicas de Supabase.');
-  if (mode === 'real' && !apiBaseUrl) throw new Error('Modo real requiere API_BASE_URL explicita.');
+  if (realAuthEnabled && !apiBaseUrl) throw new Error('Auth real requiere API_BASE_URL explicita.');
   if (
     env.CF_PAGES === '1' &&
-    mode === 'real' &&
+    realAuthEnabled &&
     (!authRedirectOrigin ||
       !apiBaseUrl.startsWith('https://') ||
       !authRedirectOrigin.startsWith('https://') ||
@@ -73,6 +75,7 @@ export function parsePublicConfig(env) {
     throw new Error('Cloudflare requiere API_BASE_URL y AUTH_REDIRECT_ORIGIN publicas HTTPS.');
   return {
     mode,
+    realAuthEnabled,
     apiBaseUrl,
     supabaseUrl,
     supabasePublishableKey,

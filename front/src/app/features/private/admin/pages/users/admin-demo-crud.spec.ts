@@ -47,7 +47,7 @@ describe('Published demo users CRUD without real administrative authority', () =
         },
       ],
     });
-    TestBed.inject(DemoSessionService).start();
+    TestBed.inject(DemoSessionService).start('admin');
     h = await RouterTestingHarness.create('/admin/usuarios');
     await settle();
   });
@@ -84,7 +84,7 @@ describe('Published demo users CRUD without real administrative authority', () =
     expect(root().textContent).toContain('cambios simulados');
     expect(button('Nuevo usuario')).toBeTruthy();
     expect(root().querySelectorAll('tbody tr')).toHaveLength(3);
-    expect(TestBed.inject(DemoSessionService).isAdmin()).toBe(false);
+    expect(TestBed.inject(DemoSessionService).isAdmin()).toBe(true);
     expect(TestBed.inject(AuthService).identity()).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
     expect(sdk.auth.getSession).not.toHaveBeenCalled();
@@ -198,23 +198,23 @@ describe('Published demo users CRUD without real administrative authority', () =
     expect(root().querySelectorAll('tbody tr')).toHaveLength(3);
     expect(localStorage.getItem(DEMO_ADMIN_USERS_KEY)).toBeNull();
   });
-  it('keeps actual administrative routes blocked outside the scoped users preview', async () => {
+  it('opens the local dashboard without granting actual administrative authority', async () => {
     await h.navigateByUrl('/admin/dashboard');
     await settle();
-    expect(TestBed.inject(Router).url).not.toBe('/admin/dashboard');
+    expect(TestBed.inject(Router).url).toBe('/admin/dashboard');
     expect(TestBed.inject(AuthService).isAdmin()).toBe(false);
   });
-  it('resumes only the users preview from the credential-free login', async () => {
+  it('resumes the administrative deep link from its demo login option', async () => {
     TestBed.inject(DemoSessionService).end();
     await h.navigateByUrl('/');
     await h.navigateByUrl('/admin/usuarios');
     await settle();
     expect(TestBed.inject(Router).url).toContain('/login?');
     expect(root().querySelector('input[type="email"],input[type="password"]')).toBeNull();
-    await click('Entrar a BirdEx');
+    await click('Ver administración (demo)');
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/admin/usuarios'));
     await settle();
-    expect(TestBed.inject(DemoSessionService).isAdmin()).toBe(false);
+    expect(TestBed.inject(DemoSessionService).isAdmin()).toBe(true);
     expect(TestBed.inject(AuthService).identity()).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });

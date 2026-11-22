@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Icon } from '../../shared/components/icon/icon';
-import { APP_ENVIRONMENT } from '../../shared/config/app-environment';
-import { publishedDemoUsersPreviewAllowed } from '../../shared/session/demo-access';
+import { AuthService } from '../../shared/auth/auth.service';
+
 @Component({
   selector: 'app-admin-navigation',
   imports: [RouterLink, RouterLinkActive, Icon],
@@ -100,42 +100,42 @@ import { publishedDemoUsersPreviewAllowed } from '../../shared/session/demo-acce
   `,
 })
 export class AdminNavigation {
-  private readonly environment = inject(APP_ENVIRONMENT);
+  private readonly auth = inject(AuthService);
   readonly label = input('Navegación administrativa');
   readonly navigate = output<void>();
   readonly exitRequested = output<void>();
-  protected readonly items = (
-    [
-      {
-        path: '/admin/dashboard',
-        label: 'Dashboard',
-        icon: 'collection',
-        image: 'assets/Iconos/Icono%20Dashboard.png',
-      },
-      {
-        path: '/admin/aves',
-        label: 'Catálogo de aves',
-        icon: 'book',
-        image: 'assets/Iconos/Icono%20Catalogo.png',
-      },
-      {
-        path: '/admin/usuarios',
-        label: 'Usuarios',
-        icon: 'binoculars',
-        image: 'assets/Iconos/Icono%20Usuarios.png',
-      },
-      { path: '/admin/avistamientos', label: 'Avistamientos', icon: 'camera', image: '' },
-      {
-        path: '/admin/ubicaciones',
-        label: 'Ubicaciones',
-        icon: 'map',
-        image: 'assets/Iconos/Icono%20Mapa.png',
-      },
-    ] as const
-  ).filter(
-    (item) =>
-      !this.environment.production ||
-      this.environment.mode !== 'demo' ||
-      publishedDemoUsersPreviewAllowed(this.environment, item.path),
-  );
+  protected get items() {
+    return (
+      [
+        {
+          path: '/admin/dashboard',
+          label: 'Dashboard',
+          icon: 'collection',
+          image: 'assets/Iconos/Icono%20Dashboard.png',
+        },
+        {
+          path: '/admin/aves',
+          label: 'Catálogo de aves',
+          icon: 'book',
+          image: 'assets/Iconos/Icono%20Catalogo.png',
+        },
+        {
+          path: '/admin/usuarios',
+          label: 'Usuarios',
+          icon: 'binoculars',
+          image: 'assets/Iconos/Icono%20Usuarios.png',
+        },
+        { path: '/admin/avistamientos', label: 'Avistamientos', icon: 'camera', image: '' },
+        {
+          path: '/admin/ubicaciones',
+          label: 'Ubicaciones',
+          icon: 'map',
+          image: 'assets/Iconos/Icono%20Mapa.png',
+        },
+      ] as const
+    ).filter(
+      (item) =>
+        !this.auth.usingRealSession() || ['/admin/usuarios', '/admin/aves'].includes(item.path),
+    );
+  }
 }

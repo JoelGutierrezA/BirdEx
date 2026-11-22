@@ -80,12 +80,20 @@ export class AdminBirdForm implements OnChanges {
   readonly entry = input<CatalogEntry | null>(null);
   readonly saved = output<string>();
   readonly cancelled = output<void>();
-  private readonly catalog = inject(AdminCatalogService);
+  protected readonly catalog = inject(AdminCatalogService);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  protected readonly habitats = HABITATS;
-  protected readonly regions = CHILE_REGIONS;
-  protected readonly references = this.catalog.photoReferences;
+  protected get habitats() {
+    return this.catalog.real() ? this.catalog.options().habitats : HABITATS;
+  }
+  protected get regions() {
+    return this.catalog.real()
+      ? this.catalog.options().regions.filter((region) => region.countryId === 'CL')
+      : CHILE_REGIONS;
+  }
+  protected get references() {
+    return this.catalog.photoReferences;
+  }
   protected draft: BirdDraft = {
     id: '',
     commonName: '',

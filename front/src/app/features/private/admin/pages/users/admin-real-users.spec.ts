@@ -59,6 +59,7 @@ describe('Real administrative users interface', () => {
           provide: AuthService,
           useValue: {
             real: true,
+            usingRealSession: signal(true),
             identity: signal({ id: '11111111-1111-4111-8111-111111111111' }),
           },
         },

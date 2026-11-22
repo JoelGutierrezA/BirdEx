@@ -1,5 +1,25 @@
 # Registro real de BirdEx preparado
 
+## Borrador de Términos revisado (2026-11-22)
+
+Se reemplazó únicamente la copia local del borrador de Términos con el texto revisado por el propietario y se confirmó a **JG Soluciones Digitales SpA** como operador legal. La versión de revisión se conserva como `1.0.0-review` (`1.0.0` en la página), con estado `draft`, sin aprobación ni publicación. Se sincronizaron las representaciones JSON, Markdown y Angular y la identificación del operador en las copias locales de Privacidad.
+
+Los Términos mantienen pendientes el domicilio, el correo de contacto y la edad mínima/condiciones para menores, además de la revisión jurídica y aprobación definitiva del documento. Confirmar al operador no equivale a aprobar los textos. No se ejecutó staging ni publicación en Supabase: su contenido y estado permanecen sin cambios. La copia local revisada todavía no está sincronizada con el borrador remoto. El registro real sigue bloqueado y no se modificaron sus indicadores de habilitación.
+
+## Actualización: autenticación híbrida (2026-11-22)
+
+El login real y ambos accesos demo pueden coexistir. Consultar [configuración y validación actuales](acceso-demo-cloudflare.md). El resto de este documento describe la preparación histórica y sus materiales.
+
+Verificación actual de solo lectura en Supabase: email habilitado, confirmación obligatoria, firma ES256 y altas públicas deshabilitadas. PostgreSQL conserva ambos documentos `1.0.0-review` en `draft`, cero versiones publicadas y `registrationEnabled=false`. Se mantuvieron RLS y la inmutabilidad de las evidencias; no se modificó ningún dato.
+
+El backend ahora exige `AUTH_REGISTRATION_ENABLED=true`, `AUTH_SMTP_VERIFIED=true` y `AUTH_REDIRECT_ORIGIN` válido antes de permitir nuevas altas de dominio. Los indicadores no sustituyen la configuración: SMTP/remitente/dominio y entrega deben comprobarse en Supabase; el servidor verifica además los ajustes públicos de email, signup y confirmación. Las cuentas ya activas pueden seguir iniciando sesión con las altas públicas cerradas.
+
+En el entorno local faltan esos tres valores. Para invitaciones reales faltan también `SUPABASE_SECRET_KEY`, `ADMIN_INVITES_ENABLED=true` y `ADMIN_INVITE_REDIRECT_URL`; `ADMIN_DATABASE_SIGNING_KEY` sí está presente, pero su correspondencia con la clave privada de PostgreSQL no se comprobó en esta entrega. No se tocaron secretos ni se enviaron correos.
+
+El registro valida campos y versiones legales antes de usar el SDK. Supabase resuelve la duplicidad de correo; las respuestas sin identidad nueva no se muestran como altas exitosas. La unicidad del username se comprueba al completar el bootstrap en PostgreSQL; si existe, la transacción se revierte y la persona puede corregirlo en `/auth/callback`. El backend asigna explícitamente `usuario` en el registro público, sin aceptar roles del formulario o metadatos. Las invitaciones ya existentes conservan su rol autorizado por el backend.
+
+Referencia para las respuestas de signup: [documentación oficial de Supabase](https://supabase.com/docs/reference/javascript/auth-signup).
+
 Fecha: 2026-11-19. **El registro no está habilitado y no se desplegó.** La implementación y los materiales de publicación están preparados; faltan aprobación legal, datos de contacto, SMTP, URLs reales y la prueba con una persona real autorizada.
 
 ## Cambios realizados
@@ -24,17 +44,17 @@ Textos completos para revisar:
 
 Los originales estructurados están en `back/legal/terms.es-CL.review.json` y `privacy.es-CL.review.json`. El renderizador de las páginas públicas acepta ese formato cuando se publiquen. Mientras tanto, mantiene los textos de borrador claramente identificados; los candidatos no se presentan como documentos aprobados.
 
-En `back/legal/operator.review.json` figura **JG Soluciones Digitales SpA como propuesta pendiente de aprobación definitiva**. El domicilio, correo oficial y URLs siguen sin definir. No se incluyó domicilio particular, dirección inventada, RUT inventado ni correo supuesto.
+En `back/legal/operator.review.json` figura **JG Soluciones Digitales SpA como operador legal confirmado**, con `operatorApproved=true` y `publicationApproved=false`. El domicilio y el correo oficial siguen pendientes. No se incluyó domicilio particular, dirección inventada, RUT inventado ni correo supuesto.
 
 Debe completar o aprobar el propietario:
 
 | Campo | Pendiente concreto |
 | --- | --- |
-| `OPERATOR_NAME` | Confirmar la entidad operadora y su identificación/representación aplicable; la propuesta no es una aprobación |
+| Operador legal | Confirmado: JG Soluciones Digitales SpA; no es una decisión pendiente ni implica aprobación del documento |
 | `CONTACT_ADDRESS` | Dirección de contacto que autorice publicar; no usar el domicilio particular por defecto |
 | `CONTACT_EMAIL` | Correo oficial real, operativo y verificado |
 | `AGE_AND_REPRESENTATION_POLICY` | Requisitos de edad/representación y si requieren controles adicionales; no se inventó una restricción |
-| `ACCOUNT_SUSPENSION_AND_CLOSURE_POLICY` | Causas y procedimiento de suspensión/cierre; sin prometer automatismos inexistentes |
+| Suspensión y cierre | Incorporados en la sección 9 de los Términos revisados; sujetos a la aprobación definitiva del documento |
 | `LEGAL_BASES_AND_OPTIONAL_PURPOSES` | Bases y finalidades delimitadas, sin consentimiento general ni finalidades opcionales presumidas |
 | `PROCESSORS_REGIONS_AND_TRANSFERS` | Proveedores/regiones efectivamente usados y garantías aplicables; no asumir contratos o países no confirmados |
 | `SMTP_PROVIDER_AND_DATA_SCOPE` | Proveedor que finalmente elija/configure y datos necesarios para el envío |

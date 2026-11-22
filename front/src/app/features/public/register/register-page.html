@@ -15,7 +15,7 @@
           formControlName="username"
           autocomplete="username"
           required
-          [attr.maxlength]="auth.real ? 40 : 80"
+          maxlength="40"
           [attr.aria-invalid]="errorFor('username') ? 'true' : null"
           [attr.aria-describedby]="errorFor('username') ? 'register-username-error' : null"
         />
@@ -166,7 +166,7 @@
       <button
         type="submit"
         class="button button-primary create-account"
-        [disabled]="pending() || (auth.real && !registrationEnabled())"
+        [disabled]="pending() || !registrationEnabled()"
       >
         Crear cuenta
       </button>
@@ -182,13 +182,8 @@
         aria-live="polite"
         tabindex="-1"
       >
-        @if (auth.real) {
-          Si la solicitud puede procesarse, recibirás instrucciones para confirmar tu correo. Revisa
-          tu bandeja antes de iniciar sesión.
-        } @else {
-          Formulario de demostración validado. No se creó una cuenta ni se guardaron estas
-          confirmaciones.
-        }
+        Si la solicitud puede procesarse, recibirás instrucciones para confirmar tu correo. Revisa
+        tu bandeja antes de iniciar sesión.
       </div>
     }
     <p class="login-note">

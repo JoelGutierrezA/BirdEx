@@ -1,10 +1,10 @@
 {
   "platform": "BirdEx",
-  "proposedOperator": "JG Soluciones Digitales SpA",
-  "operatorApproved": false,
+  "operatorApproved": true,
   "contactAddress": null,
   "contactEmail": null,
   "productionFrontendOrigin": null,
   "productionApiOrigin": null,
-  "publicationApproved": false
+  "publicationApproved": false,
+  "operatorName": "JG Soluciones Digitales SpA"
 }

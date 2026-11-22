@@ -1,0 +1,859 @@
+{
+  "version": 1,
+  "reviewRequired": true,
+  "speciesInitialStatus": "hidden",
+  "distributionApproved": false,
+  "provenance": "Copia del catálogo local existente de BirdEx. Sus asociaciones regionales son demostrativas, pendientes de revisión editorial; no son una distribución científica verificada.",
+  "sourceHashes": {
+    "photos.mock.ts": "04cec302261970d4cb716f436f6647ebf088948e81284c497371dc37f9258be7",
+    "birds.mock.ts": "a007a551677bdc540044e216495b7bc5c83705219f416e39a06265ee1006e973",
+    "habitats.mock.ts": "e93d8dfd622f4931b138167130739d1d3682952ce05ed3b14a43161a8edf9abf",
+    "geography.mock.ts": "10671f4f8483ab2bd76aa76daa79085fd09b986e73ac38cddfe2464576bcbd5d"
+  },
+  "habitats": [
+    {
+      "id": "cordillera",
+      "name": "Cordillera"
+    },
+    {
+      "id": "humedales",
+      "name": "Humedales"
+    },
+    {
+      "id": "bosque-nativo",
+      "name": "Bosque nativo"
+    },
+    {
+      "id": "costa",
+      "name": "Costa e islas"
+    },
+    {
+      "id": "praderas",
+      "name": "Praderas"
+    },
+    {
+      "id": "matorral",
+      "name": "Matorral"
+    },
+    {
+      "id": "urbano",
+      "name": "Parques y jardines"
+    }
+  ],
+  "regions": [
+    {
+      "id": "CL-AP",
+      "countryId": "CL",
+      "name": "Arica y Parinacota",
+      "shortName": "Arica y Parinacota"
+    },
+    {
+      "id": "CL-TA",
+      "countryId": "CL",
+      "name": "Tarapacá",
+      "shortName": "Tarapacá"
+    },
+    {
+      "id": "CL-AN",
+      "countryId": "CL",
+      "name": "Antofagasta",
+      "shortName": "Antofagasta"
+    },
+    {
+      "id": "CL-AT",
+      "countryId": "CL",
+      "name": "Atacama",
+      "shortName": "Atacama"
+    },
+    {
+      "id": "CL-CO",
+      "countryId": "CL",
+      "name": "Coquimbo",
+      "shortName": "Coquimbo"
+    },
+    {
+      "id": "CL-VS",
+      "countryId": "CL",
+      "name": "Valparaíso",
+      "shortName": "Valparaíso"
+    },
+    {
+      "id": "CL-RM",
+      "countryId": "CL",
+      "name": "Metropolitana de Santiago",
+      "shortName": "Metropolitana"
+    },
+    {
+      "id": "CL-LI",
+      "countryId": "CL",
+      "name": "Libertador General Bernardo O’Higgins",
+      "shortName": "O’Higgins"
+    },
+    {
+      "id": "CL-ML",
+      "countryId": "CL",
+      "name": "Maule",
+      "shortName": "Maule"
+    },
+    {
+      "id": "CL-NB",
+      "countryId": "CL",
+      "name": "Ñuble",
+      "shortName": "Ñuble"
+    },
+    {
+      "id": "CL-BI",
+      "countryId": "CL",
+      "name": "Biobío",
+      "shortName": "Biobío"
+    },
+    {
+      "id": "CL-AR",
+      "countryId": "CL",
+      "name": "La Araucanía",
+      "shortName": "La Araucanía"
+    },
+    {
+      "id": "CL-LR",
+      "countryId": "CL",
+      "name": "Los Ríos",
+      "shortName": "Los Ríos"
+    },
+    {
+      "id": "CL-LL",
+      "countryId": "CL",
+      "name": "Los Lagos",
+      "shortName": "Los Lagos"
+    },
+    {
+      "id": "CL-AI",
+      "countryId": "CL",
+      "name": "Aysén del General Carlos Ibáñez del Campo",
+      "shortName": "Aysén"
+    },
+    {
+      "id": "CL-MA",
+      "countryId": "CL",
+      "name": "Magallanes y de la Antártica Chilena",
+      "shortName": "Magallanes"
+    }
+  ],
+  "birds": [
+    {
+      "id": "condor-andino",
+      "commonName": "Cóndor andino",
+      "scientificName": "Vultur gryphus",
+      "description": "Gran planeador de los Andes, de plumaje oscuro y collar blanco. Aprovecha las corrientes de aire para recorrer ambientes abiertos en busca de carroña.",
+      "family": "Cathartidae",
+      "habitatIds": [
+        "cordillera",
+        "praderas"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-AP"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-TA"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AN"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AT"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-CO"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-VS"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-RM"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-ML"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-MA"
+        }
+      ],
+      "photo": {
+        "title": "Andean condor (Vultur gryphus) at Colca Canyon.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Andean_condor_(Vultur_gryphus)_at_Colca_Canyon.jpg",
+        "author": "Thomas Fuhrmann",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "width": 1280,
+        "height": 853,
+        "src": "/images/birds/condor-andino.jpg"
+      }
+    },
+    {
+      "id": "queltehue",
+      "commonName": "Queltehue",
+      "scientificName": "Vanellus chilensis",
+      "description": "Ave de espacios abiertos, reconocible por su copete y sus llamados de alarma. Camina por el suelo buscando pequeños invertebrados.",
+      "family": "Charadriidae",
+      "habitatIds": [
+        "praderas",
+        "humedales",
+        "urbano"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-CO"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-VS"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-RM"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-ML"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-NB"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-BI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LL"
+        }
+      ],
+      "photo": {
+        "title": "Vanellus-chilensis-001.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vanellus-chilensis-001.jpg",
+        "author": "Mdf",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "width": 1280,
+        "height": 800,
+        "src": "/images/birds/queltehue.jpg"
+      }
+    },
+    {
+      "id": "chincol",
+      "commonName": "Chincol",
+      "scientificName": "Zonotrichia capensis",
+      "description": "Pequeña ave de cabeza rayada y collar castaño. Su canto acompaña jardines y matorrales, donde busca semillas e insectos.",
+      "family": "Passerellidae",
+      "habitatIds": [
+        "matorral",
+        "urbano",
+        "praderas"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-AP"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-TA"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AN"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AT"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-CO"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-VS"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-RM"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-ML"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-NB"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-BI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LL"
+        }
+      ],
+      "photo": {
+        "title": "Zonotrichia capensis -Buenos Aires, Argentina-8.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Zonotrichia_capensis_-Buenos_Aires,_Argentina-8.jpg",
+        "author": "dfaulder",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "width": 1280,
+        "height": 854,
+        "src": "/images/birds/chincol.jpg"
+      }
+    },
+    {
+      "id": "siete-colores",
+      "commonName": "Siete colores",
+      "scientificName": "Tachuris rubrigastra",
+      "description": "Pequeño habitante de los totorales, de plumaje amarillo, verde, azul y rojo. Se desplaza entre los tallos de la vegetación acuática buscando insectos.",
+      "family": "Tyrannidae",
+      "habitatIds": [
+        "humedales"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-CO"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-VS"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-RM"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-ML"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-BI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LL"
+        }
+      ],
+      "photo": {
+        "title": "Sietecolores (Tachuris rubrigastra) Laguna Norte, Humedal Ojos de Mar.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sietecolores_(Tachuris_rubrigastra)_Laguna_Norte,_Humedal_Ojos_de_Mar.jpg",
+        "author": "Netoguz8",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "width": 1280,
+        "height": 960,
+        "src": "/images/birds/siete-colores.jpg"
+      }
+    },
+    {
+      "id": "chucao",
+      "commonName": "Chucao",
+      "scientificName": "Scelorchilus rubecula",
+      "description": "Ave del sotobosque de pecho rojizo y canto potente. Suele moverse cerca del suelo, entre la hojarasca y la vegetación densa.",
+      "family": "Rhinocryptidae",
+      "habitatIds": [
+        "bosque-nativo"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-ML"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-NB"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-BI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LL"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AI"
+        }
+      ],
+      "photo": {
+        "title": "Scelorchilus rubecula.JPG",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scelorchilus_rubecula.JPG",
+        "author": "Haplochromis",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "width": 1280,
+        "height": 854,
+        "src": "/images/birds/chucao.jpg"
+      }
+    },
+    {
+      "id": "carpintero-negro",
+      "commonName": "Carpintero negro",
+      "scientificName": "Campephilus magellanicus",
+      "description": "Gran carpintero de los bosques australes. Sus golpes sobre los troncos delatan la búsqueda de larvas; el macho tiene la cabeza roja.",
+      "family": "Picidae",
+      "habitatIds": [
+        "bosque-nativo"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-ML"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-NB"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-BI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LL"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-MA"
+        }
+      ],
+      "photo": {
+        "title": "Magellanic Woodpecker Male (Campephilus magellanicus).jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Magellanic_Woodpecker_Male_(Campephilus_magellanicus).jpg",
+        "author": "Butterfly austral - Serge Ouachée",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "width": 1280,
+        "height": 850,
+        "src": "/images/birds/carpintero-negro.jpg"
+      }
+    },
+    {
+      "id": "flamenco-chileno",
+      "commonName": "Flamenco chileno",
+      "scientificName": "Phoenicopterus chilensis",
+      "description": "Ave de largas patas y plumaje rosado que se reúne en lagunas y salares. Filtra pequeños organismos del agua con su pico curvado.",
+      "family": "Phoenicopteridae",
+      "habitatIds": [
+        "humedales",
+        "cordillera"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-AP"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-TA"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AN"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AT"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-MA"
+        }
+      ],
+      "photo": {
+        "title": "Phoenicopterus chilensis at Salar de Atacama 6.JPG",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Phoenicopterus_chilensis_at_Salar_de_Atacama_6.JPG",
+        "author": "Haplochromis",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "width": 1280,
+        "height": 853,
+        "src": "/images/birds/flamenco-chileno.jpg"
+      }
+    },
+    {
+      "id": "pinguino-de-humboldt",
+      "commonName": "Pingüino de Humboldt",
+      "scientificName": "Spheniscus humboldti",
+      "description": "Pingüino de la corriente de Humboldt, con una banda negra sobre el pecho. Se alimenta en el mar y descansa en costas e islas rocosas.",
+      "family": "Spheniscidae",
+      "habitatIds": [
+        "costa"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-AP"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-TA"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AN"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AT"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-CO"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-VS"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LL"
+        }
+      ],
+      "photo": {
+        "title": "Pinguino de Humboldt Reserva Nacional Pinguino de Humboldt 07.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pinguino_de_Humboldt_Reserva_Nacional_Pinguino_de_Humboldt_07.jpg",
+        "author": "Natalia Reyes Escobar",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "width": 1280,
+        "height": 960,
+        "src": "/images/birds/pinguino-de-humboldt.jpg"
+      }
+    },
+    {
+      "id": "martin-pescador",
+      "commonName": "Martín pescador",
+      "scientificName": "Megaceryle torquata",
+      "description": "Ave de pico robusto y dorso azul grisáceo. Vigila el agua desde una percha y se zambulle para capturar peces.",
+      "family": "Alcedinidae",
+      "habitatIds": [
+        "humedales",
+        "bosque-nativo"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-BI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LL"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-MA"
+        }
+      ],
+      "photo": {
+        "title": "Ringed kingfisher hornopiren chile feb 2010 2.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ringed_kingfisher_hornopiren_chile_feb_2010_2.jpg",
+        "author": "Jason Quinn",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "width": 1268,
+        "height": 951,
+        "src": "/images/birds/martin-pescador.jpg"
+      }
+    },
+    {
+      "id": "tordo",
+      "commonName": "Tordo",
+      "scientificName": "Curaeus curaeus",
+      "description": "Ave de plumaje negro brillante y vocalizaciones variadas. Forma grupos que recorren praderas y bordes de bosque en busca de alimento.",
+      "family": "Icteridae",
+      "habitatIds": [
+        "praderas",
+        "bosque-nativo",
+        "urbano"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-AT"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-CO"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-VS"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-RM"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-ML"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-NB"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-BI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LL"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-MA"
+        }
+      ],
+      "photo": {
+        "title": "Curaeus curaeus.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Curaeus_curaeus.jpg",
+        "author": "Adam R. Paul",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "width": 800,
+        "height": 533,
+        "src": "/images/birds/tordo.jpg"
+      }
+    },
+    {
+      "id": "picaflor-chico",
+      "commonName": "Picaflor chico",
+      "scientificName": "Sephanoides sephaniodes",
+      "description": "Pequeño picaflor de tonos verdes, capaz de mantenerse suspendido frente a las flores. Se alimenta de néctar y pequeños artrópodos.",
+      "family": "Trochilidae",
+      "habitatIds": [
+        "bosque-nativo",
+        "urbano",
+        "matorral"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-AT"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-CO"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-VS"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-RM"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-ML"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-NB"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-BI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LL"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-MA"
+        }
+      ],
+      "photo": {
+        "title": "Sephanoides sephaniodes 275449042.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sephanoides_sephaniodes_275449042.jpg",
+        "author": "Juan Rodolfo Lillo Lobos",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "width": 1280,
+        "height": 960,
+        "src": "/images/birds/picaflor-chico.jpg"
+      }
+    },
+    {
+      "id": "bandurria",
+      "commonName": "Bandurria",
+      "scientificName": "Theristicus melanopis",
+      "description": "Ave de cuello ocre y largo pico curvado. Recorre praderas y terrenos húmedos, donde explora el suelo en busca de invertebrados.",
+      "family": "Threskiornithidae",
+      "habitatIds": [
+        "praderas",
+        "humedales"
+      ],
+      "locations": [
+        {
+          "countryId": "CL",
+          "regionId": "CL-LI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-ML"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-NB"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-BI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LR"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-LL"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-AI"
+        },
+        {
+          "countryId": "CL",
+          "regionId": "CL-MA"
+        }
+      ],
+      "photo": {
+        "title": "Bandurria austral (Theristicus melanopis melanopis) en Achao. Isla Quinchao. Archipiélago de Chiloé. Chile.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bandurria_austral_(Theristicus_melanopis_melanopis)_en_Achao._Isla_Quinchao._Archipi%C3%A9lago_de_Chilo%C3%A9._Chile.jpg",
+        "author": "CARLOS TEIXIDOR CADENAS",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "width": 1280,
+        "height": 960,
+        "src": "/images/birds/bandurria.jpg"
+      }
+    }
+  ]
+}

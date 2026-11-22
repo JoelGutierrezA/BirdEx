@@ -177,7 +177,7 @@ describe('Password recovery public navigation', () => {
       TestBed.inject(Router).parseUrl(TestBed.inject(Router).url).queryParams['returnTo'],
     ).toBe('/aves/chucao');
     expect(TestBed.inject(Router).url).toContain('/login?');
-    expect(h.routeNativeElement!.querySelector('button.demo-entry')).toBeTruthy();
+    expect(h.routeNativeElement!.querySelector('button.real-entry')).toBeTruthy();
     expect(h.routeNativeElement!.querySelector('button.admin-entry')).toBeNull();
   });
   it('opens directly in the shared layout with keyboard-accessible skip and return links', async () => {

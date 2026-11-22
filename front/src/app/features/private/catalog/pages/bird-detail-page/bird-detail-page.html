@@ -49,11 +49,13 @@
           </div>
         </dl>
         <p class="description">{{ bird.description }}</p>
-        <div class="personal-discovery">
-          <app-discovery-toggle [bird]="bird" />
-          <p>Tu estado personal se comparte entre tus colecciones. No crea un avistamiento.</p>
-          <app-collection-storage-notice />
-        </div>
+        @if (!catalog.real()) {
+          <div class="personal-discovery">
+            <app-discovery-toggle [bird]="bird" />
+            <p>Tu estado personal se comparte entre tus colecciones. No crea un avistamiento.</p>
+            <app-collection-storage-notice />
+          </div>
+        }
         <h2 class="small-heading">Sus hábitats</h2>
         <div class="tags">
           @for (habitat of habitats(); track habitat.id) {
@@ -67,16 +69,26 @@
       <section class="distribution" aria-labelledby="distribution-title">
         <p class="eyebrow"><app-icon name="pin" /> Territorio y hábitat</p>
         <h2 id="distribution-title">Distribución geográfica</h2>
-        <p>Regiones de {{ countries() }} asociadas a esta especie.</p>
+        <p>
+          {{
+            catalog.real() && !regions().length
+              ? 'Sin asociaciones regionales aprobadas.'
+              : 'Regiones de ' + countries() + ' asociadas a esta especie.'
+          }}
+        </p>
         <div class="region-tags">
           @for (region of regions(); track region.id) {
             <span>{{ region.shortName }}</span>
           }
         </div>
       </section>
-      <app-sighting-summary [birdId]="bird.id" [allowNew]="catalog.isVisible(bird.id)" />
+      @if (!catalog.real()) {
+        <app-sighting-summary [birdId]="bird.id" [allowNew]="catalog.isVisible(bird.id)" />
+      }
     </div>
-    <app-species-sightings [speciesId]="bird.id" />
+    @if (!catalog.real()) {
+      <app-species-sightings [speciesId]="bird.id" />
+    }
   } @else {
     <div class="empty-state" data-testid="species-not-found">
       <app-icon name="feather" />

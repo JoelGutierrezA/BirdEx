@@ -17,7 +17,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { catchError, filter, map, of } from 'rxjs';
 import { RegistrationDraftService } from './registration-draft.service';
 import { CatalogService } from '../../../shared/catalog/services/catalog.service';
 import { Icon } from '../../../shared/components/icon/icon';
@@ -57,7 +57,12 @@ export class RegisterPage {
       map((params) => demoReturnDestination(params.get('returnTo'), this.router)),
     ),
   );
-  private readonly birds = toSignal(inject(CatalogService).search(), { initialValue: [] });
+  private readonly birds = toSignal(
+    inject(CatalogService)
+      .search()
+      .pipe(catchError(() => of([]))),
+    { initialValue: [] },
+  );
   protected readonly featured = computed(
     () => this.birds().find((bird) => bird.id === 'chucao') ?? this.birds()[0],
   );
@@ -65,11 +70,7 @@ export class RegisterPage {
     {
       username: [
         '',
-        [
-          Validators.required,
-          Validators.pattern(this.auth.real ? /^[A-Za-z0-9_]{3,40}$/ : /\S/),
-          Validators.maxLength(this.auth.real ? 40 : 80),
-        ],
+        [Validators.required, Validators.pattern(/^[A-Za-z0-9_]{3,40}$/), Validators.maxLength(40)],
       ],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
       password: ['', [Validators.required, Validators.minLength(8)]],
@@ -94,7 +95,17 @@ export class RegisterPage {
           if (!policy.registrationEnabled)
             this.authError.set(policy.reason ?? 'Registro pendiente de documentos definitivos.');
         })
-        .catch(() => this.authError.set('No se pudo verificar la disponibilidad del registro.'));
+        .catch((error) =>
+          this.authError.set(
+            error instanceof Error
+              ? error.message
+              : 'No se pudo verificar la disponibilidad del registro.',
+          ),
+        );
+    else
+      this.authError.set(
+        'Registro real deshabilitado. Configura REAL_AUTH_ENABLED=true, API_BASE_URL, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY y AUTH_REDIRECT_ORIGIN en el frontend; completa SMTP y documentos legales en el backend.',
+      );
     const draft = this.draft.consume();
     if (draft) this.form.patchValue(draft, { emitEvent: false });
     this.router.events
@@ -125,19 +136,14 @@ export class RegisterPage {
         email: 'Escribe tu correo electrónico.',
         password: 'Escribe una contraseña.',
         confirmation: 'Confirma la contraseña.',
-        terms: this.auth.real
-          ? 'Debes leer y aceptar los Términos y Condiciones.'
-          : 'Debes leer y aceptar los Términos y Condiciones para continuar con la demostración.',
+        terms: 'Debes leer y aceptar los Términos y Condiciones.',
         privacy: 'Debes confirmar que leíste y tomaste conocimiento de la Política de Privacidad.',
       }[field];
     }
-    if (control.hasError('pattern'))
-      return this.auth.real
-        ? 'Usa de 3 a 40 letras, números o guion bajo.'
-        : 'El nombre de usuario no puede contener solo espacios.';
+    if (control.hasError('pattern')) return 'Usa de 3 a 40 letras, números o guion bajo.';
     if (control.hasError('maxlength'))
       return field === 'username'
-        ? `El nombre de usuario admite hasta ${this.auth.real ? 40 : 80} caracteres.`
+        ? 'El nombre de usuario admite hasta 40 caracteres.'
         : 'El correo electrónico admite hasta 254 caracteres.';
     if (control.hasError('email')) return 'Escribe un correo electrónico válido.';
     if (control.hasError('minlength')) return 'La contraseña debe tener al menos 8 caracteres.';
@@ -175,20 +181,9 @@ export class RegisterPage {
       }
       return;
     }
-    // Explicit development demo only.
     this.clearPasswords();
-    this.submitted.set(false);
-    this.showPassword.set(false);
-    this.showConfirmation.set(false);
-    this.notice.set(true);
-    afterNextRender(
-      () => {
-        this.element.nativeElement.querySelector<HTMLElement>('#registration-notice')?.focus();
-        // El cambio de foco puede marcar como tocado el campo que acaba de vaciarse.
-        this.form.controls.password.markAsUntouched();
-        this.form.controls.confirmation.markAsUntouched();
-      },
-      { injector: this.injector },
+    this.authError.set(
+      'El registro real no está habilitado en este entorno. No se creó ninguna cuenta.',
     );
   }
 

@@ -39,11 +39,16 @@ describe('Legal documents and registration round trips', () => {
     await settle(h);
   }
   it.each([
-    ['/terminos-y-condiciones', 11, 'Términos y Condiciones de Uso de BirdEx'],
-    ['/politica-de-privacidad', 15, 'Política de Privacidad y Tratamiento de Datos Personales'],
+    ['/terminos-y-condiciones', 11, 'Términos y Condiciones de Uso de BirdEx', '1.0.0'],
+    [
+      '/politica-de-privacidad',
+      15,
+      'Política de Privacidad y Tratamiento de Datos Personales',
+      '0.1',
+    ],
   ] as const)(
     'opens %s publicly with numbered sections and one existing footer',
-    async (path, count, title) => {
+    async (path, count, title, version) => {
       const h = await RouterTestingHarness.create(path);
       await settle(h);
       const element = h.routeNativeElement!;
@@ -51,8 +56,9 @@ describe('Legal documents and registration round trips', () => {
       expect(element.querySelectorAll('main section')).toHaveLength(count);
       expect(element.querySelectorAll('main h2')).toHaveLength(count);
       expect(element.querySelector('h2')?.textContent).toMatch(/^1\./);
-      expect(element.textContent).toContain('Versión 0.1');
+      expect(element.textContent).toContain(`Versión ${version}`);
       expect(element.textContent).toContain('Borrador pendiente de revisión legal');
+      expect(element.textContent).toContain('JG Soluciones Digitales SpA');
       expect(element.querySelectorAll('app-brand-footer')).toHaveLength(1);
       expect(
         element.querySelector('app-internal-layout,app-sidebar,app-bottom-navigation'),
@@ -70,6 +76,13 @@ describe('Legal documents and registration round trips', () => {
       const login = element.querySelector<HTMLAnchorElement>('.legal-home-link');
       if (path === '/terminos-y-condiciones') {
         expect(login).toBeNull();
+        expect(element.textContent).toContain('No aprobado ni publicado');
+        expect(element.textContent).toContain('[DOMICILIO DEL OPERADOR POR CONFIRMAR]');
+        expect(element.textContent).toContain('[CORREO DE CONTACTO POR DEFINIR]');
+        expect(element.textContent).toContain(
+          '[PENDIENTE: DEFINIR EDAD MÍNIMA Y CONDICIONES DE REGISTRO PARA MENORES]',
+        );
+        expect(element.textContent).not.toContain('[RAZÓN SOCIAL POR CONFIRMAR]');
       } else {
         expect(login!.querySelector('img')?.getAttribute('src')).toBe('assets/Icono%20BirdEx.png');
         login!.click();

@@ -1,6 +1,7 @@
 import type { DataSource, QueryRunner } from 'typeorm';
 import { IdentityService } from './identity.service.js';
 import type { AuthIdentity } from './jwt-verifier.js';
+import { registrationBlockers } from './registration-readiness.js';
 const identity: AuthIdentity = {
   id: '11111111-1111-4111-8111-111111111111',
   sessionId: '22222222-2222-4222-8222-222222222222',
@@ -14,6 +15,10 @@ const identity: AuthIdentity = {
     role: 'administrador',
   },
 };
+
+vi.mock('./registration-readiness.js', () => ({
+  registrationBlockers: vi.fn(async () => []),
+}));
 
 describe('Verified identity bootstrap and owner isolation', () => {
   let service: IdentityService;
@@ -29,6 +34,7 @@ describe('Verified identity bootstrap and owner isolation', () => {
   let revoked: boolean;
   let published: boolean;
   beforeEach(() => {
+    vi.mocked(registrationBlockers).mockResolvedValue([]);
     user = undefined;
     linked = true;
     revoked = false;
@@ -90,6 +96,7 @@ describe('Verified identity bootstrap and owner isolation', () => {
     } as unknown as QueryRunner;
     service = new IdentityService({
       isInitialized: true,
+      query,
       createQueryRunner: () => runner,
     } as unknown as DataSource);
   });
@@ -123,6 +130,49 @@ describe('Verified identity bootstrap and owner isolation', () => {
       ),
     ).toHaveLength(2);
     expect(hooks.commitTransaction).toHaveBeenCalledTimes(2);
+    expect(
+      query.mock.calls.find(([sql]) =>
+        sql.startsWith('INSERT INTO app.users'),
+      )?.[0],
+    ).toContain("'usuario'");
+  });
+  it('does not create a new domain user while SMTP or provider configuration is blocked', async () => {
+    vi.mocked(registrationBlockers).mockResolvedValue(['SMTP pendiente']);
+    expect(await service.policy()).toMatchObject({
+      registrationEnabled: false,
+      reason: 'SMTP pendiente',
+    });
+    await expect(service.bootstrap(identity, {})).rejects.toMatchObject({
+      status: 503,
+    });
+    expect(
+      query.mock.calls.some(([sql]) => sql.startsWith('INSERT INTO app.users')),
+    ).toBe(false);
+    expect(hooks.rollbackTransaction).toHaveBeenCalled();
+  });
+  it('keeps existing verified users available while public registration is closed', async () => {
+    await service.bootstrap(identity, {});
+    vi.mocked(registrationBlockers).mockResolvedValue(['Registro cerrado']);
+    expect(await service.bootstrap(identity, {})).toMatchObject({
+      role: 'usuario',
+      status: 'active',
+    });
+  });
+  it('reports duplicate usernames and rolls back profile and legal record creation', async () => {
+    const original = query.getMockImplementation()!;
+    query.mockImplementation(async (sql: string, params?: unknown[]) => {
+      if (sql.startsWith('INSERT INTO app.users')) throw { code: '23505' };
+      return original(sql, params);
+    });
+    await expect(service.bootstrap(identity, {})).rejects.toMatchObject({
+      status: 409,
+    });
+    expect(
+      query.mock.calls.some(([sql]) =>
+        sql.startsWith('INSERT INTO app.profiles'),
+      ),
+    ).toBe(false);
+    expect(hooks.rollbackTransaction).toHaveBeenCalled();
   });
   it.each(['missing-fk', 'draft-documents', 'revoked-session', 'suspended'])(
     'fails closed on %s',

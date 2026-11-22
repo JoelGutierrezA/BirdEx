@@ -1,0 +1,310 @@
+{
+  "migration": "EditorialCatalog1795392000000",
+  "startedAt": "2026-11-22T23:04:54.558Z",
+  "target": "Supabase BirdEx",
+  "mode": "single-approved-typeorm-migration",
+  "databaseWritesCommitted": true,
+  "seedExecuted": false,
+  "sourceSha256": "20f35dee14d70b53e3941dcb9361e4fcffcf4908e56159f723cd655063cd5166",
+  "ddlSha256": "6a6facca22978a10cb14576e10afe5b47c787cea07a80caaa912af6816e26872",
+  "targetFingerprint": "5e8de552f082fc422172c08ac0a1e4e8e973feb9cd90caac4d29d73a5afc08b0",
+  "tlsCertificateVerification": true,
+  "serverVersion": "17.12",
+  "projectRef": "qpyqvadoguqgnmokpsre",
+  "historyBefore": [
+    {
+      "id": 1,
+      "timestamp": "1794960000000",
+      "name": "CreateBirdexSchemas1794960000000"
+    },
+    {
+      "id": 2,
+      "timestamp": "1795046400000",
+      "name": "CreateInitialDomain1795046400000"
+    },
+    {
+      "id": 3,
+      "timestamp": "1795046400002",
+      "name": "AuthFoundation1795046400002"
+    },
+    {
+      "id": 4,
+      "timestamp": "1795046400001",
+      "name": "LinkSupabaseUsers1795046400001"
+    },
+    {
+      "id": 5,
+      "timestamp": "1795219200000",
+      "name": "AdminUsers1795219200000"
+    }
+  ],
+  "prerequisitesVerified": true,
+  "dataBefore": {
+    "app.admin_areas": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.auth_session_revocations": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.conservation_assessments": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.countries": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.habitats": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.legal_documents": {
+      "rows": 2,
+      "sha256": "e2f3c0ba2abe5ee29ea077b921ee496ca0a0ecfec0273047be429bf012c792b1"
+    },
+    "app.places": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.profiles": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.roles": {
+      "rows": 2,
+      "sha256": "52e4c7efb020479d4b0e67a733a984a8da0fd50f5ba100a759828b473e21576a"
+    },
+    "app.species": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.species_distribution": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.species_habitats": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.species_privacy_policies": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.species_taxon_refs": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.user_document_events": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.user_preferences": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.users": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "audit.birdex_migrations": {
+      "rows": 5,
+      "sha256": "44ed962c278a9def3a994660996c74073dabf66dbc4234d458b3d3326215993b"
+    },
+    "audit.user_actions": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "schemaBefore": {
+    "objects": 410,
+    "sha256": "abe621f48e84895cf0cbaf35cdb6bef8b6b31e5ab07e4b668c55f493dbbd8497"
+  },
+  "onlyPendingMigration": "EditorialCatalog1795392000000",
+  "typeormExecution": true,
+  "ddlExecutions": 1,
+  "ledgerInserts": 1,
+  "verifiedObjects": {
+    "photos": true,
+    "actions": true,
+    "index": true,
+    "routine": true,
+    "species_columns": 2,
+    "distribution_columns": 1
+  },
+  "addedColumns": [
+    {
+      "name": "app.species.photo_reference_id",
+      "type": "character varying(100)",
+      "notNull": false,
+      "default": null
+    },
+    {
+      "name": "app.species.legacy_original",
+      "type": "boolean",
+      "notNull": true,
+      "default": "false"
+    },
+    {
+      "name": "app.species_distribution.editorial_approved",
+      "type": "boolean",
+      "notNull": true,
+      "default": "false"
+    }
+  ],
+  "security": {
+    "security_definer": true,
+    "migrator_owner": true,
+    "fixed_search_path": true,
+    "function_body_sha256": "0f9a2938abe7e9933f12d9c99c73bcf88fda51d6504b2cf03ab42ffe8c706498",
+    "runtime_execute": true,
+    "anon_denied": true,
+    "authenticated_denied": true,
+    "public_denied": true,
+    "runtime_photos_read": true,
+    "runtime_photos_write_denied": true,
+    "anon_photos_denied": true,
+    "authenticated_photos_denied": true,
+    "runtime_audit_denied": true,
+    "anon_audit_denied": true,
+    "authenticated_audit_denied": true,
+    "signing_key_isolated": true,
+    "runtime_editorial_dml_denied": true,
+    "existingTablePrivilegesUnchanged": true
+  },
+  "existingDataPreserved": true,
+  "existingSchemaMetadataPreserved": true,
+  "existingPrivilegesPreserved": true,
+  "dataAfter": {
+    "app.admin_areas": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.auth_session_revocations": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.conservation_assessments": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.countries": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.habitats": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.legal_documents": {
+      "rows": 2,
+      "sha256": "e2f3c0ba2abe5ee29ea077b921ee496ca0a0ecfec0273047be429bf012c792b1"
+    },
+    "app.places": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.profiles": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.roles": {
+      "rows": 2,
+      "sha256": "52e4c7efb020479d4b0e67a733a984a8da0fd50f5ba100a759828b473e21576a"
+    },
+    "app.species": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.species_distribution": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.species_habitats": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.species_privacy_policies": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.species_taxon_refs": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.user_document_events": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.user_preferences": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.users": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "audit.user_actions": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "newTables": {
+    "photos": 0,
+    "actions": 0
+  },
+  "schemaAfter": {
+    "objects": 438,
+    "sha256": "972de5fc9173ae2ba736ba515799045e1709a0c8fe5b69b40db1adc6f09c8898"
+  },
+  "invalidSignatureRejected": true,
+  "demoOperationRejected": true,
+  "commitAttempted": true,
+  "committedAt": "2026-11-22T23:05:06.275Z",
+  "historyAfter": [
+    {
+      "id": 1,
+      "timestamp": "1794960000000",
+      "name": "CreateBirdexSchemas1794960000000"
+    },
+    {
+      "id": 2,
+      "timestamp": "1795046400000",
+      "name": "CreateInitialDomain1795046400000"
+    },
+    {
+      "id": 3,
+      "timestamp": "1795046400002",
+      "name": "AuthFoundation1795046400002"
+    },
+    {
+      "id": 4,
+      "timestamp": "1795046400001",
+      "name": "LinkSupabaseUsers1795046400001"
+    },
+    {
+      "id": 5,
+      "timestamp": "1795219200000",
+      "name": "AdminUsers1795219200000"
+    },
+    {
+      "id": 6,
+      "timestamp": "1795392000000",
+      "name": "EditorialCatalog1795392000000"
+    }
+  ],
+  "runtimeRoleVerified": true,
+  "postCommitVerified": true,
+  "completedAt": "2026-11-22T23:05:13.126Z",
+  "success": true,
+  "localBuild": "passed",
+  "localTests": {
+    "files": [
+      "back/src/catalog/catalog.database.spec.ts",
+      "back/src/database/migration-config.spec.ts"
+    ],
+    "passed": 28
+  },
+  "scope": "Only the approved migration DDL and one TypeORM history insert were committed. Eighteen existing data tables were compared by counts and SHA-256 using their original columns; the five existing history records and all 410 previous schema metadata entries were preserved. No successful editorial business writes or catalog seed were executed."
+}

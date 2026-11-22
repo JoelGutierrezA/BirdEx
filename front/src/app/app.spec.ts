@@ -19,6 +19,7 @@ describe('BirdEx public and internal layouts', () => {
           provide: DemoSessionService,
           useValue: {
             isActive: active.asReadonly(),
+            isAdmin: signal(false),
             storageAvailable: signal(true),
             start: () => active.set(true),
             end: () => active.set(false),
@@ -45,9 +46,7 @@ describe('BirdEx public and internal layouts', () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/login');
     await fixture.whenStable();
-    fixture.nativeElement
-      .querySelector('form')
-      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.nativeElement.querySelector('.demo-entry').click();
     await vi.waitFor(() => expect(router.url).toBe('/home'));
     await fixture.whenStable();
     expect(

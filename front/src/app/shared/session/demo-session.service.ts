@@ -1,14 +1,16 @@
 import { AuthService } from '../auth/auth.service';
 import { DOCUMENT } from '@angular/common';
-import { Injectable, InjectionToken, Signal, inject, signal } from '@angular/core';
+import { Injectable, InjectionToken, Signal, computed, inject, signal } from '@angular/core';
 import { APP_ENVIRONMENT } from '../config/app-environment';
 import { demoAccessAllowed } from './demo-access';
 
 export const DEMO_SESSION_KEY = 'birdex.demo-session.v1';
 export const DEMO_OBSERVER_NAME = 'Explorador BirdEx';
+export type SessionType = 'real' | 'demo-observer' | 'demo-admin';
 
 /** Contrato de navegación. La implementación demo no autentica ni protege datos. */
 export interface SessionAccess {
+  readonly type?: Signal<SessionType | null>;
   readonly isActive: Signal<boolean>;
   readonly isAdmin?: Signal<boolean>;
   end(): void | Promise<void>;
@@ -16,17 +18,30 @@ export interface SessionAccess {
 
 export const SESSION_ACCESS = new InjectionToken<SessionAccess>('SessionAccess', {
   providedIn: 'root',
-  factory: () =>
-    inject(APP_ENVIRONMENT).mode === 'real' ? inject(AuthService) : inject(DemoSessionService),
+  factory: () => {
+    const demo = inject(DemoSessionService),
+      auth = inject(AuthService);
+    return {
+      type: computed(() =>
+        demo.isActive()
+          ? demo.isAdmin()
+            ? 'demo-admin'
+            : 'demo-observer'
+          : auth.isActive()
+            ? 'real'
+            : null,
+      ),
+      isActive: computed(() => demo.isActive() || auth.isActive()),
+      isAdmin: computed(() => (demo.isActive() ? demo.isAdmin() : auth.isAdmin())),
+      end: () => (demo.isActive() ? demo.end() : auth.end()),
+    };
+  },
 });
 
 @Injectable({ providedIn: 'root' })
 export class DemoSessionService implements SessionAccess {
   private readonly environment = inject(APP_ENVIRONMENT);
-  readonly adminDemoEnabled =
-    !this.environment.production &&
-    this.environment.mode === 'demo' &&
-    this.environment.adminDemoEnabled;
+  readonly adminDemoEnabled = demoAccessAllowed(this.environment);
   private readonly document = inject(DOCUMENT);
   private readonly active = signal(false);
   private readonly admin = signal(false);
@@ -52,7 +67,7 @@ export class DemoSessionService implements SessionAccess {
     if (!demoAccessAllowed(this.environment))
       throw new Error('El acceso de demostración no está habilitado en este entorno.');
     if (mode === 'admin' && !this.adminDemoEnabled) {
-      throw new Error('El administrador de demostración no está disponible en producción.');
+      throw new Error('El administrador de demostración no está habilitado.');
     }
     this.active.set(true);
     this.admin.set(mode === 'admin');

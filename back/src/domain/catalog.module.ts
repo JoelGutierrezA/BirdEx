@@ -1,5 +1,12 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from '../auth/auth.module.js';
+import { CatalogService } from '../catalog/catalog.service.js';
+import {
+  CatalogController,
+  AdminCatalogController,
+} from '../catalog/catalog.controller.js';
+import { AdminRequestSigner } from '../auth/admin-request-signer.js';
 import {
   SpeciesEntity,
   SpeciesTaxonRefEntity,
@@ -9,9 +16,10 @@ import {
   SpeciesPrivacyPolicyEntity,
 } from './domain.entities.js';
 
-// Repository organization only: no unauthenticated endpoints or write services.
+// Public editorial reads; real administrative writes use verified, signed capabilities.
 @Module({
   imports: [
+    AuthModule,
     TypeOrmModule.forFeature([
       SpeciesEntity,
       SpeciesTaxonRefEntity,
@@ -21,6 +29,8 @@ import {
       SpeciesPrivacyPolicyEntity,
     ]),
   ],
+  controllers: [CatalogController, AdminCatalogController],
+  providers: [CatalogService, AdminRequestSigner],
   exports: [TypeOrmModule],
 })
 export class CatalogModule {}

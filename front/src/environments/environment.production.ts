@@ -1,8 +1,8 @@
 import { publicConfig } from './public-config.generated';
 
-/** El administrador demo nunca se habilita desde variables de despliegue. */
+/** Los accesos demo solo habilitan datos y operaciones locales. */
 export const environment = {
   ...publicConfig,
   production: true,
-  adminDemoEnabled: false,
+  adminDemoEnabled: publicConfig.demoAccessEnabled,
 } as const;

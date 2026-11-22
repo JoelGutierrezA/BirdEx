@@ -1,4 +1,4 @@
-import { InjectionToken, inject, type Signal } from '@angular/core';
+import { InjectionToken, Injector, inject, type Signal } from '@angular/core';
 import { AuthService } from '../../../../shared/auth/auth.service';
 import {
   AdminUsersService,
@@ -23,6 +23,26 @@ export interface AdminUsersData {
 }
 export const ADMIN_USERS_DATA = new InjectionToken<AdminUsersData>('Administrative users data', {
   providedIn: 'root',
-  factory: () =>
-    inject(AuthService).real ? inject(AdminUsersService) : inject(DemoAdminUsersService),
+  factory: () => {
+    const auth = inject(AuthService),
+      injector = inject(Injector);
+    const demo = () => injector.get(DemoAdminUsersService);
+    const source = (): AdminUsersData =>
+      auth.usingRealSession() ? injector.get(AdminUsersService) : demo();
+    return {
+      list: (filters) => source().list(filters),
+      get: (id) => source().get(id),
+      create: (input) => source().create(input),
+      edit: (id, input) => source().edit(id, input),
+      status: (id, status) => source().status(id, status),
+      remove: (id) => source().remove(id),
+      reset: () => {
+        if (auth.usingRealSession()) throw new Error('Solo disponible en demostración.');
+        return demo().reset();
+      },
+      discoveredNames: (id) => (auth.usingRealSession() ? [] : demo().discoveredNames(id)),
+      storageIssue: (() =>
+        auth.usingRealSession() ? '' : demo().storageIssue()) as Signal<string>,
+    };
+  },
 });

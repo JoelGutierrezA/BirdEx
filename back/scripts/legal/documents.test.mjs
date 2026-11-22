@@ -14,7 +14,8 @@ test('ambos documentos siguen pendientes y con identidad no inventada', () => {
       'utf8',
     ),
   );
-  assert.equal(operator.operatorApproved, false);
+  assert.equal(operator.operatorApproved, true);
+  assert.equal(operator.operatorName, 'JG Soluciones Digitales SpA');
   assert.equal(operator.publicationApproved, false);
   assert.equal(operator.contactAddress, null);
   assert.equal(operator.contactEmail, null);
@@ -22,8 +23,22 @@ test('ambos documentos siguen pendientes y con identidad no inventada', () => {
     assert.equal(doc.status, 'draft');
     assert.ok(pendingFields(doc).includes('{{CONTACT_ADDRESS}}'));
     assert.ok(pendingFields(doc).includes('{{CONTACT_EMAIL}}'));
-    assert.match(reviewMarkdown(doc, operator), /no aprobada ni publicada/);
+    assert.ok(!pendingFields(doc).includes('{{OPERATOR_NAME}}'));
+    assert.match(reviewMarkdown(doc, operator), /No aprobado ni publicado/);
+    assert.match(
+      reviewMarkdown(doc, operator),
+      /Operador legal confirmado: JG Soluciones Digitales SpA/,
+    );
   }
+  const terms = docs.find((doc) => doc.kind === 'terms');
+  assert.equal(terms.version, '1.0.0-review');
+  assert.equal(terms.content.sections.length, 11);
+  assert.deepEqual(pendingFields(terms), [
+    '{{AGE_AND_REPRESENTATION_POLICY}}',
+    '{{CONTACT_ADDRESS}}',
+    '{{CONTACT_EMAIL}}',
+  ]);
+  assert.ok(!JSON.stringify(terms).includes('[RAZÓN SOCIAL POR CONFIRMAR]'));
 });
 test('las plantillas usan solo enlaces oficiales de Supabase, no tokens propios', () => {
   for (const name of ['confirmation', 'recovery']) {

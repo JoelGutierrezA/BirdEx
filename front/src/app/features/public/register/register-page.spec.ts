@@ -49,7 +49,7 @@ describe('Local registration form', () => {
   }
   async function validValues(includeLegal = true) {
     for (const [field, value] of [
-      ['username', 'Exploradora de prueba'],
+      ['username', 'Exploradora_prueba'],
       ['email', 'exploradora@example.test'],
       ['password', 'SoloPrueba-123'],
       ['confirmation', 'SoloPrueba-123'],
@@ -102,8 +102,9 @@ describe('Local registration form', () => {
     input('terms').click();
     await fixture.whenStable();
     await submit();
-    expect(fixture.nativeElement.querySelector('#registration-notice')?.textContent).toContain(
-      'No se creó una cuenta',
+    expect(fixture.nativeElement.querySelector('#registration-notice')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      'No se creó ninguna cuenta',
     );
     expect(startSession).not.toHaveBeenCalled();
   });
@@ -121,7 +122,7 @@ describe('Local registration form', () => {
     await fill('username', '   ');
     await blur('username');
     expect(fixture.nativeElement.querySelector('#register-username-error').textContent).toContain(
-      'solo espacios',
+      '3 a 40',
     );
   });
   it.each(['sin-arroba', 'ave@', '@example.test', 'ave example@test.test'])(
@@ -180,29 +181,20 @@ describe('Local registration form', () => {
     expect(input(field).type).toBe('password');
     expect(button.getAttribute('aria-pressed')).toBe('false');
   });
-  it('validates locally without writes, HTTP, accounts or session and clears password inputs', async () => {
+  it('blocks unconfigured registration without writes, accounts or success messages', async () => {
     const storageWrite = vi.spyOn(Storage.prototype, 'setItem');
-    const openDatabase = vi.fn();
-    vi.stubGlobal('indexedDB', { open: openDatabase });
     await validValues();
-    input('confirmation').focus();
     await submit();
-    const notice = fixture.nativeElement.querySelector('#registration-notice') as HTMLElement;
-    expect(notice.textContent?.trim()).toBe(
-      'Formulario de demostración validado. No se creó una cuenta ni se guardaron estas confirmaciones.',
+    expect(fixture.nativeElement.querySelector('#registration-notice')).toBeNull();
+    expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      'No se creó ninguna cuenta',
     );
-    expect(notice.getAttribute('role')).toBe('status');
-    expect(document.activeElement).toBe(notice);
     expect(input('password').value).toBe('');
     expect(input('confirmation').value).toBe('');
-    expect(input('username').value).toBe('Exploradora de prueba');
-    expect(fixture.nativeElement.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0);
     expect(storageWrite).not.toHaveBeenCalled();
-    expect(openDatabase).not.toHaveBeenCalled();
     expect(startSession).not.toHaveBeenCalled();
     TestBed.inject(HttpTestingController).expectNone(() => true);
-    await fill('username', 'Otro nombre');
-    expect(fixture.nativeElement.querySelector('#registration-notice')).toBeNull();
   });
   it('clears entered passwords from retained form controls when the page is destroyed', async () => {
     await validValues();

@@ -1,11 +1,9 @@
 <a class="skip-link" href="#admin-content" appSkipToContent="admin-content">Saltar al contenido</a>
 <aside class="admin-sidebar">
   <a
-    [routerLink]="usersDemoPreview ? '/admin/usuarios' : '/admin/dashboard'"
+    [routerLink]="auth.usingRealSession() ? '/admin/usuarios' : '/admin/dashboard'"
     class="brand"
-    [attr.aria-label]="
-      usersDemoPreview ? 'BirdEx, usuarios de prueba' : 'BirdEx, dashboard administrativo'
-    "
+    [attr.aria-label]="'BirdEx, dashboard administrativo'"
     ><img src="assets/Logo%20BirdEx%20S.png" alt="BirdEx" width="2170" height="725"
   /></a>
   <p class="sidebar-label">Administración</p>
@@ -26,7 +24,7 @@
     ><strong>Panel de administración</strong>
   </header>
   <main id="admin-content" tabindex="-1">
-    @if (!auth.real) {
+    @if (!auth.usingRealSession()) {
       <app-catalog-notice />
     }
     <router-outlet />

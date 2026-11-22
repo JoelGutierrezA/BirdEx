@@ -100,11 +100,13 @@ describe('Explicitly enabled published observer demonstration', () => {
     );
     expect(result).toBe(true);
   });
-  it('blocks admin deep links even if a stored flag claims admin', async () => {
+  it('restores a local demo admin flag without granting a real identity', async () => {
     sessionStorage.setItem(DEMO_SESSION_KEY, 'admin');
     await RouterTestingHarness.create('/admin/dashboard');
-    expect(TestBed.inject(Router).url).toBe('/login');
-    expect(TestBed.inject(DemoSessionService).isAdmin()).toBe(false);
+    expect(TestBed.inject(Router).url).toBe('/admin/dashboard');
+    expect(TestBed.inject(DemoSessionService).isAdmin()).toBe(true);
+    expect(TestBed.inject(AuthService).isAdmin()).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
   });
   it('does not use real-account APIs or Supabase SDK from demo mode', async () => {
     const auth = TestBed.inject(AuthService);

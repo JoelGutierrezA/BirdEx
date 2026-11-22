@@ -53,7 +53,9 @@ export class MapPage {
   protected readonly options = toSignal(this.catalog.getOptions(), {
     initialValue: { countries: [], regions: [], habitats: [], families: [] },
   });
-  protected readonly allBirds = toSignal(this.catalog.search(), { initialValue: [] });
+  protected readonly allBirds = toSignal(this.catalog.search().pipe(catchError(() => of([]))), {
+    initialValue: [],
+  });
   protected readonly selectedLocation = computed(() =>
     this.locations().find((location) => location.id === this.state.locationId()),
   );

@@ -92,11 +92,19 @@ export class AuthCallbackPage {
     }
   }
   private async finish() {
+    try {
+      if (this.auth.real) await this.auth.restoreCallbackSession();
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : 'No se pudo verificar el enlace.');
+    }
     await this.auth.ensureReady();
     this.pending.set(false);
     if (this.auth.recovery())
       await this.router.navigateByUrl('/restablecer-contrasena', { replaceUrl: true });
-    else if (this.auth.isActive()) await this.router.navigateByUrl('/home', { replaceUrl: true });
+    else if (this.auth.isActive())
+      await this.router.navigateByUrl(this.auth.isAdmin() ? '/admin/usuarios' : '/home', {
+        replaceUrl: true,
+      });
     else
       this.error.set(
         this.auth.error() ||
@@ -115,7 +123,9 @@ export class AuthCallbackPage {
         this.policy() ?? undefined,
         v.password || undefined,
       );
-      await this.router.navigateByUrl('/home', { replaceUrl: true });
+      await this.router.navigateByUrl(this.auth.isAdmin() ? '/admin/usuarios' : '/home', {
+        replaceUrl: true,
+      });
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'No se pudo completar el registro.');
     } finally {

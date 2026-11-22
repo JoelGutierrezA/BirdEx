@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, inject } from '@angular/core';
+import { REAL_CATALOG } from '../../../../../shared/catalog/services/catalog-api.service';
 import { Params, RouterLink } from '@angular/router';
 import { Region } from '../../../../../shared/models/geography';
 import { BirdImage } from '../../../../../shared/components/bird-image/bird-image';
@@ -15,6 +16,7 @@ import { DiscoveryStatus } from '../../../collection/components/discovery-status
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BirdCard {
+  protected readonly real = inject(REAL_CATALOG);
   readonly bird = input.required<Bird>();
   readonly priority = input(false);
   readonly habitats = input<readonly Habitat[]>([]);

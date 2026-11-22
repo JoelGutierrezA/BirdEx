@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { DataSource, type QueryRunner } from 'typeorm';
 import { UUID, type AuthIdentity } from './jwt-verifier.js';
+import { registrationBlockers } from './registration-readiness.js';
 
 export function objectBody(
   value: unknown,
@@ -160,14 +161,18 @@ export class IdentityService {
     const [fk]: { linked: boolean }[] = await this.source.query(
       "SELECT EXISTS(SELECT 1 FROM pg_constraint WHERE conname='users_supabase_auth_fk' AND conrelid='app.users'::regclass AND convalidated) AS linked",
     );
+    const blockers = await registrationBlockers();
+    if (documents.length !== 2)
+      blockers.unshift(
+        'Publicar versiones legales definitivas de Términos y Privacidad (es-CL).',
+      );
+    if (!fk.linked)
+      blockers.unshift(
+        'Validar la relación users_supabase_auth_fk entre PostgreSQL y Supabase Auth.',
+      );
     return {
-      registrationEnabled: documents.length === 2 && fk.linked,
-      reason:
-        documents.length !== 2
-          ? 'El registro requiere versiones legales definitivas publicadas.'
-          : !fk.linked
-            ? 'El registro de BirdEx todavía requiere configuración del servicio.'
-            : null,
+      registrationEnabled: blockers.length === 0,
+      reason: blockers.length ? blockers.join(' ') : null,
       documents: documents.map((d) => ({
         id: d.id,
         kind: d.kind,
@@ -209,6 +214,11 @@ export class IdentityService {
         return this.identityDto(runner, existing);
       if (existing && existing.status !== 'pending_legal')
         throw new ForbiddenException('La cuenta no está habilitada.');
+      if (!existing) {
+        const blockers = await registrationBlockers();
+        if (blockers.length)
+          throw new ServiceUnavailableException(blockers.join(' '));
+      }
       const documents = await this.documents(runner);
       if (documents.length !== 2)
         throw new ConflictException(
@@ -241,7 +251,7 @@ export class IdentityService {
           );
       }
       await runner.query(
-        'INSERT INTO app.users(id,username) VALUES($1,$2) ON CONFLICT(id) DO NOTHING',
+        "INSERT INTO app.users(id,username,role_code) VALUES($1,$2,'usuario') ON CONFLICT(id) DO NOTHING",
         [identity.id, registration['username']],
       );
       await runner.query(

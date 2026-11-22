@@ -1,5 +1,6 @@
 import { AuthFoundation1795046400002 } from './migrations/1795046400002-auth-foundation.js';
 import { AdminUsers1795219200000 } from './migrations/1795219200000-admin-users.js';
+import { EditorialCatalog1795392000000 } from './migrations/1795392000000-editorial-catalog.js';
 import { LinkSupabaseUsers1795046400001 } from './migrations/1795046400001-link-supabase-users.js';
 import { CreateInitialDomain1795046400000 } from './migrations/1795046400000-create-initial-domain.js';
 import { createHash } from 'node:crypto';
@@ -12,6 +13,7 @@ export const MIGRATIONS = [
   LinkSupabaseUsers1795046400001,
   AuthFoundation1795046400002,
   AdminUsers1795219200000,
+  EditorialCatalog1795392000000,
 ];
 export type MigrationCommand = 'show' | 'run' | 'revert';
 

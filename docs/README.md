@@ -1,5 +1,7 @@
 # Documentación técnica de BirdEx
 
+La [etapa 11 del catálogo](catalogo.md) incorpora la persistencia editorial real, API NestJS y administración desde las pantallas existentes. Su migración y la carga idempotente de 12 especies están preparadas para revisión y no se aplicaron en Supabase; la demo local se conserva por separado.
+
 `front/` es una aplicación Angular standalone con Router y estilos SCSS. Incluye
 acceso demo, Home, perfil local, catálogo de 12 especies, búsqueda y filtros, fichas y exploración
 geográfica con MapLibre. La arquitectura y los datos del catálogo se describen

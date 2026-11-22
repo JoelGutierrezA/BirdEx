@@ -131,15 +131,15 @@ describe('Demonstration navigation session', () => {
     session.end();
     expect(session.isActive()).toBe(false);
   });
-  it('allows explicitly enabled production observer demo but never administrator', () => {
+  it('allows both local session types in an explicitly enabled production demo', () => {
     TestBed.overrideProvider(APP_ENVIRONMENT, {
       useValue: { production: true, mode: 'demo', demoAccessEnabled: true, adminDemoEnabled: true },
     });
     data.set(DEMO_SESSION_KEY, 'admin');
     const session = TestBed.inject(DemoSessionService);
-    expect(session.isAdmin()).toBe(false);
-    expect(session.isActive()).toBe(false);
-    expect(() => session.start('admin')).toThrow();
+    expect(session.isAdmin()).toBe(true);
+    expect(session.isActive()).toBe(true);
+    session.start('admin');
     session.start();
     expect(session.isActive()).toBe(true);
     expect(session.isAdmin()).toBe(false);

@@ -6,6 +6,13 @@
   <a #createLink class="action primary" routerLink="/admin/aves/nueva">Crear especie</a>
 </header>
 <section class="card">
+  @if (catalog.loading()) {
+    <p role="status">Cargando catálogo…</p>
+  }
+  @if (catalog.error()) {
+    <p class="error" role="alert">{{ catalog.error() }}</p>
+    <button class="action" (click)="catalog.reload()">Reintentar</button>
+  }
   <div class="filters">
     <div class="field">
       <label for="admin-bird-query">Buscar especie</label
@@ -61,7 +68,20 @@
             <td data-label="Familia">{{ entry.bird.family }}</td>
             <td data-label="Regiones">{{ regionNames(entry) }}</td>
             <td data-label="Estado">
-              <span class="badge">{{ entry.visible ? 'Visible' : 'No visible' }}</span>
+              @if (catalog.real()) {
+                <select
+                  [ngModel]="entry.bird.status"
+                  (ngModelChange)="status(entry, $event)"
+                  [disabled]="busy()"
+                  [attr.aria-label]="'Estado de ' + entry.bird.commonName"
+                >
+                  <option value="active">Activa</option>
+                  <option value="hidden">Oculta</option>
+                  <option value="archived">Archivada</option>
+                </select>
+              } @else {
+                <span class="badge">{{ entry.visible ? 'Visible' : 'No visible' }}</span>
+              }
             </td>
             <td data-label="Acciones">
               <div class="actions">
@@ -86,7 +106,7 @@
                 >
                   {{ entry.visible ? 'Ocultar' : 'Mostrar' }}
                 </button>
-                @if (!entry.original) {
+                @if (!entry.original && !catalog.real()) {
                   <button
                     type="button"
                     class="action"

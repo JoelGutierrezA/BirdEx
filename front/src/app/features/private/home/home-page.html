@@ -1,4 +1,4 @@
-@if (auth.real) {
+@if (auth.usingRealSession()) {
   <div class="container home-page">
     <header class="home-heading">
       <h1>Hola, {{ auth.identity()?.profile?.publicName }}.</h1>

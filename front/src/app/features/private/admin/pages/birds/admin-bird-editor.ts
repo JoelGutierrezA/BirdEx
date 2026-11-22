@@ -14,7 +14,12 @@ import { AdminCatalogService } from '../../services/admin-catalog.service';
         <p class="muted">Los campos con * son obligatorios.</p>
       </div>
     </header>
-    @if (id() && !entry()) {
+    @if (catalog.loading()) {
+      <p role="status">Cargando catálogo…</p>
+    } @else if (catalog.error()) {
+      <p role="alert">{{ catalog.error() }}</p>
+      <button class="action" (click)="catalog.reload()">Reintentar</button>
+    } @else if (id() && !entry()) {
       <section class="card">
         <h2>Especie no disponible</h2>
         <p>Puede haberse retirado del catálogo.</p>
@@ -26,7 +31,7 @@ import { AdminCatalogService } from '../../services/admin-catalog.service';
 export class AdminBirdEditor {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly catalog = inject(AdminCatalogService);
+  protected readonly catalog = inject(AdminCatalogService);
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
   });

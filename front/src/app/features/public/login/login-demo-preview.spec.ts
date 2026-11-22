@@ -79,7 +79,7 @@ describe('Login entry for the published administrative users demonstration', () 
     await h.fixture.whenStable();
     h.detectChanges();
   }
-  it('shows both buttons and opens only the local users UI with an observer session', async () => {
+  it('shows both buttons and opens the full local administration with a demo-admin session', async () => {
     configure();
     const h = await RouterTestingHarness.create('/login');
     h.detectChanges();
@@ -93,9 +93,9 @@ describe('Login entry for the published administrative users demonstration', () 
       h.routeNativeElement!.querySelector('input[type="email"],input[type="password"]'),
     ).toBeNull();
     await enter(h);
-    expect(TestBed.inject(Router).url).toBe('/admin/usuarios');
+    expect(TestBed.inject(Router).url).toBe('/admin/dashboard');
     expect(TestBed.inject(DemoSessionService).isActive()).toBe(true);
-    expect(TestBed.inject(DemoSessionService).isAdmin()).toBe(false);
+    expect(TestBed.inject(DemoSessionService).isAdmin()).toBe(true);
     expect(TestBed.inject(AuthService).identity()).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
     expect(sdk.auth.getSession).not.toHaveBeenCalled();
@@ -116,40 +116,44 @@ describe('Login entry for the published administrative users demonstration', () 
     expect(h.routeNativeElement!.textContent).toContain('Observadora Sur');
   });
   it.each(['/admin/dashboard', '/admin/aves', '/admin/avistamientos', '/admin/ubicaciones'])(
-    'does not follow a blocked return destination %s',
+    'opens each administrative destination %s with local data',
     async (path) => {
       configure();
       const h = await RouterTestingHarness.create(`/login?returnTo=${encodeURIComponent(path)}`);
       await enter(h);
-      expect(TestBed.inject(Router).url).toBe('/admin/usuarios');
+      expect(TestBed.inject(Router).url).toBe(path);
       const guarded = await TestBed.runInInjectionContext(() =>
         requireAdminDemo({} as ActivatedRouteSnapshot, { url: path } as RouterStateSnapshot),
       );
-      expect(TestBed.inject(Router).serializeUrl(guarded as ReturnType<Router['parseUrl']>)).toBe(
-        '/login',
-      );
+      expect(guarded).toBe(true);
       expect(fetch).not.toHaveBeenCalled();
     },
   );
-  it('offers only Users in both sidebars and sends the logo to that permitted route', async () => {
+  it('offers all five sections in both sidebars and sends the logo to dashboard', async () => {
     configure();
     const h = await RouterTestingHarness.create('/login');
     await enter(h);
+    const expected = [
+      '/admin/dashboard',
+      '/admin/aves',
+      '/admin/usuarios',
+      '/admin/avistamientos',
+      '/admin/ubicaciones',
+    ];
     const links = Array.from(h.routeNativeElement!.querySelectorAll('app-admin-navigation nav a'));
-    expect(links.map((a) => a.getAttribute('href'))).toEqual([
-      '/admin/usuarios',
-      '/admin/usuarios',
-    ]);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([...expected, ...expected]);
     expect(h.routeNativeElement!.querySelector('.admin-sidebar .brand')?.getAttribute('href')).toBe(
-      '/admin/usuarios',
+      '/admin/dashboard',
     );
-    expect(
-      Array.from(h.routeNativeElement!.querySelectorAll('a[href^="/admin/"]')).every(
-        (a) =>
-          a.getAttribute('href') === '/admin/usuarios' ||
-          a.getAttribute('href')?.startsWith('/admin/usuarios/'),
-      ),
-    ).toBe(true);
+    for (const path of expected) {
+      h.routeNativeElement!.querySelector<HTMLAnchorElement>(
+        '.admin-sidebar a[href="' + path + '"]',
+      )!.click();
+      await h.fixture.whenStable();
+      h.detectChanges();
+      expect(TestBed.inject(Router).url).toBe(path);
+    }
+    expect(fetch).not.toHaveBeenCalled();
   });
   it('hides the secondary button when production demo access is not explicitly enabled', async () => {
     configure({ demoAccessEnabled: false, adminDemoEnabled: true });
@@ -159,24 +163,51 @@ describe('Login entry for the published administrative users demonstration', () 
     expect(TestBed.inject(Router).url).toContain('/login');
   });
   it('keeps the existing full local administrative demo', async () => {
-    configure({ production: false, demoAccessEnabled: false, adminDemoEnabled: true });
+    configure({ production: false, demoAccessEnabled: true, adminDemoEnabled: true });
     const h = await RouterTestingHarness.create('/login');
     expect(h.routeNativeElement!.querySelector('.admin-entry')?.textContent).toContain(
-      'Acceder como administrador',
+      'Ver administración (demo)',
     );
     await enter(h);
     expect(TestBed.inject(Router).url).toBe('/admin/dashboard');
     expect(TestBed.inject(DemoSessionService).isAdmin()).toBe(true);
     expect(h.routeNativeElement!.querySelectorAll('.admin-sidebar nav a')).toHaveLength(5);
   });
-  it('does not offer the demo entry or allow guest administrative access in real mode', async () => {
+  it('offers real credentials and both demo choices in a hybrid deployment', async () => {
     configure({ mode: 'real', demoAccessEnabled: true, adminDemoEnabled: true });
     const h = await RouterTestingHarness.create('/login');
-    expect(h.routeNativeElement!.querySelector('.admin-entry')).toBeNull();
+    expect(h.routeNativeElement!.querySelector('.admin-entry')).not.toBeNull();
     expect(h.routeNativeElement!.querySelector('input[type="email"]')).not.toBeNull();
     await h.navigateByUrl('/admin/usuarios');
-    expect(TestBed.inject(Router).url).toBe('/login');
+    expect(TestBed.inject(Router).url).toContain('/login');
     expect(TestBed.inject(DemoSessionService).isActive()).toBe(false);
+    vi.mocked(fetch).mockClear();
+    await enter(h);
+    expect(TestBed.inject(Router).url).toBe('/admin/usuarios');
+    expect(TestBed.inject(AuthService).isAdmin()).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it.each([
+    '/admin/aves/nueva',
+    '/admin/aves/chucao',
+    '/admin/aves/chucao/editar',
+    '/admin/usuarios/demo-sur',
+  ])('restores an administrative deep link %s in production', async (path) => {
+    configure();
+    const h = await RouterTestingHarness.create(path);
+    expect(TestBed.inject(Router).url).toContain('/login');
+    await enter(h);
+    expect(TestBed.inject(Router).url).toBe(path);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('keeps an observer out of every administrative page', async () => {
+    configure();
+    TestBed.inject(DemoSessionService).start('observer');
+    const h = await RouterTestingHarness.create('/admin/usuarios');
+    expect(TestBed.inject(Router).url).toBe('/home');
+    await h.navigateByUrl('/admin/aves/chucao/editar');
+    expect(TestBed.inject(Router).url).toBe('/home');
+    expect(fetch).not.toHaveBeenCalled();
   });
   it('uses the requested label locally with the explicit demo flag while preserving local admin access', async () => {
     configure({ production: false, demoAccessEnabled: true, adminDemoEnabled: true });

@@ -1,14 +1,16 @@
 # Política de Privacidad de BirdEx
 
-**Propuesta para revisión; no aprobada ni publicada.** Versión candidata: 1.0.0-review.
+**Versión:** 1.0.0 — Borrador para revisión
+**Estado:** No aprobado ni publicado
+**Ámbito inicial:** Chile
 
-Operador propuesto: JG Soluciones Digitales SpA (pendiente de aprobación definitiva). No hay domicilio ni correo confirmados.
+Operador legal confirmado: JG Soluciones Digitales SpA. La confirmación del operador no aprueba ni publica este documento. No hay domicilio ni correo confirmados.
 
 Esta política describe el tratamiento de información asociado a las cuentas y funciones actualmente habilitadas de BirdEx. No autoriza automáticamente usos opcionales o funcionalidades futuras.
 
 ## Responsable y contacto
 
-El responsable de BirdEx es {{OPERATOR_NAME}}, con dirección de contacto en {{CONTACT_ADDRESS}}. Puedes consultar sobre privacidad y ejercer tus derechos escribiendo a {{CONTACT_EMAIL}}.
+El responsable de BirdEx es JG Soluciones Digitales SpA, con dirección de contacto en {{CONTACT_ADDRESS}}. Puedes consultar sobre privacidad y ejercer tus derechos escribiendo a {{CONTACT_EMAIL}}.
 
 ## Datos de la cuenta
 
@@ -90,7 +92,6 @@ Las versiones de esta política se identifican al publicarse. Los cambios de fin
 - {{CONTACT_ADDRESS}}
 - {{CONTACT_EMAIL}}
 - {{LEGAL_BASES_AND_OPTIONAL_PURPOSES}}
-- {{OPERATOR_NAME}}
 - {{PROCESSORS_REGIONS_AND_TRANSFERS}}
 - {{RETENTION_AND_DELETION_POLICY}}
 - {{RIGHTS_REQUEST_PROCESS}}

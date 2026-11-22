@@ -6,6 +6,7 @@ test('permite build desconectado y nunca copia secretos o permisos del entorno',
   const config = parsePublicConfig({ DATABASE_URL: 'private', ADMIN_DEMO_ENABLED: 'true' });
   assert.deepEqual(config, {
     mode: 'demo',
+    realAuthEnabled: false,
     apiBaseUrl: '',
     supabaseUrl: '',
     supabasePublishableKey: '',
@@ -81,9 +82,35 @@ test('demo publicado requiere habilitacion explicita y no copia permisos adminis
   assert.equal(config.demoAccessEnabled, true);
   assert.equal(config.adminDemoEnabled, undefined);
   for (const env of [
-    { DEMO_ACCESS_ENABLED: 'true' },
-    { APP_MODE: 'real', DEMO_ACCESS_ENABLED: 'true' },
     { APP_MODE: 'demo', DEMO_ACCESS_ENABLED: 'yes' },
+    { REAL_AUTH_ENABLED: 'yes' },
   ])
     assert.throws(() => parsePublicConfig(env));
+});
+
+test('Auth real y demo se habilitan independientemente en Pages', () => {
+  const env = {
+    CF_PAGES: '1',
+    APP_MODE: 'real',
+    DEMO_ACCESS_ENABLED: 'true',
+    API_BASE_URL: 'https://api.example.test/api',
+    AUTH_REDIRECT_ORIGIN: 'https://site.example.test',
+    SUPABASE_URL: 'https://test.supabase.co',
+    SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+  };
+  assert.equal(parsePublicConfig(env).realAuthEnabled, true);
+  assert.equal(parsePublicConfig(env).demoAccessEnabled, true);
+  assert.equal(
+    parsePublicConfig({ ...env, APP_MODE: 'demo', REAL_AUTH_ENABLED: 'true' }).realAuthEnabled,
+    true,
+  );
+  assert.equal(
+    parsePublicConfig({ ...env, DEMO_ACCESS_ENABLED: 'false' }).demoAccessEnabled,
+    false,
+  );
+  assert.equal(
+    parsePublicConfig({ APP_MODE: 'real', REAL_AUTH_ENABLED: 'false', DEMO_ACCESS_ENABLED: 'true' })
+      .realAuthEnabled,
+    false,
+  );
 });

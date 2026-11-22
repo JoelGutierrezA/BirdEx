@@ -3,7 +3,7 @@
     <h1>{{ id() ? 'Detalle de usuario' : 'Usuarios' }}</h1>
     <p class="muted">
       {{
-        auth.real
+        auth.usingRealSession()
           ? 'Cuentas reales de BirdEx'
           : 'Usuarios de prueba · cambios simulados solo en este navegador'
       }}
@@ -14,7 +14,7 @@
       <button class="button button-primary" (click)="open('new')" [disabled]="busy()">
         Nuevo usuario
       </button>
-      @if (!auth.real) {
+      @if (!auth.usingRealSession()) {
         <button
           type="button"
           class="action"
@@ -69,12 +69,12 @@
           ><label
             >Estado inicial<select formControlName="status">
               <option value="active">
-                {{ auth.real ? 'Habilitada para completar registro' : 'Activa' }}
+                {{ auth.usingRealSession() ? 'Habilitada para completar registro' : 'Activa' }}
               </option>
               <option value="suspended">Desactivada</option>
             </select></label
           >
-          @if (auth.real) {
+          @if (auth.usingRealSession()) {
             <p>
               Se enviará una invitación por correo. La persona elige su contraseña; debe confirmar
               los documentos legales vigentes.
@@ -141,7 +141,7 @@
         <div class="table-scroll">
           <table
             [attr.aria-label]="
-              auth.real ? 'Usuarios reales de BirdEx' : 'Usuarios de prueba de BirdEx'
+              auth.usingRealSession() ? 'Usuarios reales de BirdEx' : 'Usuarios de prueba de BirdEx'
             "
           >
             <thead>
@@ -243,7 +243,7 @@
           </button>
         </div>
       }
-      @if (!auth.real) {
+      @if (!auth.usingRealSession()) {
         <h3>Descubrimientos</h3>
         <p>{{ discoveries().join(', ') || 'Sin descubrimientos de prueba.' }}</p>
       }
@@ -261,7 +261,7 @@
     "
     [description]="
       action.kind === 'delete'
-        ? !auth.real
+        ? !auth.usingRealSession()
           ? 'Se eliminará únicamente el registro de prueba ' +
             action.user.username +
             ' en este navegador.'
@@ -283,7 +283,7 @@
     (cancelled)="this.action.set(null)"
   />
 }
-@if (resetting() && !auth.real) {
+@if (resetting() && !auth.usingRealSession()) {
   <app-admin-confirm
     title="Restablecer datos de prueba"
     description="Se descartarán únicamente los cambios de usuarios ficticios de este navegador. No se modificarán avistamientos ni cuentas reales."

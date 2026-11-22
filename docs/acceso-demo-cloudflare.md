@@ -1,47 +1,74 @@
-# Acceso de demostración en Cloudflare Pages
+﻿# Autenticación híbrida y demos en Cloudflare Pages
 
-El frontend permite entrar desde `/login` con **Entrar a BirdEx**, sin correo ni contraseña. La sesión de observador demo navega a `/home` y utiliza las funcionalidades y la persistencia local existentes. El cierre de sesión conserva esos datos locales. El login y el interior muestran **Modo demostración**.
+Actualizado el 2026-11-22. Los cambios están implementados y verificados localmente; no se desplegaron automáticamente.
 
-## Habilitar en producción
+## Configuración de frontend
 
-En Cloudflare, abrir **Workers & Pages → proyecto BirdEx → Settings → Environment variables**, seleccionar el entorno **Production** y configurar:
+Los controles de autenticación real y demo son independientes. Para ofrecer los tres accesos en el mismo sitio:
 
 ```dotenv
-APP_MODE=demo
+APP_MODE=real
+REAL_AUTH_ENABLED=true
 DEMO_ACCESS_ENABLED=true
 ```
 
-Ambas variables son necesarias para habilitar el acceso demo publicado. No se activa por omitir la configuración. Mantener el directorio raíz `front`, el comando de compilación `npm run build` y la salida `dist/birdex/browser`, con Node 24 compatible con `front/package.json`.
+Completar también `API_BASE_URL` (API NestJS HTTPS con `/api`), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (solo clave pública `sb_publishable_`) y `AUTH_REDIRECT_ORIGIN` (origen HTTPS exacto del sitio). `APP_MODE` conserva compatibilidad: si se omite `REAL_AUTH_ENABLED`, se habilita Auth real cuando `APP_MODE=real`. `DEMO_ACCESS_ENABLED=true` funciona con ambos valores de `APP_MODE`; `false` deshabilita ambos accesos demo. No se incorporan secretos al bundle.
 
-Crear un despliegue que compile el código de este ajuste. Las variables se incorporan durante la compilación; cambiar solamente las variables o volver a publicar un artefacto antiguo no cambia su comportamiento. Esta entrega no modifica la configuración remota ni publica automáticamente el sitio, y no realiza commit ni push.
+Para publicar únicamente demos, usar `APP_MODE=demo`, `REAL_AUTH_ENABLED=false` y `DEMO_ACCESS_ENABLED=true`. En desarrollo también se respeta `DEMO_ACCESS_ENABLED`; en producción siempre requieren habilitación explícita.
 
-Destino esperado: `https://birdex-c2n.pages.dev/login`. No hace falta cambiar Render (`https://birdex-api.onrender.com`) ni Supabase para utilizar la demostración.
+En Cloudflare Pages: raíz `front`, build `npm run build`, salida `dist/birdex/browser` y Node 24 compatible con `package.json`. Configurar las variables por entorno y generar un despliegue nuevo; no basta con cambiar variables sin recompilar. La salida conserva el fallback SPA para acceder por URL directa. No se cambió la configuración remota ni se hizo commit o push.
 
-Referencia: [Configuración de compilación de Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/build-configuration/).
+## Sesiones y navegación
 
-## Separación de la cuenta real
+| Tipo            | Entrada                                   | Identidad y datos                                                       |
+| --------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| `real`          | Correo y contraseña, botón Iniciar sesión | Supabase persistente; identidad y rol comprobados por NestJS/PostgreSQL |
+| `demo-observer` | Entrar a BirdEx                           | Explorador ficticio y datos locales; destino `/home`                    |
+| `demo-admin`    | Ver administración (demo)                 | Usuarios y operaciones ficticios/locales; destino `/admin/dashboard`    |
 
-- No se inicializa Supabase Auth en modo demo, ni se crean usuarios o tokens.
-- Las operaciones de cuentas reales del servicio de autenticación se rechazan antes de enviar solicitudes.
-- La sesión demo solo habilita las pantallas locales existentes. No concede acceso al administrador en producción, incluso si se manipula la bandera local de administrador.
-- Los guards y credenciales de NestJS y PostgreSQL permanecen intactos. La sesión demo no constituye una identidad válida para el backend.
-- Los datos locales pertenecen al navegador y dispositivo, no se atribuyen a una cuenta autenticada ni se suben a Supabase.
+Los enlaces de confirmación y recuperación seleccionan el flujo real. El registro envía las versiones y hashes legales que la persona confirmó; NestJS crea usuario, perfil privado, preferencias y evidencias después de verificar el correo. El rol público es siempre `usuario`. Los cambios de sesión no atribuyen registros locales a una cuenta real.
 
-Para reactivar el login real, configurar `APP_MODE=real` y `DEMO_ACCESS_ENABLED=false`, conservar las variables públicas de Supabase y API requeridas por ese modo y compilar/desplegar nuevamente. La integración real sigue presente.
+La selección demo se recuerda por pestaña. Seleccionarla bloquea las solicitudes privadas y administrativas antes del transporte, incluso si había una cuenta Supabase guardada. Los eventos de renovación de Supabase no sustituyen una demo activa. El cierre de demo conserva los datos locales y no cierra la sesión persistida de Supabase; el cierre real revoca la sesión en NestJS y cierra el SDK. El rol demo nunca se usa como autorización de servidor.
 
-## Verificación
+La administración demo reutiliza las cinco páginas, el sidebar, logo, iconos y menú móvil existentes:
 
-Las pruebas relacionadas cubren entrada sin campos de credenciales, apertura de Home, cierre de sesión, restauración de sesión, navegación demo, bloqueo administrativo y ausencia de llamadas a cuentas reales. También se validan los indicadores públicos de compilación y su rechazo ante combinaciones incorrectas.
+- `/admin/dashboard`.
+- `/admin/aves`, `/admin/aves/nueva`, `/admin/aves/:id` y `/admin/aves/:id/editar`.
+- `/admin/usuarios` y `/admin/usuarios/:id`, con formularios de creación y edición existentes.
+- `/admin/avistamientos`.
+- `/admin/ubicaciones`.
 
-Comandos desde `front`, con Node 24:
+Los invitados deben elegir acceso; un observador demo no puede abrir rutas administrativas. Los enlaces directos administrativos se conservan al pasar por el login. La [etapa 11](catalogo.md) incorpora el Catálogo de aves al administrador real, junto con Usuarios; las otras secciones siguen siendo locales. El CRUD real de usuarios conserva listado, filtros, paginación, detalle, edición, estado, eliminación pendiente e invitaciones. La fuente de datos se selecciona por la sesión activa en cada operación; no hay fallback de errores reales a datos ficticios.
+
+## Registro real e invitaciones pendientes
+
+Ver [estado y configuración del registro real](registro-real-preparado.md). El 2026-11-22 se comprobó en modo de solo lectura que las altas del proveedor siguen cerradas y ambos documentos legales siguen como borradores. No se enviaron correos ni se crearon cuentas.
+
+Además de publicar los documentos definitivos y abrir las altas en Supabase, completar y comprobar SMTP, remitente/dominio, Site URL, Redirect URLs y CORS. En NestJS configurar `AUTH_REGISTRATION_ENABLED=true`, `AUTH_SMTP_VERIFIED=true` y `AUTH_REDIRECT_ORIGIN` con el mismo origen del frontend. No activar las verificaciones declaradas antes de realizar las comprobaciones externas.
+
+Para invitaciones reales, configurar exclusivamente en NestJS `SUPABASE_SECRET_KEY`, `ADMIN_INVITES_ENABLED=true` y `ADMIN_INVITE_REDIRECT_URL`; verificar también que `ADMIN_DATABASE_SIGNING_KEY` coincida con la clave privada ya aprovisionada en PostgreSQL. El backend conserva todos sus guards y las autorizaciones firmadas por operación. No se cambiaron secretos, datos ni migraciones.
+
+## Validación
+
+Se probaron rutas de producción, ambos botones demo, los cinco enlaces de ambos sidebars, enlaces directos de detalle/creación/edición, CRUD local sin llamadas administrativas, restauración por pestaña, cambio entre sesiones, bloqueo del transporte privado y permisos reales verificados por el backend. SDK y HTTP se simulan en las suites: eso no certifica una entrega SMTP ni un alta real.
+
+La revisión visual usó un build de producción híbrido aislado con claves públicas ficticias y un API local que rechaza operaciones reales: login con credenciales y ambos botones demo, dashboard de escritorio, Usuarios y menú móvil a 393 × 852 con las cinco secciones. No se modificaron cuentas o registros de usuarios durante esa revisión.
+
+Comandos con Node 24:
 
 ```sh
-npm run test -- --watch=false
+# front/
+npm test -- --watch=false
 npm run test:config
 npm run build
 npm run verify:build
+# back/
+npm test
+npm run test:e2e
+npm run build
+npm run lint
 ```
 
-Después del despliegue, comprobar `/login` → **Entrar a BirdEx** → `/home`, la identificación de demostración, las pantallas locales y **Cerrar sesión**. La comprobación del dominio publicado queda pendiente hasta desplegar este código con las dos variables indicadas.
+Resultados finales: **466 pruebas Angular, 223 backend, 16 HTTP y 9 de configuración: 714 correctas**. Builds Angular/NestJS y lint backend correctos. El build Angular conserva un aviso por tamaño inicial (613,93 kB frente a 500 kB), sin superar el límite de error de 1 MB. Se verificaron los 26 recursos públicos y la salida SPA.
 
-Resultado local: **407 pruebas Angular y 8 pruebas de configuración exitosas**, compilación de producción exitosa y verificación de los 25 recursos públicos y salida SPA exitosa. Permanece la advertencia de presupuesto del bundle inicial: 598,40 kB frente al umbral de advertencia de 500 kB. No impide la compilación y no se alteró el presupuesto.
+La prueba del dominio publicado y la verificación de alta real/confirmación por correo quedan pendientes de configurar los servicios y desplegar el código. No se utilizó Docker.

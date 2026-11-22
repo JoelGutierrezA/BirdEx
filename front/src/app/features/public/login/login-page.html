@@ -7,7 +7,7 @@
       Una nueva mirada a la naturaleza. Explora las aves de Chile y guarda los encuentros que hacen
       especial tu recorrido.
     </p>
-    <form [formGroup]="form" (submit)="enter($event)" aria-label="Acceso a BirdEx">
+    <form [formGroup]="form" (submit)="signIn($event)" aria-label="Acceso a BirdEx">
       @if (auth.real) {
         <fieldset [disabled]="!auth.real || entering()">
           <legend>Inicio de sesión</legend>
@@ -34,20 +34,32 @@
           >¿Olvidaste tu contraseña?</a
         >
       }
+      @if (auth.real) {
+        <button
+          class="button button-primary real-entry"
+          type="submit"
+          [disabled]="entering() || form.invalid"
+        >
+          Iniciar sesión<app-icon name="arrow" />
+        </button>
+      }
+    </form>
+    @if (demoEnabled) {
       <button
         class="button button-primary demo-entry"
-        type="submit"
-        [disabled]="entering() || (auth.real && form.invalid)"
+        type="button"
+        [disabled]="entering()"
+        (click)="enter($event)"
       >
         Entrar a BirdEx<app-icon name="arrow" />
       </button>
-    </form>
-    @if (usersDemoPreviewEnabled || adminDemoEnabled) {
+    }
+    @if (adminDemoEnabled) {
       <button
         class="admin-entry"
         type="button"
         [disabled]="entering()"
-        (click)="enter($event, usersDemoPreviewEnabled ? 'preview' : 'admin')"
+        (click)="enter($event, 'admin')"
       >
         {{ adminDemoLabel }}
       </button>
