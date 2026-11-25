@@ -1,10 +1,6 @@
 <div class="container collection-page">
   <header class="page-heading">
-    <div>
-      <p class="eyebrow"><app-icon name="collection" /> Tu álbum personal</p>
-      <h1>Mi BirdEx</h1>
-      <p>Cada ave que reconoces es un nuevo descubrimiento. Guarda aquí tu recorrido.</p>
-    </div>
+    <h1>Mi BirdEx</h1>
     <a routerLink="/avistamientos/nuevo" class="button button-primary register-button">
       <img
         src="assets/Iconos/Icono%20Avistamiento.png"
@@ -26,7 +22,12 @@
       <p>Intenta recargar la página.</p>
     </div>
   } @else {
-    <app-collection-summary [progress]="collection.progress()" />
+    <app-collection-summary
+      [progress]="collection.progress()"
+      [collapsible]="true"
+      [kpiOnly]="true"
+      storageKey="birdex.collection-summary.expanded.v1"
+    />
 
     <section class="album" aria-labelledby="album-title">
       <div class="section-heading">
@@ -38,40 +39,27 @@
           <app-icon name="collection" /> Nueva colección
         </button>
       </div>
-      <div class="album-toolbar">
-        <div class="collection-picker">
-          <label for="collection-select">Colección que quieres explorar</label>
-          <select
-            id="collection-select"
-            [ngModel]="selected()?.id"
-            (ngModelChange)="selectCollection($event)"
-          >
-            <option value="country:CL">Chile · Colección general</option>
-            <optgroup label="Regiones de Chile">
-              @for (view of geographic(); track view.id) {
+      <div class="collection-picker">
+        <label for="collection-select">Colección que quieres explorar</label>
+        <select
+          id="collection-select"
+          [ngModel]="selected()?.id"
+          (ngModelChange)="selectCollection($event)"
+        >
+          <option value="country:CL">Chile · Colección general</option>
+          <optgroup label="Regiones de Chile">
+            @for (view of geographic(); track view.id) {
+              <option [value]="view.id">{{ view.name }}</option>
+            }
+          </optgroup>
+          @if (personal().length) {
+            <optgroup label="Mis listas">
+              @for (view of personal(); track view.id) {
                 <option [value]="view.id">{{ view.name }}</option>
               }
             </optgroup>
-            @if (personal().length) {
-              <optgroup label="Mis listas">
-                @for (view of personal(); track view.id) {
-                  <option [value]="view.id">{{ view.name }}</option>
-                }
-              </optgroup>
-            }
-          </select>
-        </div>
-        <div class="status-filters" role="group" aria-label="Filtrar por estado de descubrimiento">
-          @for (option of filters; track option.id) {
-            <button
-              type="button"
-              [attr.aria-pressed]="filter() === option.id"
-              (click)="setFilter(option.id)"
-            >
-              {{ option.label }}
-            </button>
           }
-        </div>
+        </select>
       </div>
 
       @if (selected(); as view) {
@@ -88,43 +76,6 @@
           }
         </div>
       }
-      <p class="visible-count" role="status">
-        {{ visibleBirds().length }} {{ visibleBirds().length === 1 ? 'especie' : 'especies' }} en
-        esta vista
-      </p>
-      <div class="album-grid">
-        @for (bird of visibleBirds(); track bird.id) {
-          <app-collection-bird-card
-            [bird]="bird"
-            [habitats]="collection.options().habitats"
-            [regions]="collection.options().regions"
-            [priority]="$index < 3"
-            [queryParams]="birdLinkParams()"
-          />
-        } @empty {
-          <div class="empty-state">
-            <app-icon name="feather" />
-            <h3>Aún no hay aves en esta vista</h3>
-            <p>
-              {{
-                selected()?.birdIds?.length
-                  ? 'Prueba otro filtro de estado para seguir explorando tu colección.'
-                  : 'Esta colección no tiene especies seleccionadas en el catálogo actual.'
-              }}
-            </p>
-            @if (filter() !== 'all') {
-              <button type="button" class="text-button" (click)="setFilter('all')">
-                Ver todas las especies
-              </button>
-            }
-            @if (selected()?.kind === 'custom') {
-              <button type="button" class="text-button" (click)="openEditor(selected()?.id)">
-                Agregar especies a esta colección
-              </button>
-            }
-          </div>
-        }
-      </div>
     </section>
 
     <section class="collections" aria-labelledby="collections-title">

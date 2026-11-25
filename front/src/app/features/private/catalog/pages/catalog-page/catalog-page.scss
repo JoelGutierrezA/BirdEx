@@ -3,60 +3,24 @@
   border-bottom: 1px solid var(--color-border);
 }
 .intro-content {
-  padding-top: 3.2rem;
-  padding-bottom: 2.8rem;
-}
-.intro-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.5rem;
+  padding-block: 1.5rem;
 }
 h1 {
-  margin: 0.7rem 0 0.8rem;
-}
-h1 span {
-  color: var(--color-primary);
-}
-.intro-copy {
-  max-width: 38rem;
   margin: 0;
-  color: var(--color-text);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
-}
-.country-pill {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.7rem 1.1rem;
-  border: 1px solid var(--color-info-text);
-  border-radius: 30px;
-  color: var(--color-info-text);
-  background: var(--color-info-soft);
-  font-size: var(--font-size-label);
 }
 .catalog-layout {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 2.5rem;
-  padding-top: 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-top: 1.5rem;
   padding-bottom: 3rem;
 }
-aside {
-  min-width: 0;
-  padding-right: 1.8rem;
-  border-right: 1px solid var(--color-border);
-}
+.catalog-filters,
 .results {
   min-width: 0;
 }
 .results-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.8rem;
-  min-height: 2.8rem;
+  margin-bottom: 1rem;
 }
 .results-heading p {
   margin: 0;
@@ -67,75 +31,21 @@ aside {
   color: var(--color-text);
   font-weight: var(--font-weight-semibold);
 }
-.collection-label {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .bird-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.3rem;
 }
-.geography-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-  margin-top: 2rem;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 1rem;
-  color: var(--color-text-secondary);
-  background: var(--color-info-soft);
-}
-.geography-note app-icon {
-  margin-top: 0.15rem;
-  color: var(--color-info-text);
-}
-.geography-note p {
-  margin: 0;
-  font-size: var(--font-size-secondary);
-  line-height: var(--line-height-body);
-}
-@media (max-width: 1180px) {
+@media (max-width: 1050px) {
   .bird-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .catalog-layout {
-    gap: 1.8rem;
-  }
 }
-@media (max-width: 900px) {
-  .catalog-layout {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-  aside {
-    border: 0;
-    border-bottom: 1px solid var(--color-border);
-    padding: 0 0 1.6rem;
-  }
-}
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .intro-content {
-    padding-top: 2.3rem;
-    padding-bottom: 2rem;
-  }
-  .intro-row {
-    align-items: flex-start;
-  }
-  .country-pill {
-    margin-top: 1rem;
-    padding: 0.45rem 0.7rem;
+    padding-block: 1.25rem;
   }
   .bird-grid {
     grid-template-columns: 1fr;
-  }
-  .catalog-layout {
-    padding-top: 1.6rem;
-  }
-  .collection-label {
-    display: none;
   }
 }

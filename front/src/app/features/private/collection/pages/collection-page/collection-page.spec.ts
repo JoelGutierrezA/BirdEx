@@ -42,38 +42,48 @@ describe('Mi BirdEx interaction', () => {
     await settle(harness);
   }
 
-  it('marks and unmarks from the album with immediate counts and state filtering', async () => {
+  it('shows only the main title and sighting link in the page heading', async () => {
     const harness = await RouterTestingHarness.create('/mi-birdex');
+    const heading = harness.routeNativeElement!.querySelector('.page-heading')!;
+    expect(heading.querySelector('h1')?.textContent).toBe('Mi BirdEx');
+    expect(heading.querySelector('a')?.textContent?.trim()).toBe('Registrar avistamiento');
+    expect(heading.querySelector('a')?.getAttribute('href')).toBe('/avistamientos/nuevo');
+    expect(heading.querySelector('p, app-icon')).toBeNull();
+    expect(heading.children).toHaveLength(2);
+    expect(harness.routeNativeElement!.querySelector('app-collection-summary progress')).toBeNull();
+  });
+
+  it('omits the duplicate catalog and filters while preserving stored discoveries and lists', async () => {
+    const state = {
+      version: 1 as const,
+      discoveredBirdIds: ['chucao', 'removed'],
+      collections: [
+        { id: 'saved', name: 'Guardada', description: '', birdIds: ['chucao', 'removed'] },
+      ],
+    };
+    storage.load.mockReturnValue(of({ state, issue: null }));
+    const harness = await RouterTestingHarness.create('/mi-birdex');
+    const element = harness.routeNativeElement!;
     expect(
-      harness.routeNativeElement!.querySelector('[data-testid="discovered-total"]')?.textContent,
-    ).toBe('0');
-    harness
-      .routeNativeElement!.querySelector<HTMLButtonElement>('app-discovery-toggle button')!
-      .click();
+      element.querySelector(
+        '.album-grid, .status-filters, .visible-count, app-bird-card, app-collection-bird-card',
+      ),
+    ).toBeNull();
+    expect(element.querySelector('.country-grid app-collection-card')).not.toBeNull();
+    expect(element.querySelectorAll('.region-collections app-collection-card')).toHaveLength(16);
+    expect(element.querySelector('.personal-collections')?.textContent).toContain('Guardada');
+    const service = TestBed.inject(CollectionService);
+    expect(service.birds()).toHaveLength(12);
+    expect(service.personalCollections()).toEqual(state.collections);
+    expect(service.isManuallyDiscovered('removed')).toBe(true);
+    expect(element.querySelector('[data-testid="discovered-total"]')?.textContent).toBe('1');
+    const region = service.collections().find((view) => view.kind === 'region')!;
+    element.querySelector<HTMLButtonElement>('.region-collections .collection-open')!.click();
     await settle(harness);
-    expect(
-      harness.routeNativeElement!.querySelector('[data-testid="discovered-total"]')?.textContent,
-    ).toBe('1');
-    const buttons =
-      harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>('.status-filters button');
-    buttons[1].click();
-    await settle(harness);
-    expect(harness.routeNativeElement!.querySelectorAll('app-collection-bird-card')).toHaveLength(
-      1,
-    );
-    harness
-      .routeNativeElement!.querySelector<HTMLButtonElement>('app-discovery-toggle button')!
-      .click();
-    await settle(harness);
-    expect(harness.routeNativeElement!.querySelectorAll('app-collection-bird-card')).toHaveLength(
-      0,
-    );
-    expect(
-      harness.routeNativeElement!.querySelector('[data-testid="pending-total"]')?.textContent,
-    ).toBe('12');
-    expect(harness.routeNativeElement!.querySelector('.empty-state')?.textContent).toContain(
-      'otro filtro',
-    );
+    expect(element.querySelector('.active-collection h3')?.textContent).toBe(region.name);
+    expect(element.querySelector<HTMLSelectElement>('#collection-select')?.value).toBe(region.id);
+    expect(service.personalCollections()).toEqual(state.collections);
+    expect(storage.save).not.toHaveBeenCalled();
   });
 
   it('reflects detail discoveries in catalog badges and Mi BirdEx', async () => {
@@ -98,13 +108,25 @@ describe('Mi BirdEx interaction', () => {
     expect(
       harness.routeNativeElement!.querySelector('app-discovery-status')?.textContent,
     ).toContain('Descubierta');
-    await harness.navigateByUrl('/mi-birdex?status=discovered');
-    expect(harness.routeNativeElement!.querySelectorAll('app-collection-bird-card')).toHaveLength(
-      1,
-    );
+    await harness.navigateByUrl('/mi-birdex');
     expect(
-      harness.routeNativeElement!.querySelector('app-collection-bird-card h3')?.textContent,
-    ).toBe('Chucao');
+      harness.routeNativeElement!.querySelector('[data-testid="discovered-total"]')?.textContent,
+    ).toBe('1');
+    expect(
+      harness.routeNativeElement!.querySelector('.country-grid .progress-label')?.textContent,
+    ).toContain('1 de 12');
+    await harness.navigateByUrl('/aves/chucao');
+    harness
+      .routeNativeElement!.querySelector<HTMLButtonElement>('app-discovery-toggle button')!
+      .click();
+    await settle(harness);
+    await harness.navigateByUrl('/mi-birdex');
+    expect(
+      harness.routeNativeElement!.querySelector('[data-testid="discovered-total"]')?.textContent,
+    ).toBe('0');
+    expect(
+      harness.routeNativeElement!.querySelector('[data-testid="pending-total"]')?.textContent,
+    ).toBe('12');
   });
 
   it('creates and edits a list through the form, adding and removing species', async () => {
@@ -129,9 +151,10 @@ describe('Mi BirdEx interaction', () => {
     expect(harness.routeNativeElement!.querySelector('.active-collection h3')?.textContent).toBe(
       'Bosque',
     );
-    expect(harness.routeNativeElement!.querySelectorAll('app-collection-bird-card')).toHaveLength(
-      2,
-    );
+    expect(TestBed.inject(CollectionService).personalCollections()[0].birdIds).toEqual([
+      'chucao',
+      'chincol',
+    ]);
     harness
       .routeNativeElement!.querySelector<HTMLButtonElement>('.active-collection .text-button')!
       .click();
@@ -193,7 +216,7 @@ describe('Mi BirdEx interaction', () => {
     ).toBe('1');
   });
 
-  it('returns from a species to the selected collection and active state filter', async () => {
+  it('preserves the return from an existing species link to the selected collection summary', async () => {
     const service = TestBed.inject(CollectionService);
     service.setDiscovered('chucao', true);
     const id = service.createCollection({
@@ -202,10 +225,8 @@ describe('Mi BirdEx interaction', () => {
       birdIds: ['chucao', 'chincol'],
     });
     const harness = await RouterTestingHarness.create(
-      `/mi-birdex?collection=custom:${id}&status=discovered`,
+      `/aves/chucao?from=collection&collection=custom:${id}&status=discovered`,
     );
-    harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.card-link')!.click();
-    await settle(harness);
     expect(harness.routeNativeElement!.querySelector('.back-link')?.textContent).toContain(
       'Volver a Mi BirdEx',
     );
@@ -214,14 +235,13 @@ describe('Mi BirdEx interaction', () => {
     expect(
       harness.routeNativeElement!.querySelector<HTMLSelectElement>('#collection-select')?.value,
     ).toBe(`custom:${id}`);
-    expect(harness.routeNativeElement!.querySelectorAll('app-collection-bird-card')).toHaveLength(
-      1,
+    expect(harness.routeNativeElement!.querySelector('.active-collection h3')?.textContent).toBe(
+      'Bosque',
     );
     expect(
-      harness
-        .routeNativeElement!.querySelector('.status-filters button[aria-pressed="true"]')
-        ?.textContent?.trim(),
-    ).toBe('Descubiertas');
+      harness.routeNativeElement!.querySelector('.active-collection .progress-label')?.textContent,
+    ).toContain('1 de 2');
+    expect(harness.routeNativeElement!.querySelector('.status-filters, .album-grid')).toBeNull();
   });
 
   it('handles empty collections, invalid URL filters and canceling a form', async () => {
@@ -237,7 +257,7 @@ describe('Mi BirdEx interaction', () => {
         ?.getAttribute('value'),
     ).toBe('0');
     harness
-      .routeNativeElement!.querySelector<HTMLButtonElement>('.empty-state .text-button')!
+      .routeNativeElement!.querySelector<HTMLButtonElement>('.active-collection .text-button')!
       .click();
     await settle(harness);
     harness
@@ -248,9 +268,7 @@ describe('Mi BirdEx interaction', () => {
     await settle(harness);
     expect(service.personalCollections()).toHaveLength(1);
     await harness.navigateByUrl('/mi-birdex?collection=missing&status=invalid');
-    expect(harness.routeNativeElement!.querySelectorAll('app-collection-bird-card')).toHaveLength(
-      12,
-    );
+    expect(harness.routeNativeElement!.querySelector('.album-grid')).toBeNull();
     expect(
       harness.routeNativeElement!.querySelector<HTMLSelectElement>('#collection-select')?.value,
     ).toBe('country:CL');
@@ -280,7 +298,7 @@ describe('Mi BirdEx interaction', () => {
   it('shows a storage warning while allowing discoveries in memory', async () => {
     storage.load.mockReturnValue(of({ state: EMPTY_COLLECTION_SNAPSHOT, issue: 'unavailable' }));
     storage.save.mockReturnValue(of(false));
-    const harness = await RouterTestingHarness.create('/mi-birdex');
+    const harness = await RouterTestingHarness.create('/aves/chucao');
     expect(
       harness.routeNativeElement!.querySelector('app-collection-storage-notice')?.textContent,
     ).toContain('No pudimos guardar');
@@ -288,6 +306,7 @@ describe('Mi BirdEx interaction', () => {
       .routeNativeElement!.querySelector<HTMLButtonElement>('app-discovery-toggle button')!
       .click();
     await settle(harness);
+    await harness.navigateByUrl('/mi-birdex');
     expect(
       harness.routeNativeElement!.querySelector('[data-testid="discovered-total"]')?.textContent,
     ).toBe('1');

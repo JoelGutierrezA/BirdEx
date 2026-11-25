@@ -6,6 +6,7 @@ const PATHS = {
   logout: 'M9 4H3v16h6m5-13 5 5-5 5M8 12h13',
   camera: 'M4 6h4l2-3h4l2 3h4v14H4V6Zm12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   check: 'm5 12 4 4L19 6',
+  'chevron-down': 'm6 9 6 6 6-6',
   arrow: 'M5 12h14m-6-6 6 6-6 6',
   back: 'M19 12H5m6-6-6 6 6 6',
   search: 'm21 21-5-5M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Z',

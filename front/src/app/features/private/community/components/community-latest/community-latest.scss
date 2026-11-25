@@ -9,10 +9,6 @@ header {
 h2 {
   margin: 0.5rem 0;
 }
-header > p:not(.eyebrow) {
-  max-width: 58rem;
-  color: var(--color-text-secondary);
-}
 .community-exploration {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);

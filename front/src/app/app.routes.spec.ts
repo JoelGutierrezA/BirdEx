@@ -60,7 +60,7 @@ describe('BirdEx navigation and catalog interaction', () => {
     expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Cóndor andino');
   });
 
-  it('loads combined filters from a direct link', async () => {
+  it('preserves all combined filters through a species visit and clears them from the filter controls', async () => {
     const harness = await RouterTestingHarness.create(
       '/aves?q=colores&region=CL-RM&habitat=humedales&family=Tyrannidae',
     );
@@ -71,6 +71,31 @@ describe('BirdEx navigation and catalog interaction', () => {
     expect(element.querySelector<HTMLSelectElement>('#region-filter')?.value).toBe('CL-RM');
     expect(element.querySelector<HTMLSelectElement>('#habitat-filter')?.value).toBe('humedales');
     expect(element.querySelector<HTMLSelectElement>('#family-filter')?.value).toBe('Tyrannidae');
+    element.querySelector<HTMLAnchorElement>('.card-link')!.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.back-link')!.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const restored = harness.routeNativeElement!;
+    expect(restored.querySelector<HTMLInputElement>('#bird-search')?.value).toBe('colores');
+    expect(restored.querySelector<HTMLSelectElement>('#region-filter')?.value).toBe('CL-RM');
+    expect(restored.querySelector<HTMLSelectElement>('#habitat-filter')?.value).toBe('humedales');
+    expect(restored.querySelector<HTMLSelectElement>('#family-filter')?.value).toBe('Tyrannidae');
+    expect(
+      restored.querySelector('.results-heading')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe('1 especie');
+    restored.querySelector<HTMLButtonElement>('app-catalog-filters button')!.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/aves');
+    expect(harness.routeNativeElement!.querySelectorAll('app-bird-card')).toHaveLength(12);
+    expect(
+      harness
+        .routeNativeElement!.querySelector('.results-heading')
+        ?.textContent?.replace(/\s+/g, ' ')
+        .trim(),
+    ).toBe('12 especies');
   });
 
   it('searches, navigates to a species and returns with its search preserved', async () => {
@@ -151,15 +176,23 @@ describe('BirdEx navigation and catalog interaction', () => {
   it('opens the personal album at the existing Mi BirdEx route', async () => {
     const harness = await RouterTestingHarness.create('/mi-birdex');
     expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Mi BirdEx');
-    expect(harness.routeNativeElement!.querySelectorAll('app-collection-bird-card')).toHaveLength(
-      12,
-    );
+    expect(
+      harness.routeNativeElement!.querySelector(
+        'app-collection-bird-card, app-bird-card, .album-grid',
+      ),
+    ).toBeNull();
+    expect(
+      harness.routeNativeElement!.querySelector('.country-grid app-collection-card'),
+    ).not.toBeNull();
+    expect(
+      harness.routeNativeElement!.querySelectorAll('.region-collections app-collection-card'),
+    ).toHaveLength(16);
     expect(
       harness.routeNativeElement!.querySelectorAll(
         '#collection-select optgroup[label="Regiones de Chile"] option',
       ),
     ).toHaveLength(16);
-    expect(harness.routeNativeElement!.textContent).toContain('especies del catálogo');
+    expect(harness.routeNativeElement!.querySelector('app-collection-summary')).not.toBeNull();
   });
 
   it('opens geographic exploration at the existing map route', async () => {

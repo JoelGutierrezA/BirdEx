@@ -10,12 +10,7 @@
   gap: 1.5rem;
 }
 h1 {
-  margin: 0.7rem 0 0.5rem;
-}
-.page-heading p:not(.eyebrow) {
   margin: 0;
-  max-width: 43rem;
-  color: var(--color-text-secondary);
 }
 .local-tag {
   display: inline-flex;
@@ -39,16 +34,10 @@ h1 {
 .section-heading .button {
   gap: 0.6rem;
 }
-.album-toolbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 1.2rem 0;
-}
 .collection-picker {
   width: min(100%, 28rem);
   min-width: 0;
+  margin: 1.2rem 0;
 }
 label {
   display: block;
@@ -65,24 +54,6 @@ select {
   color: var(--color-text);
   background: var(--color-surface);
   font-size: var(--font-size-secondary);
-}
-.status-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.status-filters button {
-  min-height: 44px;
-  border: 1px solid var(--color-control-border);
-  border-radius: 6px;
-  padding: 0.55rem 0.8rem;
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font-size: var(--font-size-secondary);
-}
-.status-filters button[aria-pressed='true'] {
-  background: var(--color-primary);
-  color: var(--color-surface);
 }
 .active-collection {
   display: flex;
@@ -112,21 +83,15 @@ select {
 .active-collection app-collection-progress {
   width: min(100%, 20rem);
 }
-.visible-count,
 .collections-note,
 .local-note {
   color: var(--color-text-secondary);
   font-size: var(--font-size-secondary);
 }
-.album-grid,
 .collection-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
-}
-.album-grid > .empty-state {
-  grid-column: 1 / -1;
-  min-height: 260px;
 }
 .region-collections {
   margin-top: 1.5rem;
@@ -181,12 +146,8 @@ summary span {
   color: var(--color-success-text);
 }
 @media (max-width: 1050px) {
-  .album-grid,
   .collection-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .album-toolbar {
-    flex-wrap: wrap;
   }
 }
 @media (max-width: 700px) {
@@ -194,7 +155,6 @@ summary span {
   .section-heading {
     flex-wrap: wrap;
   }
-  .album-grid,
   .collection-grid {
     grid-template-columns: 1fr;
   }
@@ -213,9 +173,6 @@ summary span {
   }
 }
 
-.page-heading > div {
-  min-width: 0;
-}
 .register-button {
   display: inline-flex;
   align-items: center;

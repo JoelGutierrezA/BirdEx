@@ -12,8 +12,10 @@ import { ProfilePage } from '../profile/profile-page';
 import { HomePage } from './home-page';
 
 describe('Personal Home and demo profile', () => {
+  const summaryStorageKey = 'birdex.home-summary.expanded.v1';
   let records: PersonalSighting[];
   beforeEach(() => {
+    localStorage.removeItem(summaryStorageKey);
     records = [];
     TestBed.configureTestingModule({
       providers: [
@@ -52,6 +54,7 @@ describe('Personal Home and demo profile', () => {
       ],
     });
   });
+  afterEach(() => localStorage.removeItem(summaryStorageKey));
   function record(id: string, birdId: string, observedOn: string): PersonalSighting {
     return {
       id,
@@ -74,6 +77,17 @@ describe('Personal Home and demo profile', () => {
     await TestBed.inject(SightingsService).ready;
     const fixture = TestBed.createComponent(HomePage);
     await fixture.whenStable();
+    const summary: HTMLElement = fixture.nativeElement.querySelector('app-collection-summary');
+    summary.querySelector<HTMLButtonElement>('.summary-icon-toggle')!.click();
+    await fixture.whenStable();
+    expect(summary.querySelector<HTMLElement>('.summary-progress')!.hidden).toBe(false);
+    expect(Array.from(summary.querySelectorAll('dt'), (label) => label.textContent)).toEqual([
+      'Descubiertas',
+      'Pendientes',
+      'Progreso',
+      'Avistamientos',
+    ]);
+    expect(summary.querySelector('p, progress, app-collection-progress')).toBeNull();
     expect(
       fixture.nativeElement.querySelector('[data-testid="discovered-total"]').textContent,
     ).toBe('3');
@@ -90,6 +104,47 @@ describe('Personal Home and demo profile', () => {
     expect(fixture.nativeElement.querySelector('app-sighting-card h2').textContent).toContain(
       'Chincol',
     );
+  });
+  it('starts with only the title and accessible toggle and remembers both accordion states', async () => {
+    await TestBed.inject(SightingsService).ready;
+    let fixture = TestBed.createComponent(HomePage);
+    await fixture.whenStable();
+    let summary: HTMLElement = fixture.nativeElement.querySelector('app-collection-summary');
+    let button = summary.querySelector<HTMLButtonElement>('.summary-icon-toggle')!;
+    const content = summary.querySelector<HTMLElement>(`#${button.getAttribute('aria-controls')}`)!;
+
+    expect(summary.querySelector('h2')?.textContent).toBe('Tu progreso en Chile');
+    expect(button.type).toBe('button');
+    expect(button.tabIndex).toBe(0);
+    expect(button.getAttribute('aria-label')).toBe('Expandir Tu progreso en Chile');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(content.hidden).toBe(true);
+    expect(summary.querySelector('p, progress, app-collection-progress')).toBeNull();
+
+    button.click();
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(content.hidden).toBe(false);
+    expect(localStorage.getItem(summaryStorageKey)).toBe('true');
+    fixture.destroy();
+
+    fixture = TestBed.createComponent(HomePage);
+    await fixture.whenStable();
+    summary = fixture.nativeElement.querySelector('app-collection-summary');
+    button = summary.querySelector<HTMLButtonElement>('.summary-icon-toggle')!;
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(summary.querySelectorAll('dd')).toHaveLength(4);
+    button.click();
+    await fixture.whenStable();
+    expect(localStorage.getItem(summaryStorageKey)).toBe('false');
+    fixture.destroy();
+
+    fixture = TestBed.createComponent(HomePage);
+    await fixture.whenStable();
+    expect(
+      fixture.nativeElement.querySelector('.summary-icon-toggle').getAttribute('aria-expanded'),
+    ).toBe('false');
+    expect(fixture.nativeElement.querySelector('.summary-progress').hidden).toBe(true);
   });
   it('shows an honest empty recent activity state and a single registration action', async () => {
     await TestBed.inject(SightingsService).ready;

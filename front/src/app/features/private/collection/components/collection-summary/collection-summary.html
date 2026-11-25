@@ -1,32 +1,58 @@
 <section
   class="summary"
   [class.collapsible]="collapsible()"
+  [class.kpi-only]="kpiOnly()"
   [class.with-sightings]="sightingsCount() !== null"
   aria-labelledby="summary-title"
 >
   <div class="summary-copy">
-    <h2 id="summary-title">
-      @if (collapsible()) {
+    @if (kpiOnly() && collapsible()) {
+      <div class="summary-heading">
+        <h2 id="summary-title">Tu progreso en Chile</h2>
         <button
           type="button"
-          class="summary-toggle"
+          class="summary-icon-toggle"
           [attr.aria-expanded]="expanded()"
+          [attr.aria-label]="
+            expanded() ? 'Contraer Tu progreso en Chile' : 'Expandir Tu progreso en Chile'
+          "
           aria-controls="summary-kpis"
-          (click)="expanded.set(!expanded())"
+          (click)="toggleExpanded()"
         >
-          <span>Tu progreso en Chile</span>
-          <span class="toggle-label"
-            >{{ expanded() ? 'Ocultar indicadores' : 'Mostrar indicadores' }}
-            <span class="toggle-chevron" [class.expanded]="expanded()" aria-hidden="true"
-              >⌄</span
-            ></span
-          >
+          <app-icon
+            name="chevron-down"
+            class="toggle-chevron"
+            [class.expanded]="expanded()"
+            aria-hidden="true"
+          />
         </button>
-      } @else {
-        Tu progreso en Chile
-      }
-    </h2>
-    <p>Explora las {{ progress().total }} especies del catálogo.</p>
+      </div>
+    } @else {
+      <h2 id="summary-title">
+        @if (collapsible()) {
+          <button
+            type="button"
+            class="summary-toggle"
+            [attr.aria-expanded]="expanded()"
+            aria-controls="summary-kpis"
+            (click)="toggleExpanded()"
+          >
+            <span>Tu progreso en Chile</span>
+            <span class="toggle-label">
+              @if (!kpiOnly()) {
+                {{ expanded() ? 'Ocultar indicadores' : 'Mostrar indicadores' }}
+              }
+              <span class="toggle-chevron" [class.expanded]="expanded()" aria-hidden="true">⌄</span>
+            </span>
+          </button>
+        } @else {
+          Tu progreso en Chile
+        }
+      </h2>
+    }
+    @if (!kpiOnly()) {
+      <p>Explora las {{ progress().total }} especies del catálogo.</p>
+    }
   </div>
   <div id="summary-kpis" class="summary-progress" [hidden]="collapsible() && !expanded()">
     <dl
@@ -54,6 +80,8 @@
         </div>
       }
     </dl>
-    <app-collection-progress [progress]="progress()" label="Progreso general de Chile" />
+    @if (!kpiOnly()) {
+      <app-collection-progress [progress]="progress()" label="Progreso general de Chile" />
+    }
   </div>
 </section>

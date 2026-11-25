@@ -36,6 +36,8 @@
     } @else {
       <app-collection-summary
         [collapsible]="true"
+        [kpiOnly]="true"
+        storageKey="birdex.home-summary.expanded.v1"
         [progress]="collection.progress()"
         [sightingsCount]="sightings.records().length"
       />

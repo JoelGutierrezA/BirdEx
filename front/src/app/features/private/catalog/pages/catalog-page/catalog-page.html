@@ -1,20 +1,11 @@
-<section class="catalog-intro">
+<header class="catalog-intro">
   <div class="container intro-content">
-    <p class="eyebrow"><span class="small-dot"></span> Una guía para mirar más cerca</p>
-    <div class="intro-row">
-      <div>
-        <h1>Aves de Chile<span>.</span></h1>
-        <p class="intro-copy">
-          De la cordillera a los humedales. Conoce a quienes dan vida a nuestros paisajes.
-        </p>
-      </div>
-      <span class="country-pill"><app-icon name="pin" /> Chile</span>
-    </div>
+    <h1>Aves de Chile</h1>
   </div>
-</section>
+</header>
 
 <div class="container catalog-layout">
-  <aside aria-label="Filtros del catálogo">
+  <section class="catalog-filters" aria-label="Filtros del catálogo">
     <app-catalog-filters
       [filters]="filters()"
       [options]="options()"
@@ -22,7 +13,7 @@
       (filterChange)="updateFilter($event)"
       (reset)="clearFilters()"
     />
-  </aside>
+  </section>
 
   <section class="results" aria-label="Especies del catálogo" [attr.aria-busy]="state().loading">
     <div class="results-heading" aria-live="polite" role="status">
@@ -32,10 +23,8 @@
         } @else {
           <strong>{{ state().birds.length }}</strong>
           {{ state().birds.length === 1 ? 'especie' : 'especies' }}
-          {{ active() ? 'en tu búsqueda' : 'para descubrir' }}
         }
       </p>
-      <span class="collection-label">Selección inicial</span>
     </div>
 
     @if (state().error) {
@@ -47,7 +36,6 @@
     } @else if (!state().loading && state().birds.length === 0) {
       <div class="empty-state">
         <app-icon name="search" />
-        <p class="eyebrow">Sigamos explorando</p>
         <h2>
           {{
             catalog.real() && !active()

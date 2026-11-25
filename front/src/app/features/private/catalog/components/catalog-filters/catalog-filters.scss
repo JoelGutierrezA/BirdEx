@@ -1,30 +1,26 @@
 :host {
-  display: block;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
 }
-.filter-heading {
-  margin-bottom: 1.6rem;
-}
-h2 {
-  margin: 0 0 0.5rem;
-
-  font-family: var(--font-family-display);
-  font-size: var(--font-size-subtitle);
-  font-weight: var(--font-weight-semibold);
+.field {
+  min-width: 0;
 }
 label {
   display: block;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.5rem;
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-medium);
 }
 .search-field {
   position: relative;
-  margin-bottom: 1.6rem;
 }
 .search-field app-icon {
   position: absolute;
-  top: 0.9rem;
+  top: 50%;
   left: 0.8rem;
+  transform: translateY(-50%);
   color: var(--color-text-secondary);
   width: 1rem;
   height: 1rem;
@@ -33,7 +29,8 @@ label {
 input,
 select {
   width: 100%;
-  min-height: 46px;
+  min-width: 0;
+  height: 48px;
   border: 1px solid var(--color-control-border);
   border-radius: 7px;
   background-color: var(--color-surface);
@@ -41,7 +38,7 @@ select {
   font-size: var(--font-size-secondary);
 }
 input {
-  padding: 0.8rem 0.7rem 0.8rem 2.2rem;
+  padding: 0.7rem 0.7rem 0.7rem 2.2rem;
 }
 input:hover,
 select:hover {
@@ -54,57 +51,22 @@ select {
 input::placeholder {
   color: var(--color-text-secondary);
   opacity: 1;
-  font-size: var(--font-size-secondary);
 }
-.field {
-  margin-bottom: 1.4rem;
-}
-.filter-tip {
+.filter-actions {
+  grid-column: 1 / -1;
   display: flex;
-  gap: 0.55rem;
-  margin-top: 2rem;
-  border-top: 1px solid var(--color-border);
-  padding-top: 1.2rem;
-  color: var(--color-text-secondary);
-  font-family: var(--font-family-body);
-  font-size: var(--font-size-secondary);
-  font-style: normal;
-  line-height: var(--line-height-compact);
+  justify-content: flex-end;
 }
-@media (max-width: 900px) {
-  .filter-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.7rem;
-    margin-bottom: 1rem;
-  }
-  h2 {
-    margin: 0;
-
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-subtitle);
-    font-weight: var(--font-weight-semibold);
-  }
-  .select-filters {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-  .search-field {
-    margin-bottom: 1rem;
-  }
-  .field {
-    margin: 0;
-  }
-  .filter-tip {
-    display: none;
+.filter-actions button {
+  min-height: 44px;
+}
+@media (max-width: 1180px) {
+  :host {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 480px) {
-  .select-filters {
-    grid-template-columns: 1fr;
-    gap: 0.9rem;
+@media (max-width: 600px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
